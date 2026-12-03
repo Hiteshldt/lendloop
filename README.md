@@ -8,6 +8,8 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 
 > LendLoop is an independent demonstration project. It isn't affiliated with any company.
 
+**Live demo: <https://lendloop-flax.vercel.app>** (Clerk development instance; automation runs in the local Docker setup, see [Deployment](#deployment)).
+
 | | |
 | --- | --- |
 | ![Landing page](docs/screenshots/01-landing.png) | ![Browse tools](docs/screenshots/02-browse.png) |
@@ -23,7 +25,7 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 1. [Features](#features)
 2. [Technology choices](#technology-choices)
 3. [Architecture](#architecture)
-4. [Run it locally](#run-it-locally)
+4. [Run it locally](#run-it-locally) · [Deployment](#deployment)
 5. [Environment variables](#environment-variables)
 6. [n8n: import, activate, trigger](#n8n-import-activate-trigger)
 7. [Demo administrator and demo data](#demo-administrator-and-demo-data)
@@ -214,6 +216,27 @@ npm run seed                                                    # fictional neig
 npx convex run seed:linkAccount '{"email":"you@example.com"}'   # gives your account things to do
 npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'
 ```
+
+## Deployment
+
+The live demo runs on free tiers:
+
+| Piece | Where | How it's deployed |
+| --- | --- | --- |
+| Next.js app | Vercel (Hobby) | Every push to `main` builds with `npx convex deploy --cmd 'npm run build'` (see `vercel.json`) |
+| Convex backend | Convex cloud, production deployment | Pushed by that same build, using `CONVEX_DEPLOY_KEY` (a Vercel env var, Production only) |
+| Auth | Clerk development instance | Clerk keys in Vercel; `CLERK_JWT_ISSUER_DOMAIN` in Convex |
+| Automation | n8n + Mailpit in local Docker | Not exposed publicly (see below) |
+
+**Why n8n isn't hosted.** No free n8n host offers persistent storage: Render's free tier sleeps and has no disk, and Railway and n8n Cloud are trials. On the live site, loan events are still recorded. With no webhook configured they fail fast with "Automation isn't configured", visible in **Admin → Automation**, and can be retried later. To connect automation to the live site, for an interview demo or permanently:
+
+1. In `n8n/.env`, set `LENDLOOP_CONVEX_SITE_URL=https://agreeable-civet-83.convex.site`, add a fresh pair of secrets, and run `npm run n8n:up`.
+2. Expose n8n, e.g. with `cloudflared tunnel --url http://localhost:5678` (free, temporary URL), or host it on a VM.
+3. In the Convex dashboard (production → Settings → Environment Variables), set `N8N_LOAN_EVENTS_WEBHOOK_URL`, `N8N_REMINDERS_WEBHOOK_URL`, `CONVEX_TO_N8N_SECRET` and `N8N_TO_CONVEX_SECRET` to match.
+
+**Admin on the live site:** sign in once, then run `users:setRole` from the Convex dashboard (production → Functions) with `{"email": "you@…", "role": "admin"}`.
+
+**Previews:** only Production has a deploy key, so preview builds fail by design instead of writing to the production database. Add a Convex *preview* deploy key to enable them.
 
 ## Environment variables
 

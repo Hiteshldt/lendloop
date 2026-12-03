@@ -19,7 +19,7 @@ A short account of what was built, how it was verified, and what's left. For set
 | Transactional outbox with backoff retries, dead-letter state, admin retry, cron sweep | Done |
 | Bonus: loan activity timeline including automation events | Done |
 | Docker Compose for n8n with automatic credential and workflow bootstrap, plus Mailpit | Done |
-| Live deployment | Not done (optional in the brief; needs the owner's accounts) |
+| Live deployment | Done: <https://lendloop-flax.vercel.app> (Vercel + Convex cloud + Clerk dev instance; n8n stays local, see README → Deployment) |
 
 ## Architecture in one paragraph
 
@@ -71,6 +71,8 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 | Sign-in through Clerk's UI, including new-device verification (test email, code 424242) | Landed on `/browse`; member data loaded from Convex; Clerk avatar shown |
 | Convex profile after first sign-in | Created with name and email from the JWT claims, role `user`, keyed to the Clerk issuer |
 | Borrow request submitted in the UI as that user | Redirected to the loan page; lender emailed by n8n; timeline shows "Priya R. was notified by email" |
+
+The same sign-in was repeated on the **deployed site** (`lendloop-flax.vercel.app`): Clerk's UI, new-device verification, landing on `/browse` with data from the production Convex deployment.
 
 The earlier visual QA (before Clerk keys were available) used a throwaway copy of the app with a locally minted JWT. That harness isn't part of the repository.
 
