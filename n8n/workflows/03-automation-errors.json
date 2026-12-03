@@ -1,0 +1,149 @@
+{
+  "id": "LendLoopErrors01",
+  "name": "LendLoop · Automation errors",
+  "nodes": [
+    {
+      "id": "e71d73bb-d32d-45c4-a49b-e288881541e2",
+      "name": "About this workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -40
+      ],
+      "parameters": {
+        "content": "## LendLoop · Automation errors\nSet as the error workflow of both LendLoop workflows. When an execution fails, it sends a signed, minimal report (workflow, execution id, node, short message) to Convex, where it appears on the admin **Automation** page.",
+        "width": 560,
+        "height": 200,
+        "color": 4
+      }
+    },
+    {
+      "id": "3574edf4-7761-4a2a-a62f-a65eb300622f",
+      "name": "When a LendLoop workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "8178954b-414d-4826-a8eb-3f9c8c225d0f",
+      "name": "Build error report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// Reports a failed LendLoop execution to Convex. Only the workflow, the\n// execution id, the failing node and a shortened error message are sent:\n// no input data and no stack trace.\nconst { execution = {}, workflow = {}, trigger } = $input.first().json;\nconst error = execution.error || (trigger && trigger.error) || {};\nconst body = JSON.stringify({\n  purpose: 'workflow.error',\n  workflowId: workflow.id,\n  workflowName: workflow.name || 'Unknown workflow',\n  executionId: String(execution.id || `trigger-${Date.now()}`),\n  failedNode: execution.lastNodeExecuted || (error.node && error.node.name) || undefined,\n  message: String(error.message || 'No error message').slice(0, 500),\n});\nconst timestamp = String(Math.floor(Date.now() / 1000));\nreturn [{ json: { request: { body, timestamp, signingInput: `${timestamp}.${body}` } } }];"
+      }
+    },
+    {
+      "id": "59250dc0-eac1-462d-af9a-19001ce5a902",
+      "name": "Sign error report",
+      "type": "n8n-nodes-base.crypto",
+      "typeVersion": 2,
+      "position": [
+        440,
+        260
+      ],
+      "parameters": {
+        "action": "hmac",
+        "type": "SHA256",
+        "value": "={{ $json.request.signingInput }}",
+        "dataPropertyName": "signature",
+        "encoding": "hex"
+      },
+      "credentials": {
+        "crypto": {
+          "id": "LendLoopSigning1",
+          "name": "LendLoop · n8n→Convex signing key"
+        }
+      }
+    },
+    {
+      "id": "dd059910-d6ae-44c1-a7e8-62666c3d29ad",
+      "name": "Report to LendLoop",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        260
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $env.LENDLOOP_CONVEX_SITE_URL }}/automation/workflow-errors",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-lendloop-timestamp",
+              "value": "={{ $json.request.timestamp }}"
+            },
+            {
+              "name": "x-lendloop-signature",
+              "value": "=v1={{ $json.signature }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ $json.request.body }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When a LendLoop workflow fails": {
+      "main": [
+        [
+          {
+            "node": "Build error report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build error report": {
+      "main": [
+        [
+          {
+            "node": "Sign error report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sign error report": {
+      "main": [
+        [
+          {
+            "node": "Report to LendLoop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all"
+  },
+  "pinData": {},
+  "tags": [],
+  "active": false
+}

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+/*
+ * LendLoop design tokens.
+ * Warm paper background, deep forest green for actions, and one tint per loan
+ * state. Every text/background pair below meets WCAG AA (4.5:1) and status is
+ * always shown with a text label too, never colour alone.
+ */
+@theme {
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f6f4ee;
+  --color-surface: #ffffff;
+  --color-sunken: #efece4;
+  --color-line: #ddd8cc;
+  --color-line-strong: #c7c1b3;
+
+  --color-ink: #1b2620;
+  --color-ink-muted: #4e5a53;
+
+  --color-forest-50: #edf4ef;
+  --color-forest-100: #d6e6db;
+  --color-forest-600: #2a6346;
+  --color-forest-700: #1e4d36;
+  --color-forest-800: #163b29;
+
+  --color-amber-tint: #fbf0d8;
+  --color-amber-ink: #6e4600;
+  --color-amber-line: #e7c98a;
+  --color-green-tint: #e2f0e5;
+  --color-green-ink: #1b5232;
+  --color-green-line: #a9cfb4;
+  --color-blue-tint: #e2eef2;
+  --color-blue-ink: #1d4e5e;
+  --color-blue-line: #a8c9d4;
+  --color-red-tint: #fbe5e0;
+  --color-red-ink: #8f2614;
+  --color-red-line: #e6aa9d;
+  --color-gray-tint: #ebe9e3;
+  --color-gray-ink: #474e4a;
+  --color-gray-line: #cfccc3;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-forest-700);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  ::selection {
+    background: var(--color-forest-100);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+  }
+  dialog::backdrop {
+    background: rgb(27 38 32 / 0.45);
+  }
+}
+
+@layer utilities {
+  .animate-fade-in {
+    animation: fade-in 160ms ease-out both;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

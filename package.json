@@ -1,0 +1,49 @@
+{
+  "name": "lendloop",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "dev:convex": "convex dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p convex/tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm test",
+    "seed": "convex run seed:demo",
+    "secrets": "sh scripts/generate-secrets.sh",
+    "n8n:up": "docker compose -f n8n/docker-compose.yml up -d",
+    "n8n:down": "docker compose -f n8n/docker-compose.yml down",
+    "n8n:logs": "docker compose -f n8n/docker-compose.yml logs -f n8n"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "^7.10.13",
+    "convex": "^1.51.1",
+    "convex-helpers": "^0.1.138",
+    "lucide-react": "^1.87.0",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "^2.0.8"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "convex-test": "^0.0.75",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.0",
+    "prettier": "^3.10.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "description": "LendLoop: a neighbourhood tool-sharing app (Next.js, Clerk, Convex, n8n).",
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

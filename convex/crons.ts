@@ -1,0 +1,10 @@
+import { cronJobs } from "convex/server";
+import { internal } from "./_generated/api";
+
+const crons = cronJobs();
+
+// Safety net for outbox deliveries that never reported back. The daily
+// reminder schedule lives in n8n, as the brief asks.
+crons.interval("sweep automation outbox", { minutes: 5 }, internal.outbox.sweep, {});
+
+export default crons;
