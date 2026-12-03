@@ -113,10 +113,11 @@ async function failAttempt(
   event: Doc<"automationEvents">,
   error: string,
   httpStatus?: number,
+  retryable = true,
 ): Promise<void> {
   const now = Date.now();
   const lastError = sanitizeErrorMessage(error);
-  if (event.attempts >= MAX_ATTEMPTS) {
+  if (!retryable || event.attempts >= MAX_ATTEMPTS) {
     await ctx.db.patch(event._id, {
       status: "failed",
       lastError,
@@ -124,7 +125,7 @@ async function failAttempt(
       leaseExpiresAt: undefined,
       nextAttemptAt: undefined,
     });
-    console.warn(`Outbox event ${event._id} failed permanently after ${event.attempts} attempts`);
+    console.warn(`Outbox event ${event._id} failed after ${event.attempts} attempt(s): not retrying`);
     return;
   }
   const delay = RETRY_DELAYS_MS[Math.max(0, event.attempts - 1)];
@@ -139,13 +140,18 @@ async function failAttempt(
 }
 
 export const recordAttemptFailure = internalMutation({
-  args: { eventId: v.id("automationEvents"), error: v.string(), httpStatus: v.optional(v.number()) },
+  args: {
+    eventId: v.id("automationEvents"),
+    error: v.string(),
+    httpStatus: v.optional(v.number()),
+    retryable: v.optional(v.boolean()),
+  },
   returns: v.null(),
-  handler: async (ctx, { eventId, error, httpStatus }) => {
+  handler: async (ctx, { eventId, error, httpStatus, retryable }) => {
     const event = await ctx.db.get(eventId);
     // Only the attempt that holds the event may fail it.
     if (!event || event.status !== "sending") return null;
-    await failAttempt(ctx, event, error, httpStatus);
+    await failAttempt(ctx, event, error, httpStatus, retryable ?? true);
     return null;
   },
 });
@@ -160,9 +166,12 @@ export const deliver = internalAction({
     const url = loanEventsWebhookUrl();
     const secret = convexToN8nSecret();
     if (!url || !secret) {
+      // Retrying can't fix missing configuration. Fail visibly now; an admin can
+      // retry the event once automation is configured.
       await ctx.runMutation(internal.outbox.recordAttemptFailure, {
         eventId,
         error: "Automation isn't configured: set N8N_LOAN_EVENTS_WEBHOOK_URL and CONVEX_TO_N8N_SECRET.",
+        retryable: false,
       });
       return null;
     }

@@ -256,6 +256,26 @@ describe("loan event outbox", () => {
     expect(timeline.filter((entry) => entry.kind === "notification.sent")).toHaveLength(1);
   });
 
+  it("fails fast and visibly when automation isn't configured, and can be retried later", async () => {
+    const t = setup();
+    vi.stubEnv("N8N_LOAN_EVENTS_WEBHOOK_URL", "");
+    const fetchMock = vi.fn(async () => new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await requestLoan(t);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    let [event] = await t.run((ctx) => ctx.db.query("automationEvents").collect());
+    expect(event).toMatchObject({ status: "failed", attempts: 1 });
+    expect(event.lastError).toContain("isn't configured");
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    vi.stubEnv("N8N_LOAN_EVENTS_WEBHOOK_URL", "https://n8n.test/webhook/lendloop/loan-events");
+    const admin = await createUser(t, "admin", { role: "admin" });
+    await admin.as.mutation(api.admin.retryEvent, { eventId: event._id });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    [event] = await t.run((ctx) => ctx.db.query("automationEvents").collect());
+    expect(event.status).toBe("delivered");
+  });
+
   it("re-queues attempts that never reported back", async () => {
     const t = setup();
     await requestLoan(t);

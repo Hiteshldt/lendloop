@@ -1,0 +1,6 @@
+# Never upload local secrets or local databases with `vercel deploy`.
+.env*
+!.env.example
+.convex
+.clerk
+n8n/.env

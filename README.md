@@ -337,13 +337,13 @@ npm run check        # typecheck (app + Convex) + lint + tests
 npm run build        # production build
 ```
 
-**58 tests** in `tests/`, run against the real Convex functions with `convex-test`:
+**59 tests** in `tests/`, run against the real Convex functions with `convex-test`:
 
 | File | Covers |
 | --- | --- |
 | `authorization.test.ts` | Anonymous users get name + category only; no member function works without a session; owners only can edit/remove listings (same error as missing ids); loans visible only to participants and admins; no emails or full names leak; role/trust can't be self-assigned; admin-only functions reject members; admins can moderate, can't self-trust; admin removal keeps an in-progress loan open; owners can't remove a lent-out tool. |
 | `loans.test.ts` | Invalid dates (reversed, past, too long, too far ahead, impossible dates, wrong format); self-borrowing; overlap with approved loans; duplicate requests; removed listings; only the lender decides; auto-decline of overlapping requests; **two concurrent approvals → exactly one succeeds**; invalid and repeated transitions; cancel only before pickup; derived overdue state and per-side actions; timeline and outbox entries for every change. |
-| `automation.test.ts` | HTTP endpoints reject unsigned, wrongly signed, expired and cross-purpose requests, and fail closed without a secret; overdue fetch returns only overdue, unreturned loans with minimal fields; **one reminder per loan per day across repeated and concurrent runs**; returned-between-fetch-and-claim is skipped; bounded reminder retries with sanitised errors; lease expiry; outbox delivers a signed minimal payload (no notes, no tokens), retries with backoff to a visible failure, recovers via admin retry; duplicate deliveries are deduplicated; crashed attempts are swept; workflow error reports are sanitised. |
+| `automation.test.ts` | HTTP endpoints reject unsigned, wrongly signed, expired and cross-purpose requests, and fail closed without a secret; overdue fetch returns only overdue, unreturned loans with minimal fields; **one reminder per loan per day across repeated and concurrent runs**; returned-between-fetch-and-claim is skipped; bounded reminder retries with sanitised errors; lease expiry; outbox delivers a signed minimal payload (no notes, no tokens), retries with backoff to a visible failure, recovers via admin retry, fails fast when automation isn't configured; duplicate deliveries are deduplicated; crashed attempts are swept; workflow error reports are sanitised. |
 | `n8n-workflows.test.ts` | Runs the **actual Code-node JavaScript from the exported workflow JSON** against requests signed by Convex's signing module (and the reverse), so both sides provably agree on the signed bytes; the exports contain no secrets; every Convex call is sent raw and signed; webhooks verify raw bodies; error routing is configured. |
 | `signing.test.ts` | Round trip, tampering (even whitespace), wrong secret, ±5-minute window, malformed headers, rotation, weak or missing secrets. |
 
