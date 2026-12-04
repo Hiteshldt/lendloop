@@ -52,7 +52,7 @@ export function MyListingsView() {
           A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbor.
         </EmptyState>
       ) : (
-        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
@@ -84,6 +84,11 @@ export function MyListingsView() {
                 )}
                 <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
                   <div className="flex flex-wrap gap-2">
+                    {tool.status === "in_review" && (
+                      <Badge tone="amber" icon={Hourglass}>
+                        Waiting for an admin&apos;s review
+                      </Badge>
+                    )}
                     {tool.currentLoan &&
                       (tool.currentLoan.isOverdue ? (
                         <Badge tone="red" icon={AlarmClock}>
@@ -106,7 +111,7 @@ export function MyListingsView() {
                         </Badge>
                       </Link>
                     )}
-                    {!tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0 && (
+                    {tool.status === "listed" && !tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0 && (
                       <span className="text-sm text-ink-muted">Available · no requests yet</span>
                     )}
                   </div>
@@ -149,7 +154,7 @@ export function MyListingsView() {
       )}
 
       {data && data.removed.length > 0 && (
-        <section className="mt-12" aria-labelledby="removed-heading">
+        <section className="mt-8" aria-labelledby="removed-heading">
           <SectionHeading title="Removed listings" count={data.removed.length} />
           <h2 id="removed-heading" className="sr-only">
             Removed listings

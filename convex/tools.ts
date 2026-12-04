@@ -11,7 +11,8 @@ import { cleanMultiline, cleanText } from "./lib/sanitize";
 import { closeLoan } from "./lib/loanOps";
 import { approximateLocation } from "./lib/location";
 import { toolCategory, toolCondition, toolLocation } from "./lib/validators";
-import { deletePhoto, photoUrl, validatePhoto } from "./photos";
+import { listingReviewMode } from "./lib/settings";
+import { photosOf, photoUrl, photoUrlsOf, setListingPhotos } from "./photos";
 
 const PUBLIC_LIMIT = 48;
 const BROWSE_LIMIT = 100;
@@ -122,7 +123,7 @@ export const get = userQuery({
     const id = ctx.db.normalizeId("tools", toolId);
     const tool = id ? await ctx.db.get(id) : null;
     const isOwner = tool?.ownerId === ctx.viewer._id;
-    // Removed listings stay visible to their owner and to admins only.
+    // Listings in review or removed stay visible to their owner and to admins only.
     if (!tool || (tool.status !== "listed" && !isOwner && !isAdmin(ctx.viewer))) return null;
 
     const today = todayUtc();
@@ -156,6 +157,8 @@ export const get = userQuery({
       condition: tool.condition,
       description: tool.description,
       photoUrl: await photoUrl(ctx, tool.photoId),
+      // Every photo, cover first. Only the owner gets the refs the edit form sends back.
+      photos: (await photoUrlsOf(ctx, tool)).map((photo) => ({ url: photo.url, ref: isOwner ? photo.ref : null })),
       location: tool.location ?? null,
       status: tool.status,
       isOwner,
@@ -177,10 +180,15 @@ export const mine = userQuery({
   args: {},
   handler: async (ctx) => {
     const today = todayUtc();
-    const [listed, removed] = await Promise.all([
+    const [listed, inReview, removed] = await Promise.all([
       ctx.db
         .query("tools")
         .withIndex("by_owner_and_status", (q) => q.eq("ownerId", ctx.viewer._id).eq("status", "listed"))
+        .order("desc")
+        .collect(),
+      ctx.db
+        .query("tools")
+        .withIndex("by_owner_and_status", (q) => q.eq("ownerId", ctx.viewer._id).eq("status", "in_review"))
         .order("desc")
         .collect(),
       ctx.db
@@ -225,7 +233,8 @@ export const mine = userQuery({
     };
 
     return {
-      listed: await Promise.all(listed.map(describe)),
+      // Listings waiting for review come first, so their owner sees what's pending.
+      listed: await Promise.all([...inReview, ...listed].map(describe)),
       removed: await Promise.all(removed.map(describe)),
     };
   },
@@ -246,6 +255,26 @@ function validateListing(input: { name: string; description: string }) {
   return { name, description };
 }
 
+/** What the listing form needs to know before someone publishes. */
+export const postingRules = userQuery({
+  args: {},
+  returns: v.object({ review: v.union(v.literal("auto"), v.literal("manual")), maxPhotos: v.number() }),
+  handler: async (ctx) => ({ review: await listingReviewMode(ctx), maxPhotos: LIMITS.maxPhotosPerListing }),
+});
+
+/** Listings that count towards an owner's limit: live ones and ones waiting for review. */
+async function openListingCount(ctx: QueryCtx, ownerId: Id<"users">) {
+  const [listed, inReview] = await Promise.all(
+    (["listed", "in_review"] as const).map((status) =>
+      ctx.db
+        .query("tools")
+        .withIndex("by_owner_and_status", (q) => q.eq("ownerId", ownerId).eq("status", status))
+        .take(LIMITS.maxActiveListingsPerOwner),
+    ),
+  );
+  return listed.length + inReview.length;
+}
+
 const listingFields = {
   name: v.string(),
   category: toolCategory,
@@ -255,38 +284,44 @@ const listingFields = {
   location: v.optional(toolLocation),
 };
 
+/** Storage ids of new uploads, or refs of current photos (on update), in display order. */
+const photoList = v.optional(v.array(v.string()));
+
+/**
+ * Publishes a listing. With manual review on, it waits as `in_review` until
+ * an admin approves it, and nobody else can see or request it meanwhile.
+ */
 export const create = userMutation({
-  args: { ...listingFields, photoId: v.optional(v.id("_storage")) },
+  args: { ...listingFields, photos: photoList },
   returns: v.id("tools"),
   handler: async (ctx, args) => {
     const { name, description } = validateListing(args);
-    if (args.photoId) await validatePhoto(ctx, args.photoId);
-    const active = await ctx.db
-      .query("tools")
-      .withIndex("by_owner_and_status", (q) => q.eq("ownerId", ctx.viewer._id).eq("status", "listed"))
-      .take(LIMITS.maxActiveListingsPerOwner);
-    if (active.length >= LIMITS.maxActiveListingsPerOwner) {
+    if ((await openListingCount(ctx, ctx.viewer._id)) >= LIMITS.maxActiveListingsPerOwner) {
       fail("LIMIT_REACHED", `You can have up to ${LIMITS.maxActiveListingsPerOwner} active listings.`);
     }
-    return await ctx.db.insert("tools", {
+    const toolId = await ctx.db.insert("tools", {
       ownerId: ctx.viewer._id,
       name,
       description,
       category: args.category,
       condition: args.condition,
-      photoId: args.photoId,
       location: args.location ? approximateLocation(args.location) : undefined,
-      status: "listed",
+      status: (await listingReviewMode(ctx)) === "manual" ? "in_review" : "listed",
       updatedAt: Date.now(),
     });
+    if (args.photos?.length) {
+      const tool = await ctx.db.get(toolId);
+      if (tool) await setListingPhotos(ctx, tool, args.photos);
+    }
+    return toolId;
   },
 });
 
-async function requireOwnedListedTool(ctx: QueryCtx, toolId: Id<"tools">, viewerId: Id<"users">) {
+async function requireOwnedOpenTool(ctx: QueryCtx, toolId: Id<"tools">, viewerId: Id<"users">) {
   const tool = await ctx.db.get(toolId);
   // Same response for "missing" and "not yours", so ids can't be probed.
   if (!tool || tool.ownerId !== viewerId) fail("NOT_FOUND", "We couldn't find that listing.");
-  if (tool.status !== "listed") fail("INVALID_TRANSITION", "This listing has been removed.");
+  if (tool.status === "removed") fail("INVALID_TRANSITION", "This listing has been removed.");
   return tool;
 }
 
@@ -294,24 +329,33 @@ export const update = userMutation({
   args: {
     toolId: v.id("tools"),
     ...listingFields,
-    /** Omit to keep the current photo, null to remove it, or a new upload to replace it. */
-    photoId: v.optional(v.union(v.id("_storage"), v.null())),
+    /** Omit to keep the photos as they are; otherwise the full new list (an empty list removes them all). */
+    photos: photoList,
   },
   returns: v.null(),
-  handler: async (ctx, { toolId, photoId, ...args }) => {
-    const tool = await requireOwnedListedTool(ctx, toolId, ctx.viewer._id);
+  handler: async (ctx, { toolId, photos, ...args }) => {
+    const tool = await requireOwnedOpenTool(ctx, toolId, ctx.viewer._id);
     const { name, description } = validateListing(args);
-    if (photoId) await validatePhoto(ctx, photoId, toolId);
+    // With manual review on, a listing whose words or photos change is checked
+    // again before it's shown. Moving the pickup area alone doesn't need it.
+    const currentRefs = new Set((await photosOf(ctx, tool)).map((photo) => photo.ref));
+    const changed =
+      name !== tool.name ||
+      description !== tool.description ||
+      args.category !== tool.category ||
+      args.condition !== tool.condition ||
+      (photos ?? []).some((item) => !currentRefs.has(item));
+    const review = changed && (await listingReviewMode(ctx)) === "manual";
     await ctx.db.patch(toolId, {
       name,
       description,
       category: args.category,
       condition: args.condition,
       ...(args.location ? { location: approximateLocation(args.location) } : {}),
-      ...(photoId !== undefined ? { photoId: photoId ?? undefined } : {}),
+      ...(review ? { status: "in_review" as const } : {}),
       updatedAt: Date.now(),
     });
-    if (photoId !== undefined && tool.photoId && tool.photoId !== photoId) await deletePhoto(ctx, tool.photoId);
+    if (photos !== undefined) await setListingPhotos(ctx, tool, photos);
     return null;
   },
 });
@@ -349,7 +393,7 @@ export const remove = userMutation({
   args: { toolId: v.id("tools") },
   returns: v.null(),
   handler: async (ctx, { toolId }) => {
-    await requireOwnedListedTool(ctx, toolId, ctx.viewer._id);
+    await requireOwnedOpenTool(ctx, toolId, ctx.viewer._id);
     const today = todayUtc();
     const approved = await approvedLoansFor(ctx, toolId);
     if (approved.some((loan) => loan.startDate <= today)) {

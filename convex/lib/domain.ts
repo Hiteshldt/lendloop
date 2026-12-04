@@ -59,4 +59,5 @@ export const LIMITS = {
   maxAdvanceDays: 90,
   maxOpenRequestsPerBorrower: 10,
   maxActiveListingsPerOwner: 30,
+  maxPhotosPerListing: 5,
 } as const;

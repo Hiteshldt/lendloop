@@ -13,7 +13,7 @@ type Group = { title: string; phases: LoanPhase[]; emptyHint?: string };
 
 function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; groups: Group[]; perspective: Perspective }) {
   return (
-    <div className="space-y-10">
+    <div className="space-y-7">
       {groups.map((group) => {
         const items = loans.filter((loan) => group.phases.includes(loan.phase));
         if (items.length === 0 && !group.emptyHint) return null;
@@ -21,11 +21,9 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
           <section key={group.title} aria-label={group.title}>
             <SectionHeading title={group.title} count={items.length} />
             {items.length === 0 ? (
-              <p className="card px-4 py-4 text-[0.95rem] text-ink-muted">
-                {group.emptyHint}
-              </p>
+              <p className="card px-4 py-3 text-[0.92rem] text-ink-muted">{group.emptyHint}</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
                 {items.map((loan) => (
                   <LoanRow key={loan._id} loan={loan} perspective={perspective} />
                 ))}

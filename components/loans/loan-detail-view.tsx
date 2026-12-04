@@ -20,6 +20,7 @@ import { useMemberQuery } from "@/lib/hooks";
 import type { ActivityKind } from "@/convex/lib/validators";
 import { dayCount, formatRange, formatRelative, formatTimestamp } from "@/lib/format";
 import { nextStep, timelineSentence } from "@/lib/loan-copy";
+import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/button";
 import { PhaseBadge } from "@/components/ui/status-badge";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
@@ -53,8 +54,11 @@ export function LoanDetailSkeleton() {
   return (
     <div role="status" aria-live="polite" className="space-y-4">
       <span className="sr-only">Loading loan…</span>
-      <Skeleton className="h-9 w-80 max-w-full" />
-      <Skeleton className="h-40 max-w-3xl rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-2xl" />
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <Skeleton className="h-44 rounded-2xl" />
+        <Skeleton className="h-64 rounded-2xl" />
+      </div>
     </div>
   );
 }
@@ -85,130 +89,126 @@ export function LoanDetailView() {
     loan.perspective === "lender" ? "Incoming requests" : loan.perspective === "borrower" ? "My requests" : "Admin";
 
   return (
-    <div className="animate-fade-in">
-      <Link
-        href={backHref}
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"
-      >
+    <div className="animate-fade-in space-y-4">
+      <Link href={backHref} className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline">
         <ArrowLeft aria-hidden className="size-4" />
         {backLabel}
       </Link>
 
       {!loan.perspective && (
-        <Notice tone="info" icon={ShieldAlert} className="mt-4">
+        <Notice tone="info" icon={ShieldAlert}>
           You&apos;re viewing this loan as an administrator. Only the lender and borrower can act on it.
         </Notice>
       )}
 
-      <div className="mt-5 flex items-center gap-5">
-        <ToolVisual
-          category={loan.tool?.category ?? "household"}
-          photoUrl={loan.tool?.photoUrl}
-          sizes="160px"
-          className="h-24 w-32 shrink-0 rounded-xl sm:h-28 sm:w-40"
-        />
-        <div className="min-w-0">
-          <h1 className="text-[1.5rem] leading-tight">
-            {loan.tool && !loan.tool.isRemoved ? (
-              <Link href={`/tools/${loan.tool._id}`} className="hover:underline">
-                {toolName}
-              </Link>
-            ) : (
-              toolName
-            )}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <PhaseBadge phase={loan.phase} />
-            {loan.tool?.area && (
-              <span className="inline-flex items-center gap-1 text-sm text-ink-muted">
-                <MapPin aria-hidden className="size-4" />
-                Pickup around {loan.tool.area}
-              </span>
-            )}
+      {/* The loan at a glance: the tool and its state on the left, the facts on the right. */}
+      <header className="card flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
+        <div className="flex min-w-0 items-center gap-4">
+          <ToolVisual
+            category={loan.tool?.category ?? "household"}
+            photoUrl={loan.tool?.photoUrl}
+            sizes="128px"
+            className="h-20 w-28 shrink-0 rounded-xl sm:h-[5.5rem] sm:w-32"
+          />
+          <div className="min-w-0">
+            <h1 className="text-[1.35rem] leading-tight">
+              {loan.tool && !loan.tool.isRemoved ? (
+                <Link href={`/tools/${loan.tool._id}`} className="hover:underline">
+                  {toolName}
+                </Link>
+              ) : (
+                toolName
+              )}
+            </h1>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+              <PhaseBadge phase={loan.phase} />
+              {loan.tool?.area && (
+                <span className="inline-flex items-center gap-1 text-[0.85rem] text-ink-muted">
+                  <MapPin aria-hidden className="size-3.5" />
+                  Pickup around {loan.tool.area}
+                </span>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="mt-7 grid gap-10 lg:grid-cols-[1fr_22rem]">
-        <div className="min-w-0 space-y-6">
-          <dl className="card grid gap-4 p-5 sm:grid-cols-3 sm:p-6">
-            <div>
-              <dt className="eyebrow text-ink-muted">Dates</dt>
-              <dd className="mt-0.5 font-medium">
-                {formatRange(loan.startDate, loan.endDate)}
-                <span className="block text-sm font-normal text-ink-muted">
-                  {days} {days === 1 ? "day" : "days"}
+        <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-1 border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+          <div>
+            <dt className="eyebrow text-ink-muted">Dates</dt>
+            <dd className="mt-0.5 text-[0.92rem] font-semibold">
+              {formatRange(loan.startDate, loan.endDate)}
+              <span className="block text-[0.8rem] font-normal text-ink-muted">
+                {days} {days === 1 ? "day" : "days"}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-ink-muted">Lender</dt>
+            <dd className="mt-0.5 text-[0.92rem] font-semibold">
+              {loan.perspective === "lender" ? "You" : loan.lenderName}
+              {loan.lenderIsTrusted && (
+                <span className="mt-0.5 block">
+                  <TrustedLenderBadge />
                 </span>
-              </dd>
-            </div>
-            <div>
-              <dt className="eyebrow text-ink-muted">Lender</dt>
-              <dd className="mt-0.5 font-medium">
-                {loan.perspective === "lender" ? "You" : loan.lenderName}
-                {loan.lenderIsTrusted && (
-                  <span className="mt-0.5 block">
-                    <TrustedLenderBadge />
-                  </span>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt className="eyebrow text-ink-muted">Borrower</dt>
-              <dd className="mt-0.5 font-medium">{loan.perspective === "borrower" ? "You" : loan.borrowerName}</dd>
-            </div>
-          </dl>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt className="eyebrow text-ink-muted">Borrower</dt>
+            <dd className="mt-0.5 text-[0.92rem] font-semibold">{loan.perspective === "borrower" ? "You" : loan.borrowerName}</dd>
+          </div>
+        </dl>
+      </header>
 
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-4">
           {loan.perspective && (
-            <section
-              aria-labelledby="next-heading"
-              className="rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <h2 id="next-heading" className="text-[1.125rem]">
+            <section aria-labelledby="next-heading" className="card flex gap-4 p-5">
+              <div className="min-w-0 flex-1">
+                <h2 id="next-heading" className="text-[1.05rem]">
                   What happens next
                 </h2>
-                {PHASE_ART[loan.phase] && (
-                  <Image
-                    src={PHASE_ART[loan.phase]!}
-                    alt=""
-                    sizes="96px"
-                    className="-mt-2 -mb-4 h-16 w-auto shrink-0 drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]"
-                  />
+                <p className="mt-1 leading-relaxed">
+                  {nextStep({
+                    phase: loan.phase,
+                    perspective: loan.perspective,
+                    otherName,
+                    startDate: loan.startDate,
+                    endDate: loan.endDate,
+                    closeReason: loan.closeReason,
+                  })}
+                </p>
+                {loan.actions.length > 0 && (
+                  <div className="mt-4">
+                    <LoanActions
+                      size="md"
+                      loan={{
+                        _id: loan._id,
+                        toolName,
+                        otherPartyName: otherName,
+                        startDate: loan.startDate,
+                        endDate: loan.endDate,
+                        actions: loan.actions,
+                      }}
+                    />
+                  </div>
                 )}
               </div>
-              <p className="mt-1.5 leading-relaxed">
-                {nextStep({
-                  phase: loan.phase,
-                  perspective: loan.perspective,
-                  otherName,
-                  startDate: loan.startDate,
-                  endDate: loan.endDate,
-                  closeReason: loan.closeReason,
-                })}
-              </p>
-              {loan.actions.length > 0 && (
-                <div className="mt-4">
-                  <LoanActions
-                    size="md"
-                    loan={{
-                      _id: loan._id,
-                      toolName,
-                      otherPartyName: otherName,
-                      startDate: loan.startDate,
-                      endDate: loan.endDate,
-                      actions: loan.actions,
-                    }}
-                  />
-                </div>
+              {PHASE_ART[loan.phase] && (
+                <Image
+                  src={PHASE_ART[loan.phase]!}
+                  alt=""
+                  sizes="96px"
+                  className="hidden h-20 w-auto shrink-0 self-center drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:block"
+                />
               )}
             </section>
           )}
 
           {loan.note && (
-            <section aria-label="Message from the borrower" className="flex gap-3 rounded-2xl bg-sunken px-5 py-4">
-              <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-ink-muted" />
+            <section aria-label="Message from the borrower" className="card flex gap-3 px-5 py-4">
+              <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-brand-700" />
               <div>
-                <p className="text-sm text-ink-muted">
+                <p className="text-[0.85rem] text-ink-muted">
                   {loan.perspective === "borrower" ? "Your message" : `Message from ${loan.borrowerName}`}
                 </p>
                 <p className="mt-0.5 whitespace-pre-line">{loan.note}</p>
@@ -217,37 +217,32 @@ export function LoanDetailView() {
           )}
         </div>
 
-        <section aria-labelledby="activity-heading" className="border-line lg:border-l lg:pl-8">
-          <h2 id="activity-heading" className="text-[1.125rem]">
+        <section aria-labelledby="activity-heading" className="card p-5">
+          <h2 id="activity-heading" className="text-[1.05rem]">
             Activity
           </h2>
-          <ol className="mt-5 space-y-0">
+          <ol className="mt-4">
             {loan.timeline.map((entry, index) => {
               const Icon = timelineIcons[entry.kind] ?? CircleDot;
               const failed = entry.kind.endsWith(".failed");
               return (
-                <li key={entry._id} className="relative flex gap-3 pb-5 last:pb-0">
+                <li key={entry._id} className="relative flex gap-3 pb-4 last:pb-0">
                   {index < loan.timeline.length - 1 && (
                     <span aria-hidden className="absolute top-7 bottom-0 left-[0.8rem] w-px bg-line" />
                   )}
                   <span
-                    className={
-                      failed
-                        ? "grid size-[1.65rem] shrink-0 place-items-center rounded-full bg-red-tint text-red-ink"
-                        : "grid size-[1.65rem] shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"
-                    }
+                    className={cn(
+                      "grid size-[1.65rem] shrink-0 place-items-center rounded-full",
+                      failed ? "bg-red-tint text-red-ink" : "bg-brand-50 text-brand-700",
+                    )}
                   >
                     <Icon aria-hidden className="size-3.5" />
                   </span>
-                  <div className="pt-0.5">
-                    <p className="text-[0.95rem]">
-                      {timelineSentence(
-                        entry,
-                        { lender: loan.lenderName, borrower: loan.borrowerName },
-                        loan.perspective,
-                      )}
+                  <div className="min-w-0 pt-0.5">
+                    <p className="text-[0.9rem] leading-snug">
+                      {timelineSentence(entry, { lender: loan.lenderName, borrower: loan.borrowerName }, loan.perspective)}
                     </p>
-                    <p className="text-[0.82rem] text-ink-muted">
+                    <p className="text-[0.8rem] text-ink-muted">
                       <time dateTime={new Date(entry.at).toISOString()} title={formatTimestamp(entry.at)}>
                         {formatRelative(entry.at)}
                       </time>

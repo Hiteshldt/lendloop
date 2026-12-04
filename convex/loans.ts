@@ -144,8 +144,11 @@ export const approve = userMutation({
       fail("INVALID_TRANSITION", "The requested dates have already passed. Decline this request instead.");
     }
     const tool = await ctx.db.get(loan.toolId);
-    if (!tool || tool.status !== "listed") {
+    if (!tool || tool.status === "removed") {
       fail("CONFLICT", "This listing has been removed, so the request can't be approved.");
+    }
+    if (tool.status === "in_review") {
+      fail("CONFLICT", "This listing is waiting for an admin's review. You can approve requests once it's back in Browse.");
     }
     const approved = await approvedLoansForTool(ctx, loan.toolId);
     // A loan past its return date that isn't marked returned means the tool may

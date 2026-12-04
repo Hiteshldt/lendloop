@@ -4,24 +4,26 @@ import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ScrollText, ShieldCheck, ShieldOff, Trash2 } from "lucide-react";
+import { Check, ListChecks, ScrollText, ShieldCheck, ShieldOff, Trash2, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberPaginatedQuery, useMemberQuery } from "@/lib/hooks";
 import type { Id } from "@/convex/_generated/dataModel";
-import { CATEGORY_LABELS, LIMITS } from "@/convex/lib/domain";
+import { CATEGORY_LABELS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
 import type { LoanStatus } from "@/convex/lib/validators";
+import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatRange, formatRelative, formatTimestamp } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SelectField, TextArea } from "@/components/ui/field";
 import { Badge, PhaseBadge } from "@/components/ui/status-badge";
-import { EmptyState, ListSkeleton } from "@/components/ui/states";
+import { EmptyState, ListSkeleton, Skeleton } from "@/components/ui/states";
 import { TrustedLenderBadge } from "@/components/tools/availability";
+import { ToolVisual } from "@/components/tools/tool-visual";
 import { Table, Td } from "./table";
 
-export function LoansPanel() {
-  const [status, setStatus] = useState<LoanStatus | "">("");
+export function LoansPanel({ initialStatus }: { initialStatus?: LoanStatus }) {
+  const [status, setStatus] = useState<LoanStatus | "">(initialStatus ?? "");
   const { results, status: pageStatus, loadMore } = useMemberPaginatedQuery(
     api.admin.listLoans,
     { status: status || undefined },
@@ -77,32 +79,185 @@ export function LoansPanel() {
   );
 }
 
-export function ListingsPanel() {
-  const [view, setView] = useState<"listed" | "removed">("listed");
+type ListingView = "in_review" | "listed" | "removed";
+
+/** Auto-approve or manual review, as a two-way switch. Changing it is recorded in the audit log. */
+function ReviewModeSwitch() {
+  const review = useMemberQuery(api.admin.listingReview);
+  const setMode = useMutation(api.admin.setListingReview);
+  const [saving, setSaving] = useState(false);
+  if (review === undefined) return <Skeleton className="h-24 rounded-2xl" />;
+
+  const change = async (mode: "auto" | "manual") => {
+    if (mode === review.mode) return;
+    setSaving(true);
+    try {
+      await setMode({ mode });
+      toast.success(mode === "manual" ? "Manual review is on" : "Listings are approved automatically");
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const options = [
+    { mode: "auto" as const, label: "Auto-approve", hint: "New and edited listings go live straight away. You can still remove any listing." },
+    { mode: "manual" as const, label: "Manual review", hint: "New listings, and edits to their words or photos, wait here until you approve them." },
+  ];
+
+  return (
+    <div
+      role="radiogroup"
+      aria-labelledby="listing-review-label"
+      aria-describedby="listing-review-hint"
+      aria-busy={saving}
+      className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:gap-6"
+    >
+      <div className="min-w-0">
+        <p id="listing-review-label" className="font-semibold">
+          Listing review
+        </p>
+        <p id="listing-review-hint" className="text-[0.88rem] text-ink-muted">{options.find((o) => o.mode === review.mode)?.hint}</p>
+      </div>
+      <div className="inline-flex shrink-0 rounded-xl bg-sunken p-1">
+        {options.map((option) => (
+          <label
+            key={option.mode}
+            className={cn(
+              "cursor-pointer rounded-lg px-3.5 py-1.5 text-[0.9rem] font-semibold transition-colors",
+              "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-brand-700",
+              review.mode === option.mode ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-muted hover:text-ink",
+            )}
+          >
+            <input
+              type="radio"
+              name="listing-review"
+              value={option.mode}
+              checked={review.mode === option.mode}
+              onChange={() => change(option.mode)}
+              disabled={saving}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
+  const review = useMemberQuery(api.admin.listingReview);
+  const [view, setView] = useState<ListingView>(initialView ?? "listed");
   const listings = useMemberQuery(api.admin.listListings, { status: view });
   const removeListing = useMutation(api.admin.removeListing);
-  const [target, setTarget] = useState<{ _id: Id<"tools">; name: string; ownerName: string } | null>(null);
+  const approveListing = useMutation(api.admin.approveListing);
+  const [target, setTarget] = useState<{ _id: Id<"tools">; name: string; ownerName: string; rejecting: boolean } | null>(null);
   const [reason, setReason] = useState("");
+  const [approving, setApproving] = useState<Id<"tools"> | null>(null);
   const reasonValid = reason.trim().length >= 3 && reason.trim().length <= LIMITS.removalReason.max;
+
+  const approve = async (tool: { _id: Id<"tools">; name: string }) => {
+    setApproving(tool._id);
+    try {
+      await approveListing({ toolId: tool._id });
+      toast.success(`${tool.name} is live in Browse`);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    } finally {
+      setApproving(null);
+    }
+  };
+
+  const views: { id: ListingView; label: string; count?: number }[] = [
+    { id: "in_review", label: "Waiting for review", count: review?.waiting },
+    { id: "listed", label: "Active" },
+    { id: "removed", label: "Removed" },
+  ];
 
   return (
     <div className="space-y-4">
-      <SelectField label="Show" className="max-w-xs" value={view} onChange={(e) => setView(e.target.value as "listed" | "removed")}>
-        <option value="listed">Active listings</option>
-        <option value="removed">Removed listings</option>
-      </SelectField>
+      <ReviewModeSwitch />
+
+      <div role="group" aria-label="Show listings" className="flex flex-wrap gap-1.5">
+        {views.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            aria-pressed={view === v.id}
+            onClick={() => setView(v.id)}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.88rem] font-semibold transition-colors",
+              view === v.id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-line-strong",
+            )}
+          >
+            {v.label}
+            {v.count !== undefined && v.count > 0 && (
+              <span
+                className={cn(
+                  "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem]",
+                  view === v.id ? "bg-white text-ink" : "bg-amber-pill text-amber-ink",
+                )}
+              >
+                {v.count}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
       {listings === undefined ? (
         <ListSkeleton label="Loading listings…" />
       ) : listings.length === 0 ? (
-        <EmptyState icon={ScrollText} title={view === "listed" ? "No active listings" : "Nothing has been removed"} />
+        <EmptyState
+          icon={view === "in_review" ? ListChecks : ScrollText}
+          title={view === "in_review" ? "Nothing waiting for review" : view === "listed" ? "No active listings" : "Nothing has been removed"}
+        >
+          {view === "in_review" &&
+            (review?.mode === "manual"
+              ? "New listings, and edits to their words or photos, show up here for you to approve."
+              : "Auto-approve is on, so listings go live straight away. Switch to manual review to check them first.")}
+        </EmptyState>
+      ) : view === "in_review" ? (
+        <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+          {listings.map((tool) => (
+            <li key={tool._id} className="card flex flex-col gap-3 p-3 sm:flex-row">
+              <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="160px" className="h-28 w-full shrink-0 rounded-xl sm:w-36" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
+                  {tool.name}
+                </Link>
+                <p className="text-[0.82rem] text-ink-muted">
+                  {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
+                  {tool.area && ` · ${tool.area}`} · by {tool.ownerName} · {formatRelative(tool.updatedAt)}
+                </p>
+                <p className="mt-1.5 line-clamp-3 text-[0.88rem] leading-snug">{tool.description}</p>
+                <div className="mt-auto flex gap-2 pt-3">
+                  <Button size="sm" pending={approving === tool._id} onClick={() => approve(tool)}>
+                    <Check aria-hidden className="size-3.5" />
+                    Approve
+                  </Button>
+                  <Button variant="danger" size="sm" onClick={() => setTarget({ ...tool, rejecting: true })}>
+                    <X aria-hidden className="size-3.5" />
+                    Reject
+                  </Button>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : (
         <Table caption="Listings" head={view === "listed" ? ["Tool", "Category", "Owner", "Listed", ""] : ["Tool", "Owner", "Removed by", "Reason"]}>
           {listings.map((tool) => (
             <tr key={tool._id}>
               <Td>
-                <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
-                  {tool.name}
-                </Link>
+                <span className="flex items-center gap-3">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="48px" className="h-9 w-12 shrink-0 rounded-md" />
+                  <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
+                    {tool.name}
+                  </Link>
+                </span>
               </Td>
               {view === "listed" ? (
                 <>
@@ -113,7 +268,7 @@ export function ListingsPanel() {
                   </Td>
                   <Td className="whitespace-nowrap text-ink-muted">{formatRelative(tool._creationTime)}</Td>
                   <Td className="text-right">
-                    <Button variant="danger" size="sm" onClick={() => setTarget(tool)}>
+                    <Button variant="danger" size="sm" onClick={() => setTarget({ ...tool, rejecting: false })}>
                       <Trash2 aria-hidden className="size-3.5" />
                       Remove
                     </Button>
@@ -133,15 +288,19 @@ export function ListingsPanel() {
 
       <ConfirmDialog
         open={target !== null}
-        title={`Remove “${target?.name}”?`}
+        title={target?.rejecting ? `Reject “${target?.name}”?` : `Remove “${target?.name}”?`}
         tone="danger"
-        confirmLabel="Remove listing"
+        confirmLabel={target?.rejecting ? "Reject listing" : "Remove listing"}
         confirmDisabled={!reasonValid}
         description={
-          <p>
-            Pending requests and bookings that haven&apos;t started are cancelled and the people involved are emailed. A loan
-            already in progress stays open so its return can still be recorded.
-          </p>
+          target?.rejecting ? (
+            <p>It never appears in Browse. {target.ownerName} sees your reason under their removed listings.</p>
+          ) : (
+            <p>
+              Pending requests and bookings that haven&apos;t started are cancelled and the people involved are emailed. A loan
+              already in progress stays open so its return can still be recorded.
+            </p>
+          )
         }
         onClose={() => {
           setTarget(null);
@@ -151,7 +310,7 @@ export function ListingsPanel() {
           if (!target) return;
           try {
             await removeListing({ toolId: target._id, reason });
-            toast.success(`${target.name} was removed`);
+            toast.success(target.rejecting ? `${target.name} was rejected` : `${target.name} was removed`);
           } catch (error) {
             toast.error(errorMessage(error));
             return false;
@@ -164,7 +323,11 @@ export function ListingsPanel() {
           maxLength={LIMITS.removalReason.max}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          hint="Be specific and kind, e.g. “Power cable is damaged; please repair before relisting.”"
+          hint={
+            target?.rejecting
+              ? "Be specific and kind, e.g. “Weapons can't be listed on LendLoop.”"
+              : "Be specific and kind, e.g. “Power cable is damaged; please repair before relisting.”"
+          }
         />
       </ConfirmDialog>
     </div>
@@ -244,6 +407,10 @@ export function AuditPanel() {
     switch (entry.kind) {
       case "listing.removed":
         return `${actor} removed “${entry.toolName}” (owner: ${entry.subjectName}). Reason: ${entry.detail}`;
+      case "listing.approved":
+        return `${actor} approved “${entry.toolName}” (owner: ${entry.subjectName})`;
+      case "settings.listing_review":
+        return `${actor} changed listing review. ${entry.detail}`;
       case "user.trusted":
         return `${actor} marked ${entry.subjectName} as a Trusted Lender`;
       case "user.untrusted":

@@ -41,69 +41,68 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
   return (
     <li
       className={cn(
-        "flex gap-4 rounded-2xl border bg-surface p-3 shadow-[0_1px_2px_rgb(23_23_56/0.05)] sm:gap-5 sm:p-4",
+        "flex gap-3 rounded-2xl border bg-surface p-3 shadow-[0_1px_2px_rgb(23_23_56/0.05)] sm:gap-4",
         loan.phase === "overdue" ? "border-red-line border-l-[3px] border-l-red-ink" : "border-line",
-        closed && "bg-surface/60",
       )}
     >
       <Link href={`/loans/${loan._id}`} tabIndex={-1} aria-hidden className="shrink-0">
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
-          sizes="128px"
-          className={cn("size-20 rounded-xl sm:h-24 sm:w-32", closed && "opacity-70")}
+          sizes="112px"
+          className={cn("size-20 rounded-xl sm:h-[5.25rem] sm:w-28", closed && "opacity-70")}
         />
       </Link>
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <Link href={`/loans/${loan._id}`} className="text-[1.05rem] font-semibold hover:underline">
-                {toolName}
-              </Link>
-              <PhaseBadge phase={loan.phase} />
-            </div>
-            <p className="mt-1 text-sm text-ink-muted">
-              {formatRange(loan.startDate, loan.endDate)} · {days} {days === 1 ? "day" : "days"} ·{" "}
-              {perspective === "lender" ? "Requested by" : "Lent by"} {loan.otherPartyName}
-            </p>
-          </div>
-          <LoanActions
-            loan={{
-              _id: loan._id,
-              toolName,
-              otherPartyName: loan.otherPartyName,
-              startDate: loan.startDate,
-              endDate: loan.endDate,
-              actions: loan.actions,
-              overlappingRequests: loan.overlappingRequests,
-            }}
-          />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+          <Link href={`/loans/${loan._id}`} className="truncate text-[1rem] font-semibold hover:underline">
+            {toolName}
+          </Link>
+          <PhaseBadge phase={loan.phase} />
         </div>
+        <p className="mt-0.5 text-[0.85rem] text-ink-muted">
+          {formatRange(loan.startDate, loan.endDate)} · {days} {days === 1 ? "day" : "days"} ·{" "}
+          {perspective === "lender" ? "Requested by" : "Lent by"} {loan.otherPartyName}
+        </p>
 
         {loan.note && (
-          <blockquote className="mt-3 flex gap-2 rounded-xl bg-sunken px-3 py-2 text-[0.9rem]">
-            <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-700" />
-            <span>
+          <blockquote className="mt-2 flex gap-2 rounded-lg bg-sunken px-2.5 py-1.5 text-[0.85rem]">
+            <MessageSquareText aria-hidden className="mt-0.5 size-3.5 shrink-0 text-brand-700" />
+            <span className="line-clamp-2">
               <span className="sr-only">Message from {loan.otherPartyName}: </span>
               {loan.note}
             </span>
           </blockquote>
         )}
 
-        <p className={cn("mt-2.5 text-[0.9rem] leading-relaxed", closed && "text-ink-muted")}>{step}</p>
+        <p className={cn("mt-1.5 text-[0.85rem] leading-snug", closed ? "text-ink-muted" : "text-ink")}>{step}</p>
         {loan.phase === "overdue" && loan.lastReminderAt && (
-          <p className="mt-1.5 inline-flex items-center gap-1.5 text-[0.85rem] text-ink-muted">
+          <p className="mt-1 inline-flex items-center gap-1.5 text-[0.8rem] text-ink-muted">
             <BellRing aria-hidden className="size-3.5" />
             Last reminder sent {formatRelative(loan.lastReminderAt)}
           </p>
         )}
         {loan.overlappingRequests ? (
-          <p className="mt-1.5 text-[0.85rem] font-semibold text-amber-ink">
+          <p className="mt-1 text-[0.8rem] font-semibold text-amber-ink">
             {loan.overlappingRequests} other {loan.overlappingRequests === 1 ? "request overlaps" : "requests overlap"} these
             dates.
           </p>
         ) : null}
+        {loan.actions.length > 0 && (
+          <div className="mt-auto pt-2.5">
+            <LoanActions
+              loan={{
+                _id: loan._id,
+                toolName,
+                otherPartyName: loan.otherPartyName,
+                startDate: loan.startDate,
+                endDate: loan.endDate,
+                actions: loan.actions,
+                overlappingRequests: loan.overlappingRequests,
+              }}
+            />
+          </div>
+        )}
       </div>
     </li>
   );

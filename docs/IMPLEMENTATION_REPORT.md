@@ -7,19 +7,19 @@ A short account of what was built, how it was verified, and what's left. For set
 | Area | Status |
 | --- | --- |
 | Public one-page landing with search, category photo tiles and a live Convex list (name + category only), and Clerk sign-in | Done |
-| Browse as a photo grid with search, category strip and availability from real loans; tool page with an availability calendar and a validated request form | Done |
-| My listings: create, edit, remove (blocked while lent out or booked; history kept), optional photo with EXIF stripped in the browser and validated on the server | Done |
+| Browse as a photo grid with search, category strip and availability from real loans; tool page with a photo gallery and a booking calendar where pickup and return days are picked (booked days, the 14-day limit and the next booking greyed out), checked again on the server | Done |
+| My listings: create, edit, remove (blocked while lent out or booked; history kept), up to five photos compressed to WebP/JPEG with EXIF stripped in the browser and validated on the server | Done |
 | My requests and Incoming: grouped by urgency, "what happens next", confirmed actions | Done |
 | Loan lifecycle `pending → approved → returned`, `pending → declined/cancelled`, `approved → cancelled` (before pickup); derived *overdue* and *expired* | Done |
 | Overlap prevention (including concurrent approvals) and automatic decline of competing requests | Done |
-| Roles `user`/`admin` enforced in Convex; admin: all loans, remove any listing, Trusted Lender; audit log | Done |
+| Roles `user`/`admin` enforced in Convex; admin: summary tiles, listing review (auto-approve or manual review with an approve/reject queue), all loans, remove any listing, Trusted Lender; audit log | Done |
 | Workflow 1: signed loan-event notifications via n8n with claim/record idempotency | Done, verified against real n8n |
 | Workflow 2: daily overdue reminders, ≤ 1 per loan per day, manual and admin triggers | Done, verified against real n8n |
 | Error workflow reporting failed executions to Convex | Done, verified against real n8n |
 | Transactional outbox with backoff retries, dead-letter state, admin retry, cron sweep | Done |
 | Bonus: loan activity timeline including automation events | Done |
 | Docker Compose for n8n with automatic credential and workflow bootstrap, plus Mailpit | Done |
-| Marketplace design researched against Peerby, Hygglo/Fat Llama, eBay and clay.com: typeset wordmark with a clay loop, clay art cut out onto per-category tints (seasonal street scene with snowfall, one object per category, steps, safety icons, map, empty and 404 scenes), landing sized to fit a laptop's first screen (search in the scene, category tiles with live counts), four-step listing form with drag-and-drop photo, pickup area on a map (rounded to ~1 km server-side) and live preview, Amazon-style filter column on Browse, light header and full footer on every page, one card and grid for every list, card-shaped skeletons, reduced-motion-aware effects, mobile tab bar, US English | Done |
+| Marketplace design researched against Peerby, Hygglo/Fat Llama, eBay and clay.com: typeset wordmark with a clay loop, clay art cut out onto per-category tints (seasonal street scene with snowfall, one object per category, steps, safety icons, map, empty and 404 scenes), landing sized to fit a laptop's first screen (search in the scene, category tiles with live counts), one-screen listing form with up to five drag-and-drop photos, pickup area on a map (rounded to ~1 km server-side) and live preview, Amazon-style filter column on Browse, light header and full footer on every page, one card and grid for every list, card-shaped skeletons, reduced-motion-aware effects, mobile tab bar, US English | Done |
 | Live deployment | Done: <https://lendloop-flax.vercel.app> (Vercel + Convex cloud + Clerk dev instance; n8n stays local, see README → Deployment) |
 
 ## Architecture in one paragraph
@@ -34,7 +34,8 @@ Next.js serves static page shells. Client views subscribe to Convex queries over
 - The admin role is stored in Convex and set only through an internal, audited CLI function. Admins can't change their own trust status.
 - HMAC-SHA256 over `timestamp.rawBody`, a 5-minute window, purpose binding, constant-time comparison, one secret per direction, previous-secret support for rotation, fail-closed when unconfigured.
 - n8n holds the HMAC keys in encrypted **credentials** (Crypto node). The runtime container's environment has no secrets. The workflow JSON has credential ids only, and a test checks for secrets.
-- Listing photos: re-encoded in the browser (drops EXIF/GPS), type and size checked on the server, one listing per file (no taking over or deleting another member's photo), storage ids never sent to clients, unused uploads removed daily, never on the public page.
+- Listings can be held for review: with manual review on, new listings and edits to their words or photos stay `in_review`, hidden from Browse, the public list and requests, until an admin approves them. Approvals and mode changes are audited.
+- Listing photos: up to five, resized to 1600 px and re-encoded in the browser as WebP or JPEG within about 450 KB (drops EXIF/GPS), type and size checked on the server, one listing per file (no taking over or deleting another member's photo), storage ids never sent to clients, unused uploads removed daily, never on the public page.
 - Minimal payloads (first names, emails, tool name, dates, link). Notes, descriptions and internal ids aren't sent. Error text is sanitised before storage. n8n execution data is kept for 7 days.
 
 ## Tests executed and actual results
@@ -43,7 +44,7 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `npx vitest run` | **7 files, 70 tests, all passed** |
+| `npx vitest run` | **8 files, 80 tests, all passed** |
 | `npx tsc --noEmit` (app) and `npx tsc --noEmit -p convex/tsconfig.json` | No errors |
 | `npx eslint .` | No errors, no warnings |
 | `npm run build` (Next.js 16.5, Cache Components) | Succeeded; all routes static or partially prerendered |

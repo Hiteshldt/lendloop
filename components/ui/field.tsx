@@ -70,7 +70,7 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy(id, hint, error)}
-        className={cn(control, "min-h-28 py-2.5 leading-relaxed")}
+        className={cn(control, "min-h-16 py-2.5 leading-relaxed")}
         {...props}
       />
     </FieldShell>

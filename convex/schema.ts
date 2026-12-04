@@ -8,6 +8,7 @@ import {
   deliveryStatus,
   loanCloseReason,
   loanEventType,
+  listingReviewMode,
   loanStatus,
   outboxStatus,
   runStatus,
@@ -41,7 +42,11 @@ export default defineSchema({
     category: toolCategory,
     condition: toolCondition,
     description: v.string(),
-    /** Optional listing photo in Convex file storage. Never sent to clients; they get a file URL. */
+    /**
+     * The cover photo, in Convex file storage: the first of the listing's
+     * photos (see listingPhotos), kept here so lists can show it without a
+     * second lookup. Never sent to clients; they get a file URL.
+     */
     photoId: v.optional(v.id("_storage")),
     /** Rough pickup area, members only. Optional because early listings were made without one. */
     location: v.optional(toolLocation),
@@ -56,6 +61,26 @@ export default defineSchema({
     .index("by_owner_and_status", ["ownerId", "status"])
     .index("by_photo", ["photoId"])
     .searchIndex("search_name", { searchField: "name", filterFields: ["status", "category"] }),
+
+  /**
+   * Every photo of a listing, in order (position 0 is the cover). A file
+   * belongs to one listing only. Clients refer to an existing photo by this
+   * row's id, never by its storage id.
+   */
+  listingPhotos: defineTable({
+    toolId: v.id("tools"),
+    storageId: v.id("_storage"),
+    position: v.number(),
+  })
+    .index("by_tool_and_position", ["toolId", "position"])
+    .index("by_storage", ["storageId"]),
+
+  /** Site-wide settings admins can change. A single row; missing means the defaults. */
+  appSettings: defineTable({
+    listingReview: listingReviewMode,
+    updatedAt: v.number(),
+    updatedBy: v.id("users"),
+  }),
 
   /** A borrow request and, once approved, the loan itself. Never deleted. */
   loans: defineTable({

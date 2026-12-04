@@ -33,9 +33,16 @@ export type ToolCondition = Infer<typeof toolCondition>;
 export const toolLocation = v.object({ area: v.string(), lat: v.number(), lng: v.number() });
 export type ToolLocation = Infer<typeof toolLocation>;
 
-/** A listing is never hard-deleted while loans reference it; it is removed instead. */
-export const toolStatus = v.union(v.literal("listed"), v.literal("removed"));
+/**
+ * A listing is never hard-deleted while loans reference it; it is removed
+ * instead. `in_review` only happens when admins turn on manual review (see appSettings).
+ */
+export const toolStatus = v.union(v.literal("listed"), v.literal("in_review"), v.literal("removed"));
 export type ToolStatus = Infer<typeof toolStatus>;
+
+/** How new and edited listings go live: straight away, or after an admin approves them. */
+export const listingReviewMode = v.union(v.literal("auto"), v.literal("manual"));
+export type ListingReviewMode = Infer<typeof listingReviewMode>;
 
 /**
  * Loan lifecycle:
@@ -123,6 +130,8 @@ export const activityKind = v.union(
   v.literal("reminder.sent"),
   v.literal("reminder.failed"),
   v.literal("listing.removed"),
+  v.literal("listing.approved"),
+  v.literal("settings.listing_review"),
   v.literal("user.trusted"),
   v.literal("user.untrusted"),
   v.literal("user.role_changed"),

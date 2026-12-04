@@ -125,7 +125,7 @@ export function PageHeader({
   art?: StaticImageData;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-5 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-center gap-4">
         {art && (
           <Image src={art} alt="" sizes="64px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:size-14" />

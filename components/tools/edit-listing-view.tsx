@@ -21,7 +21,7 @@ export function EditListingView() {
       </div>
     );
   }
-  if (tool === null || !tool.isOwner || tool.status !== "listed") {
+  if (tool === null || !tool.isOwner || tool.status === "removed") {
     return (
       <EmptyState icon={PackageX} title="You can't edit this listing" action={<ButtonLink href="/listings">Back to my listings</ButtonLink>}>
         Only the owner can edit a listing, and removed listings can&apos;t be changed.
@@ -37,7 +37,8 @@ export function EditListingView() {
         category: tool.category,
         condition: tool.condition,
         description: tool.description,
-        photoUrl: tool.photoUrl,
+        // The owner always gets each photo's ref.
+        photos: tool.photos.flatMap((photo) => (photo.ref ? [{ ref: photo.ref, url: photo.url }] : [])),
         location: tool.location,
       }}
     />

@@ -25,6 +25,7 @@ import type * as lib_lifecycle from "../lib/lifecycle.js";
 import type * as lib_loanOps from "../lib/loanOps.js";
 import type * as lib_location from "../lib/location.js";
 import type * as lib_sanitize from "../lib/sanitize.js";
+import type * as lib_settings from "../lib/settings.js";
 import type * as lib_signing from "../lib/signing.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as loans from "../loans.js";
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   "lib/loanOps": typeof lib_loanOps;
   "lib/location": typeof lib_location;
   "lib/sanitize": typeof lib_sanitize;
+  "lib/settings": typeof lib_settings;
   "lib/signing": typeof lib_signing;
   "lib/validators": typeof lib_validators;
   loans: typeof loans;

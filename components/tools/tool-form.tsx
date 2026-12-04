@@ -1,11 +1,10 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Check, CircleAlert, ImagePlus, LocateFixed, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, CircleAlert, ImagePlus, LocateFixed, ShieldCheck, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
@@ -14,15 +13,14 @@ import type { ToolCategory, ToolCondition, ToolLocation } from "@/convex/lib/val
 import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
+import { useMemberQuery } from "@/lib/hooks";
 import { prepareListingPhoto, uploadPhoto } from "@/lib/photo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/ui/field";
-import { Notice } from "@/components/ui/states";
+import { Notice, PageHeader } from "@/components/ui/states";
 import { LocationPicker, type Point } from "@/components/maps";
 import { ToolCard } from "./tool-card";
 import handoffArt from "@/public/art/spots/handoff.webp";
-import pickupArt from "@/public/art/spots/pickup.webp";
-import shieldArt from "@/public/art/spots/shield.webp";
 
 type Values = {
   name: string;
@@ -60,145 +58,57 @@ const CONDITION_HINTS: Record<ToolCondition, string> = {
   well_used: "Plenty of wear, still reliable",
 };
 
-const TIPS = [
-  "Photograph the tool itself, in daylight.",
-  "Say what's included: blades, bits, a case, a charger.",
-  "Mention when pickup suits you, not your address.",
-];
-
 /**
  * Fired once when a new listing goes live. canvas-confetti skips it for reduced
  * motion, and loads only then, so it stays out of the form's first download.
  */
 function celebrate() {
-  void import("canvas-confetti").then(({ default: confetti }) => confetti({
-    particleCount: 110,
-    spread: 75,
-    startVelocity: 38,
-    origin: { y: 0.65 },
-    colors: ["#3423a6", "#6a4fe0", "#b5c5ff", "#f6c445", "#8fbf6a", "#f4a28c"],
-    disableForReducedMotion: true,
-  }));
+  void import("canvas-confetti").then(({ default: confetti }) =>
+    confetti({
+      particleCount: 110,
+      spread: 75,
+      startVelocity: 38,
+      origin: { y: 0.65 },
+      colors: ["#3423a6", "#6a4fe0", "#b5c5ff", "#f6c445", "#8fbf6a", "#f4a28c"],
+      disableForReducedMotion: true,
+    }),
+  );
 }
 
-/** The photo as the form sees it: unchanged, newly chosen, or removed. */
-type PhotoState = { kind: "current"; url: string | null } | { kind: "new"; blob: Blob; url: string } | { kind: "removed" };
+/** One photo as the form sees it: already on the listing (kept by its ref), or chosen just now. */
+type Photo = { key: string; kind: "current"; ref: string; url: string } | { key: string; kind: "new"; blob: Blob; url: string };
 
-const STEP_NAMES = ["Photo", "What is it?", "Pickup area", "Describe it"];
-const stepId = (n: number) => `step-${n}`;
-
-/** A numbered card around one part of the form, with an optional clay picture beside its title. */
-function Step({
-  n,
-  title,
-  optional,
-  art,
-  children,
-}: {
-  n: number;
-  title: string;
-  optional?: boolean;
-  art?: StaticImageData;
-  children: ReactNode;
-}) {
+/** A numbered part of the form. */
+function Section({ n, title, aside, children }: { n: number; title: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <section id={stepId(n)} className="card scroll-mt-24 p-5 sm:p-6">
-      <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="flex items-center gap-2.5 text-[1.05rem]">
-          <span className="grid size-7 place-items-center rounded-full bg-navy-900 text-[0.8rem] font-bold text-white">{n}</span>
+    <section aria-labelledby={`section-${n}`} className="card p-4 sm:p-5">
+      <div className="mb-3.5 flex items-center justify-between gap-3">
+        <h2 id={`section-${n}`} className="flex items-center gap-2 text-[1rem]">
+          <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-[0.75rem] font-bold text-white">{n}</span>
           {title}
-          {optional && <span className="text-sm font-normal text-ink-muted">(optional)</span>}
         </h2>
-        {art && <Image src={art} alt="" sizes="64px" className="-my-3 h-14 w-auto drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]" />}
+        {aside}
       </div>
       {children}
     </section>
   );
 }
 
-/**
- * Wide screens: the steps down the left, ticked off as they're filled in, so
- * the space beside the form says how far along you are. Each one jumps to its
- * card.
- */
-function StepProgress({ done }: { done: boolean[] }) {
-  const required = done.slice(1);
-  const count = required.filter(Boolean).length;
-  return (
-    <nav aria-label="Form steps" className="hidden xl:sticky xl:top-24 xl:block xl:self-start">
-      <p className="text-[0.8125rem] font-semibold text-ink-muted">Your listing</p>
-      <ol className="mt-3 space-y-1">
-        {STEP_NAMES.map((name, i) => (
-          <li key={name}>
-            <a
-              href={`#${stepId(i + 1)}`}
-              className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[0.92rem] font-semibold hover:bg-sunken"
-            >
-              <span
-                className={cn(
-                  "grid size-7 shrink-0 place-items-center rounded-full text-[0.8rem] font-bold transition-colors",
-                  done[i] ? "bg-green-ink text-white" : "bg-surface text-ink ring-1 ring-line-strong/60",
-                )}
-              >
-                {done[i] ? <Check aria-hidden className="size-4" strokeWidth={3} /> : i + 1}
-              </span>
-              <span className="min-w-0">
-                {name}
-                {i === 0 && <span className="block text-[0.75rem] font-normal text-ink-muted">Optional</span>}
-                <span className="sr-only">{done[i] ? " (done)" : " (to do)"}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ol>
-      <div className="mt-4 px-2.5">
-        <div className="h-1.5 overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full bg-green-ink transition-[width] duration-300" style={{ width: `${(count / required.length) * 100}%` }} />
-        </div>
-        <p className="mt-1.5 text-[0.8rem] text-ink-muted">
-          {count === required.length ? "Ready to publish" : `${count} of ${required.length} required steps done`}
-        </p>
-      </div>
-    </nav>
-  );
-}
-
-/** The page's title on a peach band, with the hand-off picture leaning in from the right. */
-function FormBanner({ title, editing }: { title: string; editing: boolean }) {
-  return (
-    <div className="relative mb-6 overflow-hidden rounded-3xl bg-peach">
-      <div className="relative z-10 p-6 sm:max-w-[62%] sm:p-8">
-        <h1 className="text-[1.75rem] leading-tight sm:text-[2rem]">{title}</h1>
-        <p className="mt-1.5 text-ink-muted">
-          {editing ? "Changes show in Browse as soon as you save." : "Takes about a minute. It's free, and you approve every request."}
-        </p>
-        {/* On wide screens the step column beside the form takes over from these. */}
-        <ol className="mt-4 flex flex-wrap gap-2 xl:hidden">
-          {STEP_NAMES.map((name, i) => (
-            <li key={name} className="inline-flex items-center gap-1.5 rounded-full bg-white/80 py-1 pr-3 pl-1 text-[0.8rem] font-semibold shadow-[0_1px_2px_rgb(23_23_56/0.06)]">
-              <span className="grid size-5 place-items-center rounded-full bg-navy-900 text-[0.7rem] text-white">{i + 1}</span>
-              {name}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <Image
-        src={handoffArt}
-        alt=""
-        sizes="320px"
-        preload
-        className="pointer-events-none absolute right-4 -bottom-3 hidden h-[112%] w-auto sm:block lg:right-10"
-      />
-    </div>
-  );
-}
-
 /** Radio tiles share this look; the native radio is visually hidden but still takes focus and arrow keys. */
 const choice =
-  "relative flex cursor-pointer rounded-xl border bg-surface transition-colors " +
+  "relative flex cursor-pointer rounded-lg border bg-surface transition-colors " +
   "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-brand-700";
 const chosen = "border-brand-700 bg-brand-50 ring-1 ring-brand-700";
 const notChosen = "border-line hover:border-line-strong";
+
+function FieldError({ id, children }: { id: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <p id={id} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
+      {children}
+    </p>
+  );
+}
 
 export function ToolForm({
   title,
@@ -212,7 +122,7 @@ export function ToolForm({
     category: ToolCategory;
     condition: ToolCondition;
     description: string;
-    photoUrl: string | null;
+    photos: { ref: string; url: string }[];
     location: ToolLocation | null;
   };
 }) {
@@ -220,6 +130,10 @@ export function ToolForm({
   const create = useMutation(api.tools.create);
   const update = useMutation(api.tools.update);
   const generateUploadUrl = useMutation(api.photos.generateUploadUrl);
+  const rules = useMemberQuery(api.tools.postingRules);
+  const maxPhotos = rules?.maxPhotos ?? LIMITS.maxPhotosPerListing;
+  const manualReview = rules?.review === "manual";
+
   const [values, setValues] = useState<Values>(
     initial
       ? {
@@ -232,9 +146,11 @@ export function ToolForm({
         }
       : { name: "", category: "", condition: "", area: "", point: null, description: "" },
   );
+  const [photos, setPhotos] = useState<Photo[]>(
+    () => initial?.photos.map((p) => ({ key: p.ref, kind: "current" as const, ref: p.ref, url: p.url })) ?? [],
+  );
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
-  const [photo, setPhoto] = useState<PhotoState>({ kind: "current", url: initial?.photoUrl ?? null });
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -245,11 +161,12 @@ export function ToolForm({
   const ids = useId();
   const errors = touched ? validate(values) : {};
 
-  // Free the preview's object URL when it's replaced or the form unmounts.
-  const previewUrl = photo.kind === "new" ? photo.url : null;
-  useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
+  // Free the previews' object URLs when the form unmounts. (A removed photo frees its own.)
+  const previews = useRef(new Set<string>());
+  useEffect(() => {
+    const urls = previews.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   const set = (key: "name" | "category" | "condition" | "area" | "description") =>
     (event: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: event.target.value }));
@@ -276,20 +193,40 @@ export function ToolForm({
     );
   };
 
-  const choosePhoto = async (file: File | undefined) => {
-    if (!file) return;
+  const addPhotos = async (files: FileList | null | undefined) => {
+    const room = maxPhotos - photos.length;
+    if (!files?.length || room <= 0) return;
     setPhotoError(null);
     setPreparing(true);
+    const chosen = Array.from(files).slice(0, room);
+    const added: Photo[] = [];
     try {
-      const blob = await prepareListingPhoto(file);
-      setPhoto({ kind: "new", blob, url: URL.createObjectURL(blob) });
+      for (const file of chosen) {
+        const blob = await prepareListingPhoto(file);
+        const url = URL.createObjectURL(blob);
+        previews.current.add(url);
+        added.push({ key: url, kind: "new", blob, url });
+      }
+      if (files.length > room) setPhotoError(`A listing can have up to ${maxPhotos} photos, so the extra ones were left out.`);
     } catch (error) {
       setPhotoError(errorMessage(error));
     } finally {
+      setPhotos((current) => [...current, ...added].slice(0, maxPhotos));
       setPreparing(false);
       if (fileInput.current) fileInput.current.value = "";
     }
   };
+
+  const removePhoto = (key: string) => {
+    setPhotos((current) => current.filter((p) => p.key !== key));
+    if (previews.current.delete(key)) URL.revokeObjectURL(key);
+  };
+  const moveEarlier = (index: number) =>
+    setPhotos((current) => {
+      const next = [...current];
+      [next[index - 1], next[index]] = [next[index], next[index - 1]];
+      return next;
+    });
 
   const onDragOver = (event: DragEvent) => {
     if (!event.dataTransfer.types.includes("Files")) return;
@@ -299,8 +236,21 @@ export function ToolForm({
   const onDrop = (event: DragEvent) => {
     event.preventDefault();
     setDragging(false);
-    void choosePhoto(event.dataTransfer.files[0]);
+    void addPhotos(event.dataTransfer.files);
   };
+
+  /** Whether this edit changes what an admin would need to look at again. */
+  const contentChanged =
+    !initial ||
+    values.name.trim() !== initial.name ||
+    values.description.trim() !== initial.description ||
+    values.category !== initial.category ||
+    values.condition !== initial.condition ||
+    photos.some((p) => p.kind === "new");
+  const photosUnchanged =
+    Boolean(initial) &&
+    photos.length === initial!.photos.length &&
+    photos.every((p, i) => p.kind === "current" && p.ref === initial!.photos[i]?.ref);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -316,19 +266,25 @@ export function ToolForm({
       location: { area: values.area, ...values.point },
     };
     try {
-      const photoId =
-        photo.kind === "new"
-          ? ((await uploadPhoto(await generateUploadUrl({}), photo.blob)) as Id<"_storage">)
-          : photo.kind === "removed"
-            ? null
-            : undefined;
+      // New photos upload side by side; current ones are sent back by ref, in the order shown.
+      const items = await Promise.all(
+        photos.map(async (p) => (p.kind === "current" ? p.ref : await uploadPhoto(await generateUploadUrl({}), p.blob))),
+      );
       if (toolId) {
-        await update({ toolId, ...payload, photoId });
-        toast.success("Listing updated");
+        await update({ toolId, ...payload, photos: photosUnchanged ? undefined : items });
+        if (manualReview && contentChanged) {
+          toast.success("Changes saved", { description: "They'll show in Browse once an admin has had a look." });
+        } else {
+          toast.success("Listing updated");
+        }
       } else {
-        await create({ ...payload, photoId: photoId ?? undefined });
-        celebrate();
-        toast.success("Your tool is listed", { description: "Neighbors can now find it and ask to borrow it." });
+        await create({ ...payload, photos: items });
+        if (manualReview) {
+          toast.success("Sent for review", { description: "An admin checks new listings before they appear in Browse." });
+        } else {
+          celebrate();
+          toast.success("Your tool is listed", { description: "Neighbors can now find it and ask to borrow it." });
+        }
       }
       router.push("/listings");
     } catch (error) {
@@ -337,107 +293,151 @@ export function ToolForm({
     }
   };
 
-  const shownPhoto = photo.kind === "removed" ? null : photo.url;
-  const removePhoto = () => setPhoto(initial?.photoUrl ? { kind: "removed" } : { kind: "current", url: null });
   const descriptionLength = values.description.trim().length;
   const allErrors = validate(values);
-  const stepsDone = [
-    Boolean(shownPhoto),
-    !allErrors.name && !allErrors.category && !allErrors.condition,
-    !allErrors.area && !allErrors.point,
-    !allErrors.description,
+  const checklist = [
+    { label: "Name, category, condition", done: !allErrors.name && !allErrors.category && !allErrors.condition },
+    { label: "Pickup area", done: !allErrors.area && !allErrors.point },
+    { label: "Description", done: !allErrors.description },
   ];
+  const doneCount = checklist.filter((item) => item.done).length;
+  const canAddMore = photos.length < maxPhotos;
 
   return (
     <div>
-      <FormBanner title={title} editing={Boolean(toolId)} />
+      <PageHeader
+        title={title}
+        art={handoffArt}
+        description={
+          toolId
+            ? manualReview
+              ? "Changes to the words or photos are checked by an admin before they show."
+              : "Changes show in Browse as soon as you save."
+            : "Free to list, and you approve every request."
+        }
+      />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[13rem_minmax(0,1fr)_21rem] xl:gap-10">
-        <StepProgress done={stepsDone} />
-        <form onSubmit={submit} noValidate className="space-y-5">
-          {serverError && (
-            <Notice tone="danger" icon={CircleAlert}>
-              <span role="alert">{serverError}</span>
-            </Notice>
-          )}
+      <form
+        onSubmit={submit}
+        noValidate
+        className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_19rem] xl:gap-5"
+      >
+        {serverError && (
+          <Notice tone="danger" icon={CircleAlert} className="lg:col-span-2 xl:col-span-3">
+            <span role="alert">{serverError}</span>
+          </Notice>
+        )}
 
-          <Step n={1} title="Photo" optional>
+        <div className="space-y-4 xl:space-y-5">
+          <Section
+            n={1}
+            title="Photos"
+            aside={
+              <span className="text-[0.8rem] text-ink-muted">
+                Optional · {photos.length}/{maxPhotos}
+              </span>
+            }
+          >
             <input
               ref={fileInput}
               type="file"
+              multiple
               accept="image/jpeg,image/png,image/webp"
               className="sr-only"
               tabIndex={-1}
               aria-hidden
-              onChange={(e) => choosePhoto(e.target.files?.[0])}
+              onChange={(e) => addPhotos(e.target.files)}
             />
             <div onDragOver={onDragOver} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-              {shownPhoto ? (
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a local preview or a signed storage URL */}
-                  <img
-                    src={shownPhoto}
-                    alt="Your listing photo"
-                    className={cn(
-                      "aspect-[4/3] w-full rounded-xl object-cover sm:w-72",
-                      dragging && "ring-2 ring-brand-700 ring-offset-2",
-                    )}
-                  />
-                  <div className="flex flex-wrap gap-2">
-                    <Button variant="secondary" size="sm" pending={preparing} onClick={() => fileInput.current?.click()}>
-                      <RefreshCw aria-hidden className="size-4" />
-                      Change photo
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={removePhoto}>
-                      <Trash2 aria-hidden className="size-4" />
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              ) : (
+              {photos.length === 0 ? (
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   disabled={preparing}
                   aria-describedby={`${ids}-photo-hint`}
                   className={cn(
-                    "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
+                    "flex w-full items-center gap-4 rounded-xl border-2 border-dashed px-4 py-4 text-left transition-colors",
                     dragging ? "border-brand-700 bg-brand-50" : "border-line-strong/60 bg-sunken hover:border-brand-700 hover:bg-brand-50",
                   )}
                 >
-                  <span className="grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
                     <ImagePlus aria-hidden className={cn("size-5", preparing && "animate-pulse")} />
                   </span>
-                  <span className="font-semibold">
-                    {preparing ? (
-                      "Preparing your photo…"
-                    ) : dragging ? (
-                      "Drop it here"
-                    ) : (
-                      <>
-                        <span className="sm:hidden">Tap to add a photo</span>
-                        <span className="hidden sm:inline">Drag a photo here, or click to choose one</span>
-                      </>
-                    )}
-                  </span>
-                  <span id={`${ids}-photo-hint`} className="text-[0.85rem] text-ink-muted">
-                    JPEG, PNG or WebP. Location data is removed before upload.
+                  <span>
+                    <span className="block font-semibold">
+                      {preparing ? "Preparing your photos…" : dragging ? "Drop them here" : `Add up to ${maxPhotos} photos`}
+                    </span>
+                    <span id={`${ids}-photo-hint`} className="block text-[0.85rem] text-ink-muted">
+                      Drag them here or click. The first one is the cover.
+                    </span>
                   </span>
                 </button>
+              ) : (
+                <ul className={cn("grid grid-cols-3 gap-2 sm:grid-cols-5", dragging && "rounded-xl ring-2 ring-brand-700 ring-offset-4")}>
+                  {photos.map((photo, index) => (
+                    <li key={photo.key} className="group relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a local preview or a storage URL */}
+                      <img
+                        src={photo.url}
+                        alt={index === 0 ? "Photo 1, the cover" : `Photo ${index + 1}`}
+                        className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-line"
+                      />
+                      {index === 0 ? (
+                        <span className="absolute bottom-1 left-1 rounded-full bg-navy-900/85 px-1.5 py-px text-[0.7rem] font-semibold text-white">
+                          Cover
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => moveEarlier(index)}
+                          aria-label={`Move photo ${index + 1} earlier`}
+                          title={index === 1 ? "Make this the cover" : "Move earlier"}
+                          className="absolute bottom-1 left-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-brand-700"
+                        >
+                          <ArrowLeft aria-hidden className="size-3.5" />
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removePhoto(photo.key)}
+                        aria-label={`Remove photo ${index + 1}`}
+                        title="Remove"
+                        className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-red-ink"
+                      >
+                        <X aria-hidden className="size-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                  {canAddMore && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={() => fileInput.current?.click()}
+                        disabled={preparing}
+                        className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong/60 bg-sunken text-[0.8rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50"
+                      >
+                        <ImagePlus aria-hidden className={cn("size-4.5", preparing && "animate-pulse")} />
+                        {preparing ? "Preparing…" : "Add"}
+                      </button>
+                    </li>
+                  )}
+                </ul>
               )}
             </div>
-            {!shownPhoto && (
-              <p className="mt-2 text-[0.85rem] text-ink-muted">No photo? Members see the clay picture for its category instead.</p>
-            )}
+            <p className="mt-2 text-[0.8rem] text-ink-muted">
+              {photos.length === 0
+                ? "No photo? Members see the clay picture for its category."
+                : "Resized and compressed on your device. Location data is removed."}
+            </p>
             {photoError && (
-              <p role="alert" className="mt-2 text-[0.85rem] font-semibold text-red-ink">
+              <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
                 {photoError}
               </p>
             )}
-          </Step>
+          </Section>
 
-          <Step n={2} title="What is it?">
-            <div className="space-y-5">
+          <Section n={2} title="What is it?">
+            <div className="space-y-4">
               <TextField
                 label="Tool name"
                 value={values.name}
@@ -449,9 +449,12 @@ export function ToolForm({
               />
               <fieldset aria-describedby={errors.category ? `${ids}-category-error` : undefined}>
                 <legend className="mb-1.5 text-sm font-semibold">Category</legend>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="flex flex-wrap gap-1.5">
                   {CATEGORIES.map((c) => (
-                    <label key={c} className={cn(choice, "items-center gap-2 p-1.5 pr-2", values.category === c ? chosen : notChosen)}>
+                    <label
+                      key={c}
+                      className={cn(choice, "items-center gap-1.5 rounded-full p-0.5 pr-3", values.category === c ? chosen : notChosen)}
+                    >
                       <input
                         type="radio"
                         name="category"
@@ -460,24 +463,20 @@ export function ToolForm({
                         onChange={set("category")}
                         className="sr-only"
                       />
-                      <CategoryArt category={c} sizes="40px" className="size-10 rounded-lg" imageClassName="p-[10%]" />
-                      <span className="text-[0.85rem] leading-tight font-semibold">{CATEGORY_LABELS[c]}</span>
+                      <CategoryArt category={c} sizes="32px" className="size-7 shrink-0 rounded-full" imageClassName="p-[12%]" />
+                      <span className="text-[0.84rem] font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
                     </label>
                   ))}
                 </div>
-                {errors.category && (
-                  <p id={`${ids}-category-error`} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
-                    {errors.category}
-                  </p>
-                )}
+                <FieldError id={`${ids}-category-error`}>{errors.category}</FieldError>
               </fieldset>
               <fieldset aria-describedby={errors.condition ? `${ids}-condition-error` : undefined}>
                 <legend className="mb-1.5 text-sm font-semibold">Condition</legend>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   {CONDITIONS.map((c) => (
                     <label
                       key={c}
-                      className={cn(choice, "items-start gap-3 px-3.5 py-3", values.condition === c ? chosen : notChosen)}
+                      className={cn(choice, "items-start gap-2.5 px-3 py-2", values.condition === c ? chosen : notChosen)}
                     >
                       <input
                         type="radio"
@@ -496,24 +495,31 @@ export function ToolForm({
                       >
                         {values.condition === c && <span className="size-2 rounded-full bg-brand-700" />}
                       </span>
-                      <span>
-                        <span className="block text-[0.95rem] font-semibold">{CONDITION_LABELS[c]}</span>
-                        <span className="block text-[0.85rem] text-ink-muted">{CONDITION_HINTS[c]}</span>
+                      <span className="min-w-0">
+                        <span className="block text-[0.9rem] leading-snug font-semibold">{CONDITION_LABELS[c]}</span>
+                        <span className="block text-[0.8rem] leading-snug text-ink-muted">{CONDITION_HINTS[c]}</span>
                       </span>
                     </label>
                   ))}
                 </div>
-                {errors.condition && (
-                  <p id={`${ids}-condition-error`} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
-                    {errors.condition}
-                  </p>
-                )}
+                <FieldError id={`${ids}-condition-error`}>{errors.condition}</FieldError>
               </fieldset>
             </div>
-          </Step>
+          </Section>
+        </div>
 
-          <Step n={3} title="Where can it be picked up?" art={pickupArt}>
-            <div className="space-y-4">
+        <div className="space-y-4 xl:space-y-5">
+          <Section
+            n={3}
+            title="Pickup area"
+            aside={
+              <Button variant="ghost" size="sm" pending={locating} onClick={locateMe} className="-my-1.5 h-8 px-2.5">
+                <LocateFixed aria-hidden className="size-4" />
+                Use my location
+              </Button>
+            }
+          >
+            <div className="space-y-3">
               <TextField
                 label="Neighborhood"
                 value={values.area}
@@ -521,32 +527,23 @@ export function ToolForm({
                 maxLength={LIMITS.areaName.max}
                 placeholder="e.g. Hawthorne"
                 autoComplete="off"
-                hint="Shown on your listing. No street names or house numbers, please."
+                hint="Shown on your listing. No street names or house numbers."
                 error={errors.area}
               />
               <div>
-                <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
-                  <p id={`${ids}-map-label`} className="text-sm font-semibold">
-                    Pickup area on the map
-                  </p>
-                  <Button variant="ghost" size="sm" pending={locating} onClick={locateMe}>
-                    <LocateFixed aria-hidden className="size-4" />
-                    Use my location
-                  </Button>
-                </div>
+                <p id={`${ids}-map-label`} className="sr-only">
+                  Pickup area on the map
+                </p>
                 <div
                   role="group"
                   aria-labelledby={`${ids}-map-label`}
                   aria-describedby={`${ids}-map-hint`}
-                  className={cn(
-                    "isolate h-64 overflow-hidden rounded-xl border sm:h-72",
-                    errors.point ? "border-red-ink" : "border-line-strong",
-                  )}
+                  className={cn("isolate h-48 overflow-hidden rounded-lg border", errors.point ? "border-red-ink" : "border-line-strong")}
                 >
                   <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
                 </div>
-                <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.85rem] text-ink-muted">
-                  Click near you. We keep only a spot rounded to about a kilometer, so members see the area, never your address.
+                <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.8rem] text-ink-muted">
+                  Click near you. Only a spot rounded to about 1 km is kept, never your address.
                 </p>
                 {(errors.point || locateError) && (
                   <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
@@ -555,34 +552,29 @@ export function ToolForm({
                 )}
               </div>
             </div>
-          </Step>
+          </Section>
 
-          <Step n={4} title="Describe it">
+          <Section n={4} title="Describe it">
             <TextArea
               label="Short description"
               value={values.description}
               onChange={set("description")}
               maxLength={LIMITS.toolDescription.max}
-              rows={4}
-              placeholder="What's included, anything borrowers should know, when pickup suits you."
+              rows={3}
+              placeholder="What's included (bits, blades, a charger), anything borrowers should know, when pickup suits you."
               hint={`No address or phone number, please · ${descriptionLength}/${LIMITS.toolDescription.max}`}
               error={errors.description}
             />
-          </Step>
+          </Section>
+        </div>
 
-          <div className="flex flex-wrap gap-3 pt-1">
-            <Button type="submit" pending={submitting}>
-              {toolId ? "Save changes" : "Publish listing"}
-            </Button>
-            <ButtonLink href="/listings" variant="secondary">
-              Cancel
-            </ButtonLink>
-          </div>
-        </form>
-
-        <aside aria-label="Preview" className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+        {/* Preview, checklist and the publish button: beside the form on wide screens, below it otherwise. */}
+        <aside
+          aria-label="Preview and publish"
+          className="grid gap-4 sm:grid-cols-[15rem_minmax(0,1fr)] lg:col-span-2 xl:sticky xl:top-20 xl:col-span-1 xl:block xl:space-y-4 xl:self-start"
+        >
           <div>
-            <p className="eyebrow mb-2.5 text-ink-muted">Preview in Browse</p>
+            <p className="eyebrow mb-2 text-ink-muted">Preview in Browse</p>
             <ToolCard
               meta={`${values.category ? CATEGORY_LABELS[values.category] : "Category"} · ${values.condition ? CONDITION_LABELS[values.condition] : "Condition"}`}
               tool={{
@@ -591,30 +583,66 @@ export function ToolForm({
                 // Until a category is picked, the card shows a neutral placeholder rather than some category's picture.
                 placeholder: !values.category,
                 condition: values.condition || "good",
-                photoUrl: shownPhoto,
+                photoUrl: photos[0]?.url ?? null,
                 area: values.area.trim() || null,
                 owner: { name: "You", isTrustedLender: false },
                 availability: { state: "available" },
               }}
             />
           </div>
-          <div className="rounded-2xl bg-peach p-4">
-            <p className="font-semibold">Listings that get borrowed</p>
-            <ul className="mt-2 space-y-1.5 text-[0.85rem] text-ink-muted">
-              {TIPS.map((tip) => (
-                <li key={tip} className="flex gap-2">
-                  <span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-brand-700" />
-                  {tip}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 flex items-center gap-3 border-t border-navy-900/10 pt-3 text-[0.85rem] text-ink-muted">
-              <Image src={shieldArt} alt="" sizes="40px" className="h-10 w-auto shrink-0" />
+
+          <div className="card space-y-3 p-4">
+            <div>
+              <p className="flex items-baseline justify-between text-[0.9rem] font-semibold">
+                {doneCount === checklist.length ? (toolId ? "Ready to save" : "Ready to publish") : toolId ? "Before you save" : "Before you publish"}
+                <span className="text-[0.8rem] font-normal text-ink-muted">
+                  {doneCount}/{checklist.length}
+                </span>
+              </p>
+              <ul className="mt-2 space-y-1.5">
+                {checklist.map((item) => (
+                  <li key={item.label} className="flex items-center gap-2 text-[0.85rem]">
+                    <span
+                      className={cn(
+                        "grid size-4.5 shrink-0 place-items-center rounded-full",
+                        item.done ? "bg-green-ink text-white" : "ring-1 ring-line-strong/70",
+                      )}
+                    >
+                      {item.done && <Check aria-hidden className="size-3" strokeWidth={3} />}
+                    </span>
+                    <span className={item.done ? "text-ink" : "text-ink-muted"}>
+                      {item.label}
+                      <span className="sr-only">{item.done ? " (done)" : " (to do)"}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {manualReview && contentChanged && (
+              <p className="rounded-lg bg-amber-tint px-3 py-2 text-[0.8rem] leading-snug text-amber-ink">
+                {toolId
+                  ? "Saving these changes sends the listing back for an admin's review."
+                  : "An admin checks new listings before they appear in Browse."}
+              </p>
+            )}
+
+            <div className="flex gap-2">
+              <Button type="submit" pending={submitting} className="flex-1">
+                {toolId ? "Save changes" : manualReview ? "Send for review" : "Publish listing"}
+              </Button>
+              <ButtonLink href="/listings" variant="secondary">
+                Cancel
+              </ButtonLink>
+            </div>
+
+            <p className="flex items-start gap-2 border-t border-line pt-3 text-[0.8rem] leading-snug text-ink-muted">
+              <ShieldCheck aria-hidden className="mt-px size-4 shrink-0 text-brand-700" />
               Members see your first name and last initial, never your email.
             </p>
           </div>
         </aside>
-      </div>
+      </form>
     </div>
   );
 }

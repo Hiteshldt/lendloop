@@ -140,44 +140,50 @@ export default async function LandingPage() {
 
       <main className="flex-1 pb-14">
         {/*
-          Hero: on wide screens the tagline sits in the scene's sky. The picture
-          is pinned to the bottom of the band, so the neighbors and the snowy
-          ground always show in full; when the window is short, only sky is
-          trimmed from the top, and when it's tall the band's color continues
-          the sky. Smaller screens stack the text above the picture.
+          Hero: the tagline and search sit on plain sky, so nothing busy runs
+          behind the words, and the street scene fills the rest of the first
+          screen on desktops, anchored to its bottom edge: a short window trims
+          sky from the top, never the neighbors or the ground, and the next
+          section starts just below the fold. It never grows taller than the
+          picture at full width, so tall windows don't crop its sides. Phones
+          show the picture at its natural height. Its upper edge fades into the
+          band's color.
         */}
-        <section aria-labelledby="hero-heading" className="relative overflow-hidden" style={{ backgroundColor: sky }}>
-          <div className="relative lg:h-[clamp(32rem,calc(100svh-13rem),46rem)]">
-            <div className="page relative z-10 pt-8 pb-5 text-center sm:pt-10 lg:pt-[clamp(2rem,5.5vh,3.5rem)]">
-              <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
-                Your street&apos;s shared toolshed
-              </h1>
-              <p className="mx-auto mt-2.5 max-w-xl text-[0.95rem] text-navy-800 sm:text-[1.05rem]">
-                Borrow tools from neighbors for free. Lend yours while they gather dust.
-              </p>
-              <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
-              {/* A solid white pill, so the line stays readable wherever it lands on the rooftops. */}
-              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)]">
-                Got something to share?
-                <Link
-                  href="/listings/new"
-                  className="inline-flex items-center gap-0.5 font-semibold text-brand-700 hover:text-brand-800 hover:underline"
-                >
-                  List a tool <ArrowRight aria-hidden className="size-3.5" />
-                </Link>
-              </p>
-            </div>
+        <section
+          aria-labelledby="hero-heading"
+          className="relative flex flex-col overflow-hidden lg:h-[calc(100svh-4rem-1px)] lg:max-h-[calc(20rem+50vw)] lg:min-h-[34rem]"
+          style={{ backgroundColor: sky }}
+        >
+          {winter && <SeasonSnow />}
+          <div className="page relative z-10 shrink-0 pt-8 pb-2 text-center sm:pt-12 sm:pb-4">
+            <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
+              Your street&apos;s shared toolshed
+            </h1>
+            <p className="mx-auto mt-2.5 max-w-xl text-[0.95rem] text-navy-800 sm:text-[1.05rem]">
+              Borrow tools from neighbors for free. Lend yours while they gather dust.
+            </p>
+            <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)]">
+              Got something to share?
+              <Link
+                href="/listings/new"
+                className="inline-flex items-center gap-0.5 font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+              >
+                List a tool <ArrowRight aria-hidden className="size-3.5" />
+              </Link>
+            </p>
+          </div>
+          <div className="relative lg:min-h-0 lg:flex-1">
             <Image
               src={image}
               alt="Neighbors on a street passing each other a drill, a ladder, a stand mixer and a plate of cookies"
               preload
               sizes="100vw"
-              className="w-full [mask-image:linear-gradient(to_bottom,transparent,#000_12%)] lg:absolute lg:inset-x-0 lg:bottom-0"
+              className="relative block h-auto max-h-[42rem] w-full object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_14%)] lg:absolute lg:inset-0 lg:h-full lg:max-h-none"
             />
-            {winter && <SeasonSnow />}
-            {/* The snowy ground settles into the page instead of ending on a hard line. */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-canvas" />
           </div>
+          {/* The snowy ground settles into the page instead of ending on a hard line. */}
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-canvas" />
         </section>
 
         <div className="page space-y-10 pt-6 sm:space-y-12">

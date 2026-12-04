@@ -2,7 +2,8 @@
  * Moderation and operations. Every function here is built on adminQuery /
  * adminMutation, which check the caller's stored role on the server. The
  * admin capabilities are exactly the ones the product needs: remove any
- * listing, see all loans, mark trusted lenders, and look after automation.
+ * listing, see all loans, mark trusted lenders, review listings when manual
+ * review is on, and look after automation.
  */
 import { v } from "convex/values";
 import { paginationOptsValidator } from "convex/server";
@@ -21,7 +22,9 @@ import { convexToN8nSecret, loanEventsWebhookUrl, n8nToConvexSecrets, remindersW
 import { signatureHeaders } from "./lib/signing";
 import { closeOpenLoansForRemovedTool } from "./tools";
 import { requeueEvent } from "./outbox";
-import { loanStatus } from "./lib/validators";
+import { listingReviewMode as listingReviewModeValidator, loanStatus } from "./lib/validators";
+import { listingReviewMode } from "./lib/settings";
+import { photoUrl } from "./photos";
 
 export const listLoans = adminQuery({
   args: { status: v.optional(loanStatus), paginationOpts: paginationOptsValidator },
@@ -61,7 +64,7 @@ export const listLoans = adminQuery({
 });
 
 export const listListings = adminQuery({
-  args: { status: v.union(v.literal("listed"), v.literal("removed")) },
+  args: { status: v.union(v.literal("listed"), v.literal("in_review"), v.literal("removed")) },
   handler: async (ctx, { status }) => {
     const tools = await ctx.db
       .query("tools")
@@ -76,6 +79,11 @@ export const listListings = adminQuery({
           _creationTime: tool._creationTime,
           name: tool.name,
           category: tool.category,
+          condition: tool.condition,
+          description: tool.description,
+          photoUrl: await photoUrl(ctx, tool.photoId),
+          area: tool.location?.area ?? null,
+          updatedAt: tool.updatedAt,
           ownerName: owner?.name ?? "Unknown",
           ownerIsTrusted: owner?.isTrustedLender ?? false,
           removedBy: tool.removedBy ?? null,
@@ -119,6 +127,62 @@ export const removeListing = adminMutation({
       subjectUserId: tool.ownerId,
       actorId: ctx.viewer._id,
       detail: cleaned,
+    });
+    return null;
+  },
+});
+
+/** The review setting, and how many listings are waiting. */
+export const listingReview = adminQuery({
+  args: {},
+  handler: async (ctx) => {
+    const waiting = await ctx.db
+      .query("tools")
+      .withIndex("by_status", (q) => q.eq("status", "in_review"))
+      .take(100);
+    return { mode: await listingReviewMode(ctx), waiting: waiting.length };
+  },
+});
+
+/**
+ * Switches between publishing listings straight away ("auto") and holding
+ * new and edited ones for an admin ("manual"). Turning manual review off
+ * doesn't publish what's waiting: each of those is still approved or removed.
+ */
+export const setListingReview = adminMutation({
+  args: { mode: listingReviewModeValidator },
+  returns: v.null(),
+  handler: async (ctx, { mode }) => {
+    const current = await ctx.db.query("appSettings").first();
+    if ((current?.listingReview ?? "auto") === mode) return null;
+    const now = Date.now();
+    if (current) await ctx.db.patch(current._id, { listingReview: mode, updatedAt: now, updatedBy: ctx.viewer._id });
+    else await ctx.db.insert("appSettings", { listingReview: mode, updatedAt: now, updatedBy: ctx.viewer._id });
+    await logActivity(ctx, {
+      kind: "settings.listing_review",
+      audience: "admin",
+      actorId: ctx.viewer._id,
+      detail: mode === "manual" ? "Manual review: new and edited listings wait for approval" : "Auto-approve: listings go live straight away",
+    });
+    return null;
+  },
+});
+
+/** Publishes a listing that was waiting for review. To reject one, use removeListing with a reason. */
+export const approveListing = adminMutation({
+  args: { toolId: v.id("tools") },
+  returns: v.null(),
+  handler: async (ctx, { toolId }) => {
+    const tool = await ctx.db.get(toolId);
+    if (!tool) fail("NOT_FOUND", "We couldn't find that listing.");
+    if (tool.status !== "in_review") fail("INVALID_TRANSITION", "This listing isn't waiting for review.");
+    await ctx.db.patch(toolId, { status: "listed", updatedAt: Date.now() });
+    await logActivity(ctx, {
+      kind: "listing.approved",
+      audience: "admin",
+      toolId,
+      subjectUserId: tool.ownerId,
+      actorId: ctx.viewer._id,
     });
     return null;
   },
@@ -171,6 +235,37 @@ export const setTrustedLender = adminMutation({
       actorId: ctx.viewer._id,
     });
     return null;
+  },
+});
+
+/**
+ * The numbers across the top of the admin page. Each count stops at 1000,
+ * which is plenty for one neighborhood; the UI shows "1000+" past that.
+ */
+export const overview = adminQuery({
+  args: {},
+  handler: async (ctx) => {
+    const today = todayUtc();
+    const cap = 1000;
+    const [listed, inReview, pending, approved, failedDeliveries, failedEvents] = await Promise.all([
+      ctx.db.query("tools").withIndex("by_status", (q) => q.eq("status", "listed")).take(cap),
+      ctx.db.query("tools").withIndex("by_status", (q) => q.eq("status", "in_review")).take(cap),
+      ctx.db.query("loans").withIndex("by_status", (q) => q.eq("status", "pending")).take(cap),
+      ctx.db.query("loans").withIndex("by_status", (q) => q.eq("status", "approved")).take(cap),
+      ctx.db.query("deliveries").withIndex("by_status", (q) => q.eq("status", "failed")).take(cap),
+      ctx.db.query("automationEvents").withIndex("by_status", (q) => q.eq("status", "failed")).take(cap),
+    ]);
+    return {
+      cap,
+      review: await listingReviewMode(ctx),
+      waitingReview: inReview.length,
+      activeListings: listed.length,
+      awaitingReply: pending.filter((loan) => loan.endDate >= today).length,
+      onLoan: approved.filter((loan) => loan.startDate <= today && loan.endDate >= today).length,
+      overdue: approved.filter((loan) => loan.endDate < today).length,
+      automationConnected: Boolean(loanEventsWebhookUrl()) && Boolean(convexToN8nSecret()) && n8nToConvexSecrets().length > 0,
+      automationProblems: failedDeliveries.length + failedEvents.length,
+    };
   },
 });
 
