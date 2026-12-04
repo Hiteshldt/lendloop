@@ -9,6 +9,7 @@ import {
   CircleCheck,
   CircleDot,
   Mail,
+  MapPin,
   MessageSquareText,
   ShieldAlert,
   type LucideIcon,
@@ -50,7 +51,7 @@ export function LoanDetailView() {
   if (loan === null) {
     return (
       <EmptyState
-        icon={ShieldAlert}
+        art="signpost"
         title="We couldn't find that loan"
         action={<ButtonLink href="/requests">Go to my requests</ButtonLink>}
       >
@@ -87,11 +88,11 @@ export function LoanDetailView() {
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
+          sizes="160px"
           className="h-24 w-32 shrink-0 rounded-xl sm:h-28 sm:w-40"
-          iconClassName="size-10"
         />
         <div className="min-w-0">
-          <h1 className="text-[1.75rem] leading-tight">
+          <h1 className="text-[1.5rem] leading-tight">
             {loan.tool && !loan.tool.isRemoved ? (
               <Link href={`/tools/${loan.tool._id}`} className="hover:underline">
                 {toolName}
@@ -100,8 +101,14 @@ export function LoanDetailView() {
               toolName
             )}
           </h1>
-          <div className="mt-2">
+          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <PhaseBadge phase={loan.phase} />
+            {loan.tool?.area && (
+              <span className="inline-flex items-center gap-1 text-sm text-ink-muted">
+                <MapPin aria-hidden className="size-4" />
+                Pickup around {loan.tool.area}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -140,7 +147,7 @@ export function LoanDetailView() {
               aria-labelledby="next-heading"
               className="rounded-xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
             >
-              <h2 id="next-heading" className="text-[1.2rem]">
+              <h2 id="next-heading" className="text-[1.125rem]">
                 What happens next
               </h2>
               <p className="mt-1.5 leading-relaxed">

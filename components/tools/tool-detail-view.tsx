@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ChevronRight, Info, PackageX, Pencil } from "lucide-react";
+import { ChevronRight, Info, MapPin, Pencil } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import type { ToolCategory } from "@/convex/lib/validators";
@@ -11,10 +11,11 @@ import { CATEGORY_LABELS, CONDITION_LABELS, LIMITS, LOAN_STATUS_LABELS } from "@
 import { addDaysIso, formatMonthYear, formatRange } from "@/lib/format";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
+import { AreaMap } from "@/components/maps";
 import { AvailabilityLabel, TrustedLenderBadge } from "./availability";
 import { AvailabilityCalendar } from "./availability-calendar";
 import { RequestForm } from "./request-form";
-import { ToolCard } from "./tool-card";
+import { TOOL_GRID, ToolCard, rowFill } from "./tool-card";
 import { ToolVisual } from "./tool-visual";
 
 export function ToolDetailView() {
@@ -37,7 +38,7 @@ export function ToolDetailView() {
 
   if (tool === null) {
     return (
-      <EmptyState icon={PackageX} title="This tool isn't available" action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}>
+      <EmptyState art="signpost" title="This tool isn't available" action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}>
         It may have been removed by its owner, or the link is wrong.
       </EmptyState>
     );
@@ -65,17 +66,29 @@ export function ToolDetailView() {
 
       <div className="grid gap-10 lg:grid-cols-[1fr_25rem]">
         <div className="min-w-0">
-          <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[16/10] w-full rounded-2xl" iconClassName="size-28" />
+          <ToolVisual
+            category={tool.category}
+            photoUrl={tool.photoUrl}
+            sizes="(min-width: 1024px) 60vw, 100vw"
+            className="aspect-[16/10] max-h-[34rem] w-full rounded-2xl"
+          />
 
           <div className="mt-7 flex flex-col gap-3 border-b border-line pb-7 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-[2rem] leading-tight">{tool.name}</h1>
-              <p className="mt-1.5 text-ink-muted">
+              <h1 className="text-[1.5rem] leading-tight">{tool.name}</h1>
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-ink-muted">
                 {CATEGORY_LABELS[tool.category]} · Condition: {CONDITION_LABELS[tool.condition]}
+                {tool.location && (
+                  <a href="#area-heading" className="inline-flex items-center gap-1 hover:text-ink hover:underline">
+                    <span aria-hidden>·</span>
+                    <MapPin aria-hidden className="size-4" />
+                    {tool.location.area}
+                  </a>
+                )}
               </p>
             </div>
             {tool.status === "listed" && (
-              <AvailabilityLabel availability={tool.availability} className="shrink-0 rounded-full bg-sunken px-3 py-1.5" />
+              <AvailabilityLabel availability={tool.availability} className="shrink-0 rounded-full bg-sunken px-3 py-1.5 text-sm" />
             )}
           </div>
 
@@ -99,14 +112,36 @@ export function ToolDetailView() {
           )}
 
           <section aria-labelledby="about-heading" className="border-b border-line py-7">
-            <h2 id="about-heading" className="text-[1.2rem]">
+            <h2 id="about-heading" className="text-[1.125rem]">
               About this tool
             </h2>
             <p className="mt-2 max-w-2xl leading-relaxed whitespace-pre-line">{tool.description}</p>
           </section>
 
+          {tool.location && (
+            <section aria-labelledby="area-heading" className="scroll-mt-24 border-b border-line py-7">
+              <h2 id="area-heading" className="text-[1.125rem]">
+                Pickup area
+              </h2>
+              <p className="mt-1 text-[0.95rem] text-ink-muted">
+                Around {tool.location.area}.{" "}
+                {tool.isOwner
+                  ? "Members see this circle, never your address."
+                  : `You arrange the exact spot with ${tool.owner.name} once they approve your request.`}
+              </p>
+              <div className="isolate mt-4 h-64 overflow-hidden rounded-2xl border border-line sm:h-72">
+                <AreaMap
+                  lat={tool.location.lat}
+                  lng={tool.location.lng}
+                  area={tool.location.area}
+                  className="h-full w-full"
+                />
+              </div>
+            </section>
+          )}
+
           <section aria-labelledby="booked-heading" className="py-7">
-            <h2 id="booked-heading" className="mb-5 text-[1.2rem]">
+            <h2 id="booked-heading" className="mb-4 text-[1.125rem]">
               Availability
             </h2>
             <AvailabilityCalendar
@@ -121,7 +156,7 @@ export function ToolDetailView() {
           <div className="rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_32px_-16px_rgb(23_23_56/0.25)] sm:p-6">
             {tool.isOwner ? (
               <div className="space-y-4">
-                <h2 className="text-[1.25rem]">This is your listing</h2>
+                <h2 className="text-[1.125rem]">This is your listing</h2>
                 <p className="text-[0.95rem] text-ink-muted">Requests for it appear under Incoming.</p>
                 <div className="flex flex-wrap gap-2">
                   {tool.status === "listed" && (
@@ -139,7 +174,7 @@ export function ToolDetailView() {
               <p className="text-ink-muted">This tool can&apos;t be requested any more.</p>
             ) : (
               <>
-                <h2 className="mb-4 text-[1.25rem]">Request to borrow</h2>
+                <h2 className="mb-4 text-[1.125rem]">Request to borrow</h2>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-4">
                     <p>You already have:</p>
@@ -173,21 +208,21 @@ function SimilarTools({ toolId, category }: { toolId: Id<"tools">; category: Too
   const others = (tools ?? [])
     .filter((t) => t._id !== toolId && !t.isOwn)
     .sort((a, b) => Number(b.category === category) - Number(a.category === category))
-    .slice(0, 5);
+    .slice(0, 6);
   if (others.length === 0) return null;
   return (
-    <section aria-labelledby="similar-heading" className="mt-10 border-t border-line pt-8">
-      <div className="mb-5 flex items-baseline justify-between gap-4">
-        <h2 id="similar-heading" className="text-[1.2rem]">
+    <section aria-labelledby="similar-heading" className="mt-8 border-t border-line pt-7">
+      <div className="mb-4 flex items-baseline justify-between gap-4">
+        <h2 id="similar-heading" className="text-[1.125rem]">
           Similar tools
         </h2>
         <Link href={`/browse?category=${category}`} className="text-sm font-semibold text-brand-700 hover:underline">
           More in {CATEGORY_LABELS[category]}
         </Link>
       </div>
-      <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5">
+      <ul className={TOOL_GRID}>
         {others.map((t, i) => (
-          <li key={t._id} className={i === 4 ? "hidden 2xl:block" : undefined}>
+          <li key={t._id} className={rowFill(i, 1)}>
             <ToolCard tool={t} href={`/tools/${t._id}`} />
           </li>
         ))}

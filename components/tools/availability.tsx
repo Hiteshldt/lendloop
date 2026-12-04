@@ -7,6 +7,7 @@ export type Availability =
   | { state: "booked_soon"; from: string }
   | { state: "on_loan"; until: string | null };
 
+/** Size it with a text class from the caller. */
 export function AvailabilityLabel({ availability, className }: { availability: Availability; className?: string }) {
   const { dot, text } =
     availability.state === "available"
@@ -18,14 +19,23 @@ export function AvailabilityLabel({ availability, className }: { availability: A
             text: availability.until ? `On loan until ${formatShortDate(availability.until)}` : "On loan",
           };
   return (
-    <span className={cn("inline-flex items-center gap-2 text-sm font-medium whitespace-nowrap text-ink", className)}>
-      <span aria-hidden className={cn("size-2 rounded-full", dot)} />
-      {text}
+    <span className={cn("inline-flex min-w-0 items-center gap-1.5 font-medium whitespace-nowrap text-ink", className)} title={text}>
+      <span aria-hidden className={cn("size-2 shrink-0 rounded-full", dot)} />
+      <span className="truncate">{text}</span>
     </span>
   );
 }
 
-export function TrustedLenderBadge({ className }: { className?: string }) {
+/** `compact` shows only the shield, for tight spots such as cards; the label stays for screen readers. */
+export function TrustedLenderBadge({ className, compact }: { className?: string; compact?: boolean }) {
+  if (compact) {
+    return (
+      <span className={cn("inline-flex shrink-0 text-brand-700", className)} title="Trusted Lender">
+        <ShieldCheck aria-hidden className="size-4" />
+        <span className="sr-only">Trusted Lender</span>
+      </span>
+    );
+  }
   return (
     <span
       className={cn(

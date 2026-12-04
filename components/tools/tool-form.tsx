@@ -1,23 +1,35 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import confetti from "canvas-confetti";
 import { toast } from "sonner";
-import { CircleAlert, ImagePlus, Trash2 } from "lucide-react";
+import { CircleAlert, ImagePlus, LocateFixed, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
-import type { ToolCategory, ToolCondition } from "@/convex/lib/validators";
+import { roundCoordinate } from "@/convex/lib/location";
+import type { ToolCategory, ToolCondition, ToolLocation } from "@/convex/lib/validators";
+import { CATEGORY_ART } from "@/components/brand/art";
+import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { prepareListingPhoto, uploadPhoto } from "@/lib/photo";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { SelectField, TextArea, TextField } from "@/components/ui/field";
-import { Notice } from "@/components/ui/states";
+import { TextArea, TextField } from "@/components/ui/field";
+import { Notice, PageHeader } from "@/components/ui/states";
+import { LocationPicker, type Point } from "@/components/maps";
 import { ToolCard } from "./tool-card";
-import { ToolVisual } from "./tool-visual";
 
-type Values = { name: string; category: ToolCategory | ""; condition: ToolCondition | ""; description: string };
+type Values = {
+  name: string;
+  category: ToolCategory | "";
+  condition: ToolCondition | "";
+  area: string;
+  point: Point | null;
+  description: string;
+};
 
 function validate(values: Values) {
   const errors: Partial<Record<keyof Values, string>> = {};
@@ -26,6 +38,10 @@ function validate(values: Values) {
   else if (name.length > LIMITS.toolName.max) errors.name = `Keep the name under ${LIMITS.toolName.max} characters.`;
   if (!values.category) errors.category = "Choose a category so people can find it.";
   if (!values.condition) errors.condition = "Let borrowers know what condition it's in.";
+  const area = values.area.trim();
+  if (area.length < LIMITS.areaName.min) errors.area = "Name your neighborhood, e.g. “Hawthorne”.";
+  else if (area.length > LIMITS.areaName.max) errors.area = `Keep it under ${LIMITS.areaName.max} characters.`;
+  if (!values.point) errors.point = "Click the map to show roughly where the tool can be picked up.";
   const description = values.description.trim();
   if (description.length < LIMITS.toolDescription.min) {
     errors.description = `Add a short description (at least ${LIMITS.toolDescription.min} characters).`;
@@ -35,15 +51,70 @@ function validate(values: Values) {
   return errors;
 }
 
+const CONDITION_HINTS: Record<ToolCondition, string> = {
+  like_new: "Barely used, nothing missing",
+  good: "Normal signs of use",
+  fair: "Worn, but does the job",
+  well_used: "Plenty of wear, still reliable",
+};
+
+const TIPS = [
+  "Photograph the tool itself, in daylight.",
+  "Say what's included: blades, bits, a case, a charger.",
+  "Mention when pickup suits you, not your address.",
+];
+
+/** Fired once when a new listing goes live. canvas-confetti skips it for reduced motion. */
+function celebrate() {
+  void confetti({
+    particleCount: 110,
+    spread: 75,
+    startVelocity: 38,
+    origin: { y: 0.65 },
+    colors: ["#3423a6", "#6a4fe0", "#b5c5ff", "#f6c445", "#8fbf6a", "#f4a28c"],
+    disableForReducedMotion: true,
+  });
+}
+
 /** The photo as the form sees it: unchanged, newly chosen, or removed. */
 type PhotoState = { kind: "current"; url: string | null } | { kind: "new"; blob: Blob; url: string } | { kind: "removed" };
 
+/** A numbered card around one part of the form. */
+function Step({ n, title, optional, children }: { n: number; title: string; optional?: boolean; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+      <h2 className="mb-4 flex items-center gap-2.5 text-base">
+        <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white">{n}</span>
+        {title}
+        {optional && <span className="text-sm font-normal text-ink-muted">(optional)</span>}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** Radio tiles share this look; the native radio is visually hidden but still takes focus and arrow keys. */
+const choice =
+  "relative flex cursor-pointer rounded-xl border bg-surface transition-colors " +
+  "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-brand-700";
+const chosen = "border-brand-700 bg-brand-50 ring-1 ring-brand-700";
+const notChosen = "border-line hover:border-line-strong";
+
 export function ToolForm({
+  title,
   toolId,
   initial,
 }: {
+  title: string;
   toolId?: Id<"tools">;
-  initial?: { name: string; category: ToolCategory; condition: ToolCondition; description: string; photoUrl: string | null };
+  initial?: {
+    name: string;
+    category: ToolCategory;
+    condition: ToolCondition;
+    description: string;
+    photoUrl: string | null;
+    location: ToolLocation | null;
+  };
 }) {
   const router = useRouter();
   const create = useMutation(api.tools.create);
@@ -51,17 +122,27 @@ export function ToolForm({
   const generateUploadUrl = useMutation(api.photos.generateUploadUrl);
   const [values, setValues] = useState<Values>(
     initial
-      ? { name: initial.name, category: initial.category, condition: initial.condition, description: initial.description }
-      : { name: "", category: "", condition: "", description: "" },
+      ? {
+          name: initial.name,
+          category: initial.category,
+          condition: initial.condition,
+          area: initial.location?.area ?? "",
+          point: initial.location ? { lat: initial.location.lat, lng: initial.location.lng } : null,
+          description: initial.description,
+        }
+      : { name: "", category: "", condition: "", area: "", point: null, description: "" },
   );
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<PhotoState>({ kind: "current", url: initial?.photoUrl ?? null });
   const [photoError, setPhotoError] = useState<string | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const photoHintId = useId();
+  const ids = useId();
   const errors = touched ? validate(values) : {};
 
   // Free the preview's object URL when it's replaced or the form unmounts.
@@ -70,8 +151,30 @@ export function ToolForm({
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
-  const set = <K extends keyof Values>(key: K) =>
+  const set = (key: "name" | "category" | "condition" | "area" | "description") =>
     (event: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: event.target.value }));
+  const setPoint = (point: Point) => setValues((v) => ({ ...v, point }));
+
+  /** The browser's location, rounded straight away like a click on the map. */
+  const locateMe = () => {
+    if (!navigator.geolocation) {
+      setLocateError("Your browser can't share a location. Click the map instead.");
+      return;
+    }
+    setLocating(true);
+    setLocateError(null);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPoint({ lat: roundCoordinate(position.coords.latitude), lng: roundCoordinate(position.coords.longitude) });
+        setLocating(false);
+      },
+      () => {
+        setLocateError("We couldn't get your location. Click the map instead.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 },
+    );
+  };
 
   const choosePhoto = async (file: File | undefined) => {
     if (!file) return;
@@ -88,17 +191,29 @@ export function ToolForm({
     }
   };
 
+  const onDragOver = (event: DragEvent) => {
+    if (!event.dataTransfer.types.includes("Files")) return;
+    event.preventDefault();
+    setDragging(true);
+  };
+  const onDrop = (event: DragEvent) => {
+    event.preventDefault();
+    setDragging(false);
+    void choosePhoto(event.dataTransfer.files[0]);
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setTouched(true);
     setServerError(null);
-    if (Object.keys(validate(values)).length > 0 || !values.category || !values.condition) return;
+    if (Object.keys(validate(values)).length > 0 || !values.category || !values.condition || !values.point) return;
     setSubmitting(true);
     const payload = {
       name: values.name,
       description: values.description,
       category: values.category,
       condition: values.condition,
+      location: { area: values.area, ...values.point },
     };
     try {
       const photoId =
@@ -112,6 +227,7 @@ export function ToolForm({
         toast.success("Listing updated");
       } else {
         await create({ ...payload, photoId: photoId ?? undefined });
+        celebrate();
         toast.success("Your tool is listed", { description: "Neighbors can now find it and ask to borrow it." });
       }
       router.push("/listings");
@@ -122,128 +238,274 @@ export function ToolForm({
   };
 
   const shownPhoto = photo.kind === "removed" ? null : photo.url;
+  const removePhoto = () => setPhoto(initial?.photoUrl ? { kind: "removed" } : { kind: "current", url: null });
+  const descriptionLength = values.description.trim().length;
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
-      <form onSubmit={submit} noValidate className="space-y-6">
-        {serverError && (
-          <Notice tone="danger" icon={CircleAlert}>
-            <span role="alert">{serverError}</span>
-          </Notice>
-        )}
+    <div className="mx-auto max-w-[68rem]">
+      <PageHeader title={title} description={toolId ? undefined : "Takes about a minute. You approve every request."} />
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-semibold">
-            Photo <span className="font-normal text-ink-muted">(optional)</span>
-          </legend>
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <ToolVisual
-              category={values.category || "household"}
-              photoUrl={shownPhoto}
-              className="aspect-[4/3] w-full shrink-0 rounded-xl sm:w-56"
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
+        <form onSubmit={submit} noValidate className="space-y-5">
+          {serverError && (
+            <Notice tone="danger" icon={CircleAlert}>
+              <span role="alert">{serverError}</span>
+            </Notice>
+          )}
+
+          <Step n={1} title="Photo" optional>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => choosePhoto(e.target.files?.[0])}
             />
-            <div className="space-y-3">
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="sr-only"
-                id={`${photoHintId}-file`}
-                aria-describedby={photoHintId}
-                onChange={(e) => choosePhoto(e.target.files?.[0])}
-              />
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" pending={preparing} onClick={() => fileInput.current?.click()}>
-                  <ImagePlus aria-hidden className="size-4" />
-                  {shownPhoto ? "Change photo" : "Add a photo"}
-                </Button>
-                {shownPhoto && (
-                  <Button variant="ghost" onClick={() => setPhoto(initial?.photoUrl ? { kind: "removed" } : { kind: "current", url: null })}>
-                    <Trash2 aria-hidden className="size-4" />
-                    Remove
-                  </Button>
-                )}
-              </div>
-              <p id={photoHintId} className="text-[0.85rem] text-ink-muted">
-                A clear photo of the tool itself. Location data is removed before upload.
-              </p>
-              {photoError && (
-                <p role="alert" className="text-[0.85rem] font-semibold text-red-ink">
-                  {photoError}
-                </p>
+            <div onDragOver={onDragOver} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
+              {shownPhoto ? (
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a local preview or a signed storage URL */}
+                  <img
+                    src={shownPhoto}
+                    alt="Your listing photo"
+                    className={cn(
+                      "aspect-[4/3] w-full rounded-xl object-cover sm:w-72",
+                      dragging && "ring-2 ring-brand-700 ring-offset-2",
+                    )}
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <Button variant="secondary" size="sm" pending={preparing} onClick={() => fileInput.current?.click()}>
+                      <RefreshCw aria-hidden className="size-4" />
+                      Change photo
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={removePhoto}>
+                      <Trash2 aria-hidden className="size-4" />
+                      Remove
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => fileInput.current?.click()}
+                  disabled={preparing}
+                  aria-describedby={`${ids}-photo-hint`}
+                  className={cn(
+                    "flex w-full flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors",
+                    dragging ? "border-brand-700 bg-brand-50" : "border-line-strong/60 bg-sunken hover:border-brand-700 hover:bg-brand-50",
+                  )}
+                >
+                  <span className="grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
+                    <ImagePlus aria-hidden className={cn("size-5", preparing && "animate-pulse")} />
+                  </span>
+                  <span className="font-semibold">
+                    {preparing ? (
+                      "Preparing your photo…"
+                    ) : dragging ? (
+                      "Drop it here"
+                    ) : (
+                      <>
+                        <span className="sm:hidden">Tap to add a photo</span>
+                        <span className="hidden sm:inline">Drag a photo here, or click to choose one</span>
+                      </>
+                    )}
+                  </span>
+                  <span id={`${ids}-photo-hint`} className="text-[0.85rem] text-ink-muted">
+                    JPEG, PNG or WebP. Location data is removed before upload.
+                  </span>
+                </button>
               )}
             </div>
+            {!shownPhoto && (
+              <p className="mt-2 text-[0.85rem] text-ink-muted">No photo? Members see the clay picture for its category instead.</p>
+            )}
+            {photoError && (
+              <p role="alert" className="mt-2 text-[0.85rem] font-semibold text-red-ink">
+                {photoError}
+              </p>
+            )}
+          </Step>
+
+          <Step n={2} title="What is it?">
+            <div className="space-y-5">
+              <TextField
+                label="Tool name"
+                value={values.name}
+                onChange={set("name")}
+                maxLength={LIMITS.toolName.max}
+                placeholder="e.g. Cordless drill"
+                autoComplete="off"
+                error={errors.name}
+              />
+              <fieldset aria-describedby={errors.category ? `${ids}-category-error` : undefined}>
+                <legend className="mb-1.5 text-sm font-semibold">Category</legend>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {CATEGORIES.map((c) => (
+                    <label key={c} className={cn(choice, "items-center gap-2 p-1.5 pr-2", values.category === c ? chosen : notChosen)}>
+                      <input
+                        type="radio"
+                        name="category"
+                        value={c}
+                        checked={values.category === c}
+                        onChange={set("category")}
+                        className="sr-only"
+                      />
+                      <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-clay">
+                        <Image src={CATEGORY_ART[c]} alt="" fill sizes="40px" className="object-cover" />
+                      </span>
+                      <span className="text-[0.85rem] leading-tight font-semibold">{CATEGORY_LABELS[c]}</span>
+                    </label>
+                  ))}
+                </div>
+                {errors.category && (
+                  <p id={`${ids}-category-error`} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
+                    {errors.category}
+                  </p>
+                )}
+              </fieldset>
+              <fieldset aria-describedby={errors.condition ? `${ids}-condition-error` : undefined}>
+                <legend className="mb-1.5 text-sm font-semibold">Condition</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {CONDITIONS.map((c) => (
+                    <label
+                      key={c}
+                      className={cn(choice, "items-start gap-3 px-3.5 py-3", values.condition === c ? chosen : notChosen)}
+                    >
+                      <input
+                        type="radio"
+                        name="condition"
+                        value={c}
+                        checked={values.condition === c}
+                        onChange={set("condition")}
+                        className="sr-only"
+                      />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2",
+                          values.condition === c ? "border-brand-700" : "border-line-strong",
+                        )}
+                      >
+                        {values.condition === c && <span className="size-2 rounded-full bg-brand-700" />}
+                      </span>
+                      <span>
+                        <span className="block text-[0.95rem] font-semibold">{CONDITION_LABELS[c]}</span>
+                        <span className="block text-[0.85rem] text-ink-muted">{CONDITION_HINTS[c]}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+                {errors.condition && (
+                  <p id={`${ids}-condition-error`} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
+                    {errors.condition}
+                  </p>
+                )}
+              </fieldset>
+            </div>
+          </Step>
+
+          <Step n={3} title="Where can it be picked up?">
+            <div className="space-y-4">
+              <TextField
+                label="Neighborhood"
+                value={values.area}
+                onChange={set("area")}
+                maxLength={LIMITS.areaName.max}
+                placeholder="e.g. Hawthorne"
+                autoComplete="off"
+                hint="Shown on your listing. No street names or house numbers, please."
+                error={errors.area}
+              />
+              <div>
+                <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
+                  <p id={`${ids}-map-label`} className="text-sm font-semibold">
+                    Pickup area on the map
+                  </p>
+                  <Button variant="ghost" size="sm" pending={locating} onClick={locateMe}>
+                    <LocateFixed aria-hidden className="size-4" />
+                    Use my location
+                  </Button>
+                </div>
+                <div
+                  role="group"
+                  aria-labelledby={`${ids}-map-label`}
+                  aria-describedby={`${ids}-map-hint`}
+                  className={cn(
+                    "isolate h-64 overflow-hidden rounded-xl border sm:h-72",
+                    errors.point ? "border-red-ink" : "border-line-strong",
+                  )}
+                >
+                  <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
+                </div>
+                <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.85rem] text-ink-muted">
+                  Click near you. We keep only a spot rounded to about a kilometer, so members see the area, never your address.
+                </p>
+                {(errors.point || locateError) && (
+                  <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
+                    {errors.point ?? locateError}
+                  </p>
+                )}
+              </div>
+            </div>
+          </Step>
+
+          <Step n={4} title="Describe it">
+            <TextArea
+              label="Short description"
+              value={values.description}
+              onChange={set("description")}
+              maxLength={LIMITS.toolDescription.max}
+              rows={4}
+              placeholder="What's included, anything borrowers should know, when pickup suits you."
+              hint={`No address or phone number, please · ${descriptionLength}/${LIMITS.toolDescription.max}`}
+              error={errors.description}
+            />
+          </Step>
+
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Button type="submit" pending={submitting}>
+              {toolId ? "Save changes" : "Publish listing"}
+            </Button>
+            <ButtonLink href="/listings" variant="secondary">
+              Cancel
+            </ButtonLink>
           </div>
-        </fieldset>
+        </form>
 
-        <TextField
-          label="Tool name"
-          value={values.name}
-          onChange={set("name")}
-          maxLength={LIMITS.toolName.max}
-          placeholder="e.g. Cordless drill"
-          autoComplete="off"
-          error={errors.name}
-        />
-        <div className="grid gap-5 sm:grid-cols-2">
-          <SelectField label="Category" value={values.category} onChange={set("category")} error={errors.category}>
-            <option value="" disabled>
-              Choose a category
-            </option>
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {CATEGORY_LABELS[c]}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField label="Condition" value={values.condition} onChange={set("condition")} error={errors.condition}>
-            <option value="" disabled>
-              Choose a condition
-            </option>
-            {CONDITIONS.map((c) => (
-              <option key={c} value={c}>
-                {CONDITION_LABELS[c]}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-        <TextArea
-          label="Short description"
-          value={values.description}
-          onChange={set("description")}
-          maxLength={LIMITS.toolDescription.max}
-          rows={4}
-          placeholder="What's included, anything borrowers should know, how to pick it up."
-          hint={`No address or phone number, please · ${values.description.trim().length}/${LIMITS.toolDescription.max}`}
-          error={errors.description}
-        />
-        <div className="flex flex-wrap gap-3 border-t border-line pt-6">
-          <Button type="submit" pending={submitting}>
-            {toolId ? "Save changes" : "Publish listing"}
-          </Button>
-          <ButtonLink href="/listings" variant="secondary">
-            Cancel
-          </ButtonLink>
-        </div>
-      </form>
-
-      <aside aria-label="Preview" className="lg:sticky lg:top-24 lg:self-start">
-        <p className="eyebrow mb-3 text-ink-muted">Preview in Browse</p>
-        <ToolCard
-          meta={`${values.category ? CATEGORY_LABELS[values.category] : "Category"} · ${values.condition ? CONDITION_LABELS[values.condition] : "Condition"}`}
-          tool={{
-            name: values.name.trim() || "Your tool",
-            category: values.category || "household",
-            condition: values.condition || "good",
-            photoUrl: shownPhoto,
-            owner: { name: "you", isTrustedLender: false },
-            availability: { state: "available" },
-          }}
-        />
-        <p className="mt-4 border-t border-line pt-4 text-[0.85rem] leading-relaxed text-ink-muted">
-          Members see your first name and last initial, never your email.
-        </p>
-      </aside>
+        <aside aria-label="Preview" className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <div>
+            <p className="eyebrow mb-2.5 text-ink-muted">Preview in Browse</p>
+            <ToolCard
+              meta={`${values.category ? CATEGORY_LABELS[values.category] : "Category"} · ${values.condition ? CONDITION_LABELS[values.condition] : "Condition"}`}
+              tool={{
+                name: values.name.trim() || "Your tool",
+                category: values.category || "household",
+                condition: values.condition || "good",
+                photoUrl: shownPhoto,
+                area: values.area.trim() || null,
+                owner: { name: "You", isTrustedLender: false },
+                availability: { state: "available" },
+              }}
+            />
+          </div>
+          <div className="rounded-2xl bg-peach p-4">
+            <p className="font-semibold">Listings that get borrowed</p>
+            <ul className="mt-2 space-y-1.5 text-[0.85rem] text-ink-muted">
+              {TIPS.map((tip) => (
+                <li key={tip} className="flex gap-2">
+                  <span aria-hidden className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-brand-700" />
+                  {tip}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 border-t border-navy-900/10 pt-3 text-[0.85rem] text-ink-muted">
+              Members see your first name and last initial, never your email.
+            </p>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

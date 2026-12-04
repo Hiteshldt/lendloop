@@ -5,7 +5,7 @@ import { PackageX } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
 import { ButtonLink } from "@/components/ui/button";
-import { EmptyState, PageHeader, Skeleton } from "@/components/ui/states";
+import { EmptyState, Skeleton } from "@/components/ui/states";
 import { ToolForm } from "./tool-form";
 
 export function EditListingView() {
@@ -29,18 +29,17 @@ export function EditListingView() {
     );
   }
   return (
-    <>
-      <PageHeader title={`Edit ${tool.name}`} />
-      <ToolForm
-        toolId={tool._id}
-        initial={{
-          name: tool.name,
-          category: tool.category,
-          condition: tool.condition,
-          description: tool.description,
-          photoUrl: tool.photoUrl,
-        }}
-      />
-    </>
+    <ToolForm
+      title={`Edit ${tool.name}`}
+      toolId={tool._id}
+      initial={{
+        name: tool.name,
+        category: tool.category,
+        condition: tool.condition,
+        description: tool.description,
+        photoUrl: tool.photoUrl,
+        location: tool.location,
+      }}
+    />
   );
 }

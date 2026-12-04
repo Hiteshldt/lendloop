@@ -50,8 +50,8 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
+          sizes="128px"
           className={cn("size-20 rounded-lg sm:h-24 sm:w-32", closed && "opacity-70")}
-          iconClassName="size-8"
         />
       </Link>
       <div className="min-w-0 flex-1">

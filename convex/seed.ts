@@ -7,8 +7,9 @@
  * Demo photos are public-domain images served by the app itself
  * (public/demo, see CREDITS.md). `seed:demo` schedules `seed:attachDemoPhotos`,
  * which fetches them from LENDLOOP_APP_URL into Convex storage; if the app
- * isn't reachable yet, run it again later. Listings without a photo show
- * their category illustration.
+ * isn't reachable yet, run it again later. Every demo listing has a photo
+ * and a rough pickup area in Portland, Oregon (fictional neighbors, real
+ * neighborhood names).
  *
  * Demo neighbors are fictional, use example.com addresses and can't sign in.
  * Dates are relative to today, so the overdue loan stays overdue. Seeding
@@ -19,10 +20,11 @@ import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
 import { internalAction, internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { closeOpenLoansForRemovedTool } from "./tools";
 import { appUrl } from "./lib/config";
 import { addDays, todayUtc } from "./lib/dates";
 import { fail } from "./lib/errors";
-import type { ActivityKind, LoanCloseReason, LoanStatus, ToolCategory, ToolCondition } from "./lib/validators";
+import type { ActivityKind, LoanCloseReason, LoanStatus, ToolCategory, ToolCondition, ToolLocation } from "./lib/validators";
 
 const NEIGHBORS = [
   { key: "maya", name: "Maya Chen", trusted: true },
@@ -32,6 +34,22 @@ const NEIGHBORS = [
   { key: "lucia", name: "Lucia Alvarez", trusted: true },
 ] as const;
 type NeighborKey = (typeof NEIGHBORS)[number]["key"];
+
+/** Each neighbor's rough pickup area, already on the ~1 km grid listings use. */
+const AREAS: Record<NeighborKey, ToolLocation> = {
+  maya: { area: "Hawthorne", lat: 45.51, lng: -122.63 },
+  daniel: { area: "Richmond", lat: 45.5, lng: -122.62 },
+  priya: { area: "Sellwood", lat: 45.47, lng: -122.65 },
+  tom: { area: "Brooklyn", lat: 45.49, lng: -122.65 },
+  lucia: { area: "Laurelhurst", lat: 45.53, lng: -122.62 },
+};
+
+/** The signed-in account's own demo listing (see linkAccount). */
+const WRENCH = {
+  name: "Socket wrench set",
+  description: "SAE and metric sockets from 3/8 to 1 inch and 8 to 24 mm, with a ratchet and extension bar.",
+  location: { area: "Buckman", lat: 45.52, lng: -122.65 },
+};
 
 type ToolSeed = {
   key: string;
@@ -55,8 +73,6 @@ const TOOLS: ToolSeed[] = [
     description: "Orbital sander with dust bag. Comes with a few 80 and 120 grit discs; bring your own for big jobs.", photo: "sander" },
   { key: "trimmer", owner: "tom", name: "Garden trimmer", category: "garden", condition: "good",
     description: "Cordless hedge trimmer with a 20-inch blade. The battery lasts about 40 minutes.", photo: "trimmer" },
-  { key: "tilecutter", owner: "daniel", name: "Tile cutter", category: "hand_tools", condition: "well_used",
-    description: "Manual tile cutter for ceramic and porcelain tiles up to 24 inches. Scoring wheel replaced last year." },
   { key: "ladder", owner: "lucia", name: "Folding ladder", category: "household", condition: "good",
     description: "Aluminum step ladder, reaches about 6 feet. Folds flat for carrying.", photo: "ladder" },
   { key: "mixer", owner: "priya", name: "Stand mixer", category: "kitchen", condition: "like_new",
@@ -86,7 +102,7 @@ const LOANS: LoanSeed[] = [
   { tool: "drill", borrower: "lucia", from: 5, to: 7, status: "approved", note: "Putting up shelves in the hallway." },
   { tool: "drill", borrower: "daniel", from: 10, to: 11, status: "pending" },
   { tool: "ladder", borrower: "priya", from: 2, to: 4, status: "pending", note: "Need to clear the gutters, happy to collect." },
-  { tool: "tilecutter", borrower: "lucia", from: -12, to: -9, status: "returned" },
+  { tool: "carpet", borrower: "lucia", from: -12, to: -9, status: "returned" },
   { tool: "trimmer", borrower: "priya", from: 1, to: 2, status: "declined", reason: "declined_by_lender" },
   { tool: "sander", borrower: "tom", from: 3, to: 4, status: "cancelled", reason: "withdrawn_by_borrower" },
 ];
@@ -158,6 +174,7 @@ export const demo = internalMutation({
         category: t.category,
         condition: t.condition,
         description: t.description,
+        location: AREAS[t.owner],
         status: "listed",
         updatedAt: Date.now(),
       });
@@ -203,7 +220,7 @@ export const linkAccount = internalMutation({
           .collect()
       ).find((tool) => tool.name === name);
 
-    if (await findTool(account._id, "Socket wrench set")) {
+    if (await findTool(account._id, WRENCH.name)) {
       return { created: false, message: "This account already has demo activity." };
     }
 
@@ -212,10 +229,11 @@ export const linkAccount = internalMutation({
 
     const wrenchId = await ctx.db.insert("tools", {
       ownerId: account._id,
-      name: "Socket wrench set",
+      name: WRENCH.name,
       category: "hand_tools",
       condition: "good",
-      description: "SAE and metric sockets from 3/8 to 1 inch and 8 to 24 mm, with a ratchet and extension bar.",
+      description: WRENCH.description,
+      location: WRENCH.location,
       status: "listed",
       updatedAt: Date.now(),
     });
@@ -239,7 +257,7 @@ export const linkAccount = internalMutation({
 
 const PHOTOS: Record<string, string> = {
   ...Object.fromEntries(TOOLS.filter((t) => t.photo).map((t) => [t.name, t.photo!])),
-  "Socket wrench set": "socket",
+  [WRENCH.name]: "socket",
 };
 
 /** Demo listings that still need their photo. */
@@ -296,12 +314,21 @@ export const attachDemoPhotos = internalAction({
   },
 });
 
-/** Brings existing demo listings' descriptions up to date with TOOLS. Touches demo owners' listings only. */
+/**
+ * Brings existing demo data up to date with this file: descriptions and pickup
+ * areas from TOOLS, and demo listings that are no longer in TOOLS are removed
+ * (kept as rows, like any removed listing, so loan history still points at
+ * them). Touches demo owners' listings, plus the pickup area of the linked
+ * account's demo wrench.
+ */
 export const refreshDemoListings = internalMutation({
   args: {},
-  returns: v.object({ updated: v.number() }),
+  returns: v.object({ updated: v.number(), located: v.number(), removed: v.number() }),
   handler: async (ctx) => {
+    const today = todayUtc();
     let updated = 0;
+    let located = 0;
+    let removed = 0;
     for (const n of NEIGHBORS) {
       const owner = await ctx.db
         .query("users")
@@ -314,12 +341,32 @@ export const refreshDemoListings = internalMutation({
         .collect();
       for (const tool of tools) {
         const seed = TOOLS.find((t) => t.name === tool.name && t.owner === n.key);
-        if (seed && seed.description !== tool.description) {
+        if (!seed) {
+          await closeOpenLoansForRemovedTool(ctx, tool._id, today);
+          await ctx.db.patch(tool._id, { status: "removed", removedAt: Date.now(), removedBy: "owner", updatedAt: Date.now() });
+          removed++;
+          continue;
+        }
+        if (seed.description !== tool.description) {
           await ctx.db.patch(tool._id, { description: seed.description, updatedAt: Date.now() });
           updated++;
         }
+        if (!tool.location) {
+          await ctx.db.patch(tool._id, { location: AREAS[n.key] });
+          located++;
+        }
       }
     }
-    return { updated };
+    const wrenches = (
+      await ctx.db
+        .query("tools")
+        .withIndex("by_status", (q) => q.eq("status", "listed"))
+        .take(500)
+    ).filter((tool) => tool.name === WRENCH.name && tool.description === WRENCH.description && !tool.location);
+    for (const wrench of wrenches) {
+      await ctx.db.patch(wrench._id, { location: WRENCH.location });
+      located++;
+    }
+    return { updated, located, removed };
   },
 });

@@ -26,6 +26,13 @@ export const toolCondition = v.union(
 );
 export type ToolCondition = Infer<typeof toolCondition>;
 
+/**
+ * Where a tool can be picked up, roughly: a neighborhood name and a map point
+ * rounded to about a kilometer (see lib/location.ts), never a street address.
+ */
+export const toolLocation = v.object({ area: v.string(), lat: v.number(), lng: v.number() });
+export type ToolLocation = Infer<typeof toolLocation>;
+
 /** A listing is never hard-deleted while loans reference it; it is removed instead. */
 export const toolStatus = v.union(v.literal("listed"), v.literal("removed"));
 export type ToolStatus = Infer<typeof toolStatus>;

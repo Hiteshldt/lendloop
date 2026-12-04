@@ -1,39 +1,37 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { useMemo } from "react";
 import { api } from "@/convex/_generated/api";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory } from "@/convex/lib/validators";
-import { Skeleton } from "@/components/ui/states";
-import drill from "@/public/demo/drill.jpg";
-import jack from "@/public/demo/jack.jpg";
-import ladder from "@/public/demo/ladder.jpg";
-import mixer from "@/public/demo/mixer.jpg";
-import socket from "@/public/demo/socket.jpg";
-import tent from "@/public/demo/tent.jpg";
-import trimmer from "@/public/demo/trimmer.jpg";
-import washer from "@/public/demo/washer.jpg";
+import { CATEGORY_ART } from "@/components/brand/art";
+import { cn } from "@/lib/cn";
 
 /**
- * Static category pictures (public-domain photos bundled with the app). They
- * illustrate a category, not a listing: the public query still returns only
- * each tool's name and category, so listing photos stay members-only.
+ * Everything here comes from the public query, which returns only each tool's
+ * name and category. Pictures are the category illustrations, so listing
+ * photos stay members-only.
  */
-const CATEGORY_PHOTOS: Record<ToolCategory, StaticImageData> = {
-  power_tools: drill,
-  hand_tools: socket,
-  garden: trimmer,
-  kitchen: mixer,
-  camping: tent,
-  automotive: jack,
-  cleaning: washer,
-  household: ladder,
-};
 
-/** Category photo tiles with live counts. Each opens Browse filtered (sign-in first if needed). */
+const TILE =
+  "group flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2 pr-3 transition " +
+  "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_8px_20px_-12px_rgb(23_23_56/0.35)]";
+
+function Thumb({ category, className }: { category: ToolCategory; className?: string }) {
+  return (
+    <span className={cn("relative shrink-0 overflow-hidden rounded-xl bg-clay", className)}>
+      <Image src={CATEGORY_ART[category]} alt="" fill sizes="64px" className="object-cover" />
+    </span>
+  );
+}
+
+/** Tile labels have little room; the full name stays in Browse. */
+const SHORT_LABELS: Partial<Record<ToolCategory, string>> = { camping: "Camping" };
+
+/** One row of small category tiles with live counts. Each opens Browse filtered (sign-in first if needed). */
 export function CategoryTiles() {
   const tools = useQuery(api.tools.listPublic);
   const counts = useMemo(() => {
@@ -43,27 +41,19 @@ export function CategoryTiles() {
   }, [tools]);
 
   return (
-    <ul className="-mx-4 flex snap-x scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:gap-6 sm:overflow-visible sm:px-0 lg:grid-cols-8">
+    <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 lg:grid-cols-8">
       {CATEGORIES.map((value) => {
         const count = counts.get(value) ?? 0;
         return (
-          <li key={value} className="w-24 shrink-0 snap-start sm:w-auto">
-            <Link href={`/browse?category=${value}`} className="group block text-center focus-visible:outline-offset-4">
-              <span className="relative mx-auto block aspect-square w-full max-w-[9rem] overflow-hidden rounded-full bg-sunken">
-                <Image
-                  src={CATEGORY_PHOTOS[value]}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 144px, 96px"
-                  placeholder="blur"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </span>
-              <span className="mt-2.5 block text-sm leading-tight font-semibold group-hover:underline">
-                {CATEGORY_LABELS[value]}
-              </span>
-              <span className="block text-xs text-ink-muted">
-                {tools === undefined ? " " : count === 0 ? "None yet" : `${count} to borrow`}
+          <li key={value}>
+            {/* Side by side on small screens; stacked in one row of eight on wide ones, so labels never cut. */}
+            <Link href={`/browse?category=${value}`} className={cn(TILE, "lg:flex-col lg:gap-1.5 lg:p-2.5 lg:text-center")}>
+              <Thumb category={value} className="size-11 sm:size-12 lg:size-14" />
+              <span className="min-w-0 lg:w-full">
+                <span className="block truncate text-[0.9rem] font-semibold">{SHORT_LABELS[value] ?? CATEGORY_LABELS[value]}</span>
+                <span className="block h-4 text-xs text-ink-muted">
+                  {tools === undefined ? null : count === 0 ? "None yet" : `${count} to borrow`}
+                </span>
               </span>
             </Link>
           </li>
@@ -73,41 +63,53 @@ export function CategoryTiles() {
   );
 }
 
-/** Everything currently listed, as links into Browse. Names and categories only. */
-export function ShelfChips() {
+const NEWEST_GRID = "grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4";
+/** Phones show the first four; wider screens two full rows. */
+const shown = (index: number) => (index >= 4 ? "hidden sm:block" : undefined);
+
+/** The newest listings as compact rows, each linking to a search for it in Browse. */
+export function NewestTools() {
   const tools = useQuery(api.tools.listPublic);
 
   if (tools === undefined) {
     return (
-      <div role="status" className="flex flex-wrap gap-2">
-        <span className="sr-only">Loading tools…</span>
-        {Array.from({ length: 10 }, (_, i) => (
-          <Skeleton key={i} className="h-10 w-36 rounded-full" />
+      <ul role="status" aria-label="Loading tools" className={NEWEST_GRID}>
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className={cn("flex items-center gap-3 rounded-2xl border border-line bg-surface p-2.5", shown(i))}>
+            <span className="size-16 shrink-0 animate-pulse rounded-xl bg-sunken" />
+            <span className="flex-1 space-y-2">
+              <span className="block h-3.5 w-2/3 animate-pulse rounded bg-sunken" />
+              <span className="block h-3 w-1/3 animate-pulse rounded bg-sunken" />
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
     );
   }
   if (tools.length === 0) {
-    return <p className="text-ink-muted">Nothing listed yet. Sign in and be the first to lend something.</p>;
+    return (
+      <p className="rounded-2xl border border-line bg-surface px-5 py-8 text-center text-ink-muted">
+        Nothing listed yet.{" "}
+        <Link href="/listings/new" className="font-semibold text-brand-700 hover:underline">
+          Be the first to lend something
+        </Link>
+      </p>
+    );
   }
   return (
-    <ul className="flex flex-wrap gap-2">
-      {tools.map((tool, index) => (
-        <li key={`${tool.name}-${index}`}>
-          <Link
-            href={`/browse?q=${encodeURIComponent(tool.name)}`}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-semibold transition-colors hover:border-brand-700 hover:bg-brand-50"
-          >
-            {tool.name}
-            <span className="hidden font-normal text-ink-muted sm:inline">· {CATEGORY_LABELS[tool.category]}</span>
+    <ul className={NEWEST_GRID}>
+      {tools.slice(0, 8).map((tool, index) => (
+        <li key={`${tool.name}-${index}`} className={shown(index)}>
+          <Link href={`/browse?q=${encodeURIComponent(tool.name)}`} className={cn(TILE, "p-2.5")}>
+            <Thumb category={tool.category} className="size-16" />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold group-hover:underline">{tool.name}</span>
+              <span className="block truncate text-sm text-ink-muted">{CATEGORY_LABELS[tool.category]}</span>
+              <span className="mt-1 block text-xs font-semibold text-green-ink">Free to borrow</span>
+            </span>
           </Link>
         </li>
       ))}
     </ul>
   );
-}
-
-export function ShelfCount() {
-  const tools = useQuery(api.tools.listPublic);
-  return tools === undefined ? null : <span className="ml-1.5 font-normal text-ink-muted">({tools.length})</span>;
 }

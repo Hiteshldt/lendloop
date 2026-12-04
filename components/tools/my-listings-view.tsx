@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlarmClock, CalendarClock, Hourglass, Info, PackagePlus, Pencil, Plus, Trash2 } from "lucide-react";
+import { AlarmClock, CalendarClock, Hourglass, Info, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -43,14 +43,14 @@ export function MyListingsView() {
         <ListSkeleton rows={3} label="Loading your listings…" />
       ) : data.listed.length === 0 ? (
         <EmptyState
-          icon={PackagePlus}
+          art="shed"
           title="You haven't listed anything yet"
           action={<ButtonLink href="/listings/new">List your first tool</ButtonLink>}
         >
           A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbor.
         </EmptyState>
       ) : (
-        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
@@ -58,13 +58,28 @@ export function MyListingsView() {
               <li key={tool._id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
                 <Link href={`/tools/${tool._id}`} className="group block">
                   <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full" />
-                  <div className="px-4 pt-4">
-                    <p className="text-[1.05rem] font-semibold group-hover:underline">{tool.name}</p>
+                  <div className="px-4 pt-3">
+                    <p className="font-semibold group-hover:underline">{tool.name}</p>
                     <p className="mt-0.5 text-sm text-ink-muted">
                       {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
                     </p>
+                    {tool.area && (
+                      <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-muted">
+                        <MapPin aria-hidden className="size-3.5" />
+                        {tool.area}
+                      </p>
+                    )}
                   </div>
                 </Link>
+                {!tool.area && (
+                  <Link
+                    href={`/listings/${tool._id}/edit`}
+                    className="mx-4 mt-2 flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
+                  >
+                    <MapPin aria-hidden className="size-3.5" />
+                    Add a pickup area so neighbors know where it is
+                  </Link>
+                )}
                 <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
                   <div className="flex flex-wrap gap-2">
                     {tool.currentLoan &&

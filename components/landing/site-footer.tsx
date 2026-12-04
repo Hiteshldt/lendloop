@@ -1,55 +1,58 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/logo";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
+import { cn } from "@/lib/cn";
 
-const COLUMNS = [
-  {
-    title: "Borrow",
-    links: [
-      { href: "/browse", label: "All tools" },
-      ...CATEGORIES.slice(0, 4).map((c) => ({ href: `/browse?category=${c}`, label: CATEGORY_LABELS[c] })),
-    ],
-  },
-  {
-    title: "More categories",
-    links: CATEGORIES.slice(4).map((c) => ({ href: `/browse?category=${c}`, label: CATEGORY_LABELS[c] })),
-  },
-  {
-    title: "Lend",
-    links: [
-      { href: "/listings/new", label: "List a tool" },
-      { href: "/listings", label: "My listings" },
-      { href: "/incoming", label: "Requests for my tools" },
-    ],
-  },
-  {
-    title: "Account",
-    links: [
-      { href: "/sign-in", label: "Sign in" },
-      { href: "/sign-up", label: "Create an account" },
-      { href: "/requests", label: "My requests" },
-    ],
-  },
-];
+const category = (c: (typeof CATEGORIES)[number]) => ({ href: `/browse?category=${c}`, label: CATEGORY_LABELS[c] });
 
-/** Marketplace-style footer: every link goes somewhere real. */
-export function SiteFooter() {
+function columns(members: boolean) {
+  return [
+    { title: "Borrow", links: [{ href: "/browse", label: "All tools" }, ...CATEGORIES.slice(0, 4).map(category)] },
+    { title: "More categories", links: CATEGORIES.slice(4).map(category) },
+    {
+      title: "Lend",
+      links: [
+        { href: "/listings/new", label: "List a tool" },
+        { href: "/listings", label: "My listings" },
+        { href: "/incoming", label: "Requests for my tools" },
+      ],
+    },
+    {
+      title: members ? "Your account" : "Account",
+      links: members
+        ? [
+            { href: "/requests", label: "My requests" },
+            { href: "/#how-it-works", label: "How it works" },
+          ]
+        : [
+            { href: "/sign-in", label: "Sign in" },
+            { href: "/sign-up", label: "Create an account" },
+            { href: "/#how-it-works", label: "How it works" },
+          ],
+    },
+  ];
+}
+
+/** Marketplace-style footer on every page: every link goes somewhere real. */
+export function SiteFooter({ members = false, className }: { members?: boolean; className?: string }) {
   return (
-    <footer className="mt-auto border-t border-line bg-surface">
-      <div className="page grid gap-10 py-10 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
-          <Wordmark />
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">
-            Borrow tools from neighbors and lend the ones you rarely use. Free, and every loan is approved by the owner.
+    <footer className={cn("mt-auto bg-navy-900 text-white", className)}>
+      <div className="page grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Link href="/" aria-label="LendLoop home" className="on-dark inline-block">
+            <Wordmark tone="light" />
+          </Link>
+          <p className="mt-3 max-w-xs text-sm text-white/70">
+            Borrow tools from neighbors and lend the ones you rarely use. Free, and the owner approves every loan.
           </p>
         </div>
-        {COLUMNS.map((column) => (
+        {columns(members).map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <p className="text-sm font-bold">{column.title}</p>
-            <ul className="mt-3 space-y-2 text-sm text-ink-muted">
+            <p className="text-sm font-semibold">{column.title}</p>
+            <ul className="mt-3 space-y-2 text-sm text-white/70">
               {column.links.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="hover:text-ink hover:underline">
+                  <Link href={link.href} className="on-dark hover:text-white hover:underline">
                     {link.label}
                   </Link>
                 </li>
@@ -58,10 +61,11 @@ export function SiteFooter() {
           </nav>
         ))}
       </div>
-      <div className="border-t border-line">
-        <p className="page py-4 text-xs text-ink-muted">
-          © 2026 LendLoop · An independent demo project · Built with Next.js, Clerk, Convex and n8n
-        </p>
+      <div className="border-t border-white/10">
+        <div className="page flex flex-col gap-1 py-4 text-xs text-white/60 sm:flex-row sm:justify-between">
+          <p>© 2026 LendLoop · An independent demo project · Built with Next.js, Clerk, Convex and n8n</p>
+          <p>Be kind, return things on time, and report anything unsafe.</p>
+        </div>
       </div>
     </footer>
   );

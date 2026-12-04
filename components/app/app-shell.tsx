@@ -8,6 +8,7 @@ import { Suspense, type ReactNode } from "react";
 import { Handshake, Inbox, Package, Search, ShieldCheck, type LucideIcon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { Wordmark } from "@/components/brand/logo";
+import { SiteFooter } from "@/components/landing/site-footer";
 import { cn } from "@/lib/cn";
 import { AccountProvider, useAccountReady } from "./account-gate";
 
@@ -78,7 +79,7 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
     return (
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-navy-900 pb-[env(safe-area-inset-bottom)] sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgb(23_23_56/0.25)] sm:hidden"
       >
         <ul className="flex">
           {links.map((link) => {
@@ -90,11 +91,11 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "on-dark relative flex h-16 flex-col items-center justify-center gap-1 text-[0.72rem] font-semibold",
-                    active ? "text-white" : "text-white/65",
+                    "relative flex h-16 flex-col items-center justify-center gap-1 text-[0.72rem] font-semibold",
+                    active ? "text-brand-700" : "text-ink-muted",
                   )}
                 >
-                  {active && <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] bg-brand-300" />}
+                  {active && <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b bg-brand-700" />}
                   <Icon aria-hidden className="size-5" strokeWidth={1.8} />
                   {link.short}
                   {badge(link, "absolute top-1.5 left-1/2 ml-2.5 min-w-[1.1rem] text-[0.65rem] leading-[1.1rem]")}
@@ -109,7 +110,7 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
 
   return (
     <nav aria-label="Main" className="hidden sm:block">
-      <ul className="flex gap-2">
+      <ul className="flex gap-1">
         {links.map((link) => {
           const active = isActive(link);
           return (
@@ -118,9 +119,9 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "on-dark relative inline-flex h-16 items-center gap-2 px-2.5 text-[0.93rem] font-semibold whitespace-nowrap transition-colors",
-                  "after:absolute after:inset-x-2.5 after:bottom-0 after:h-[3px] after:bg-brand-300 after:transition-opacity",
-                  active ? "text-white after:opacity-100" : "text-white/75 after:opacity-0 hover:text-white",
+                  "relative inline-flex h-16 items-center gap-2 px-3 text-[0.95rem] font-semibold whitespace-nowrap transition-colors",
+                  "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-brand-700 after:transition-opacity",
+                  active ? "text-ink after:opacity-100" : "text-ink-muted after:opacity-0 hover:text-ink",
                 )}
               >
                 {link.label}
@@ -144,10 +145,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-30 bg-navy-900 text-white shadow-[0_1px_0_rgb(255_255_255/0.06)]">
-          <div className="page flex h-14 items-center gap-8 sm:h-16">
-            <Link href="/browse" aria-label="LendLoop home" className="on-dark">
-              <Wordmark tone="light" />
+        <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
+          <div className="page flex h-14 items-center gap-6 sm:h-16">
+            <Link href="/" aria-label="LendLoop home" className="shrink-0">
+              <Wordmark className="h-7 sm:h-8" />
             </Link>
             <div className="min-w-0 flex-1">
               <Suspense fallback={<NavLinks pathname={null} variant="top" />}>
@@ -163,12 +164,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="main" className="page flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16">
           {children}
         </main>
-        <footer className="bg-navy-900 pb-16 text-white/75 sm:pb-0">
-          <div className="page flex flex-col gap-3 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <Wordmark tone="light" className="scale-90 origin-left" />
-            <p>Be kind, return things on time, and report anything unsafe.</p>
-          </div>
-        </footer>
+        {/* Phones keep room under the footer for the bottom tab bar. */}
+        <SiteFooter members className="pb-16 sm:pb-0" />
       </div>
     </AccountProvider>
   );

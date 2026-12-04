@@ -372,6 +372,7 @@ export const get = userQuery({
           category: tool.category,
           isRemoved: tool.status === "removed",
           photoUrl: await photoUrl(ctx, tool.photoId),
+          area: tool.location?.area ?? null,
         }
         : null,
       lenderName: lender ? publicName(lender) : "A neighbor",

@@ -9,7 +9,8 @@ import { todayUtc } from "./lib/dates";
 import { loanPhase } from "./lib/lifecycle";
 import { cleanMultiline, cleanText } from "./lib/sanitize";
 import { closeLoan } from "./lib/loanOps";
-import { toolCategory, toolCondition } from "./lib/validators";
+import { approximateLocation } from "./lib/location";
+import { toolCategory, toolCondition, toolLocation } from "./lib/validators";
 import { deletePhoto, photoUrl, validatePhoto } from "./photos";
 
 const PUBLIC_LIMIT = 48;
@@ -101,6 +102,7 @@ export const browse = userQuery({
           category: tool.category,
           condition: tool.condition,
           photoUrl: await photoUrl(ctx, tool.photoId),
+          area: tool.location?.area ?? null,
           isOwn: tool.ownerId === ctx.viewer._id,
           owner: {
             name: owner ? publicName(owner) : "A neighbor",
@@ -157,6 +159,7 @@ export const get = userQuery({
       condition: tool.condition,
       description: tool.description,
       photoUrl: await photoUrl(ctx, tool.photoId),
+      location: tool.location ?? null,
       status: tool.status,
       isOwner,
       owner: {
@@ -207,6 +210,7 @@ export const mine = userQuery({
         condition: tool.condition,
         description: tool.description,
         photoUrl: await photoUrl(ctx, tool.photoId),
+        area: tool.location?.area ?? null,
         status: tool.status,
         removedBy: tool.removedBy,
         removalReason: tool.removalReason,
@@ -250,6 +254,8 @@ const listingFields = {
   category: toolCategory,
   condition: toolCondition,
   description: v.string(),
+  /** Rounded to about a kilometer before it's stored. Omit on update to keep the current one. */
+  location: v.optional(toolLocation),
 };
 
 export const create = userMutation({
@@ -272,6 +278,7 @@ export const create = userMutation({
       category: args.category,
       condition: args.condition,
       photoId: args.photoId,
+      location: args.location ? approximateLocation(args.location) : undefined,
       status: "listed",
       updatedAt: Date.now(),
     });
@@ -303,6 +310,7 @@ export const update = userMutation({
       description,
       category: args.category,
       condition: args.condition,
+      ...(args.location ? { location: approximateLocation(args.location) } : {}),
       ...(photoId !== undefined ? { photoId: photoId ?? undefined } : {}),
       updatedAt: Date.now(),
     });

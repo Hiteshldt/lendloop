@@ -1,6 +1,5 @@
 "use client";
 
-import { Inbox, PackageSearch } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
 import type { LoanPhase, Perspective } from "@/convex/lib/lifecycle";
@@ -45,7 +44,7 @@ export function MyRequestsView() {
       {loans === undefined ? (
         <ListSkeleton label="Loading your requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState icon={PackageSearch} title="You haven't asked to borrow anything yet" action={<ButtonLink href="/browse">Browse tools</ButtonLink>}>
+        <EmptyState art="shed" title="You haven't asked to borrow anything yet" action={<ButtonLink href="/browse">Browse tools</ButtonLink>}>
           Find a tool, pick your dates, and the owner will get your request.
         </EmptyState>
       ) : (
@@ -72,7 +71,7 @@ export function IncomingView() {
       {loans === undefined ? (
         <ListSkeleton label="Loading incoming requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState icon={Inbox} title="No requests yet" action={<ButtonLink href="/listings" variant="secondary">See my listings</ButtonLink>}>
+        <EmptyState art="shed" title="No requests yet" action={<ButtonLink href="/listings" variant="secondary">See my listings</ButtonLink>}>
           When someone asks to borrow one of your tools, it shows up here and you get an email.
         </EmptyState>
       ) : (

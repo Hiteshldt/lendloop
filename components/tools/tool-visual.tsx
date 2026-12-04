@@ -1,45 +1,33 @@
-import { Car, CookingPot, Drill, House, Shovel, SprayCan, Tent, Wrench, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import type { ToolCategory } from "@/convex/lib/validators";
+import { CATEGORY_ART } from "@/components/brand/art";
 import { cn } from "@/lib/cn";
 
-export const CATEGORY_ICONS: Record<ToolCategory, LucideIcon> = {
-  power_tools: Drill,
-  hand_tools: Wrench,
-  garden: Shovel,
-  kitchen: CookingPot,
-  camping: Tent,
-  automotive: Car,
-  cleaning: SprayCan,
-  household: House,
-};
-
 /**
- * The listing's photo, or its category illustration when there's none (and
- * on the public page, which only knows name and category). Decorative: the
- * tool's name is always written next to it.
+ * The listing's photo, or its category's clay illustration when there's none
+ * (and on the public page, which only knows name and category). Decorative:
+ * the tool's name is always written next to it.
  */
 export function ToolVisual({
   category,
   photoUrl,
   className,
-  iconClassName,
+  sizes = "(min-width: 1024px) 20vw, 50vw",
 }: {
   category: ToolCategory;
   photoUrl?: string | null;
   className?: string;
-  iconClassName?: string;
+  /** Rendered width hint for the illustration, as for next/image. */
+  sizes?: string;
 }) {
-  const Icon = CATEGORY_ICONS[category];
   return (
-    <div aria-hidden className={cn("relative overflow-hidden bg-brand-100", className)}>
+    <div aria-hidden className={cn("relative overflow-hidden bg-clay", className)}>
       {photoUrl ? (
         // Plain <img>: photos come from Convex storage and are already resized in the browser before upload.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photoUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
       ) : (
-        <div className="grid size-full place-items-center bg-[radial-gradient(circle_at_30%_20%,var(--color-brand-50),var(--color-brand-200))]">
-          <Icon className={cn("size-1/3 max-h-24 max-w-24 text-brand-700/80", iconClassName)} strokeWidth={1.25} />
-        </div>
+        <Image src={CATEGORY_ART[category]} alt="" fill sizes={sizes} className="object-contain" />
       )}
     </div>
   );

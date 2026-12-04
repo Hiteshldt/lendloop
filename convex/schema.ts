@@ -13,6 +13,7 @@ import {
   runStatus,
   toolCategory,
   toolCondition,
+  toolLocation,
   toolStatus,
   userRole,
 } from "./lib/validators";
@@ -42,6 +43,8 @@ export default defineSchema({
     description: v.string(),
     /** Optional listing photo in Convex file storage. Never sent to clients; they get a file URL. */
     photoId: v.optional(v.id("_storage")),
+    /** Rough pickup area, members only. Optional because early listings were made without one. */
+    location: v.optional(toolLocation),
     status: toolStatus,
     removedAt: v.optional(v.number()),
     removedBy: v.optional(v.union(v.literal("owner"), v.literal("admin"))),

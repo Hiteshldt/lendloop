@@ -19,7 +19,7 @@ A short account of what was built, how it was verified, and what's left. For set
 | Transactional outbox with backoff retries, dead-letter state, admin retry, cron sweep | Done |
 | Bonus: loan activity timeline including automation events | Done |
 | Docker Compose for n8n with automatic credential and workflow bootstrap, plus Mailpit | Done |
-| Marketplace design researched against Peerby, Hygglo/Fat Llama and eBay: one-page landing (search, photo categories with live counts, live list), photo grid, mobile tab bar, US English | Done |
+| Marketplace design researched against Peerby, Hygglo/Fat Llama, eBay and clay.com: clay logo and art (seasonal street scene with snowfall, one object per category, steps, safety icons, map, empty and 404 scenes), landing sized to fit a laptop's first screen (search in the scene, category tiles with live counts), four-step listing form with drag-and-drop photo, pickup area on a map (rounded to ~1 km server-side) and live preview, Amazon-style filter column on Browse, light header and full footer on every page, one card and grid for every list, card-shaped skeletons, reduced-motion-aware effects, mobile tab bar, US English | Done |
 | Live deployment | Done: <https://lendloop-flax.vercel.app> (Vercel + Convex cloud + Clerk dev instance; n8n stays local, see README → Deployment) |
 
 ## Architecture in one paragraph
@@ -43,7 +43,7 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `npx vitest run` | **6 files, 65 tests, all passed** |
+| `npx vitest run` | **7 files, 69 tests, all passed** |
 | `npx tsc --noEmit` (app) and `npx tsc --noEmit -p convex/tsconfig.json` | No errors |
 | `npx eslint .` | No errors, no warnings |
 | `npm run build` (Next.js 16.5, Cache Components) | Succeeded; all routes static or partially prerendered |

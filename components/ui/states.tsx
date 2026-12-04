@@ -1,26 +1,44 @@
+import Image from "next/image";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import emptyShed from "@/public/art/scenes/empty-shed.webp";
+import signpost from "@/public/art/scenes/signpost.webp";
+
+/** Clay scenes for the empty states members meet most: an empty shed (nothing yet) and a signpost (not found). */
+const EMPTY_ART = { shed: emptyShed, signpost };
 
 export function EmptyState({
   icon: Icon,
+  art,
   title,
   children,
   action,
   className,
 }: {
-  icon: LucideIcon;
   title: string;
   children?: ReactNode;
   action?: ReactNode;
   className?: string;
-}) {
+} & ({ icon: LucideIcon; art?: never } | { art: keyof typeof EMPTY_ART; icon?: never })) {
   return (
-    <div className={cn("flex flex-col items-center rounded-xl border border-line bg-sunken px-6 py-14 text-center", className)}>
-      <span className="mb-4 grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
-        <Icon aria-hidden className="size-5" />
-      </span>
-      <h3 className="text-[1.35rem] leading-tight">{title}</h3>
+    <div
+      className={cn(
+        "flex flex-col items-center rounded-xl border border-line bg-sunken px-6 text-center",
+        art ? "py-10" : "py-14",
+        className,
+      )}
+    >
+      {art ? (
+        <Image src={EMPTY_ART[art]} alt="" sizes="144px" className="mb-4 size-36 rounded-2xl" />
+      ) : (
+        Icon && (
+          <span className="mb-4 grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
+            <Icon aria-hidden className="size-5" />
+          </span>
+        )
+      )}
+      <h3 className="text-[1.125rem] leading-tight">{title}</h3>
       {children && <div className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -28,7 +46,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-brand-100", className)} />;
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-line/60", className)} />;
 }
 
 export function ListSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
@@ -94,7 +112,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.5rem] leading-tight">
+        <h1 className="text-[1.375rem] leading-tight">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>
