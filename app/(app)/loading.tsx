@@ -10,10 +10,10 @@ export default function Loading() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading…</span>
       <div className="mb-6 flex items-center gap-4 border-b border-line pb-5">
-        <Skeleton className="size-12 rounded-2xl" />
+        <Skeleton className="size-12 rounded-xl" />
         <Skeleton className="h-7 w-48" />
       </div>
-      <Skeleton className="h-64 w-full rounded-2xl" />
+      <Skeleton className="h-64 w-full rounded-xl" />
     </div>
   );
 }

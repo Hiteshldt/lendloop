@@ -77,17 +77,13 @@ export function ToolCard({
           category={tool.category}
           photoUrl={tool.photoUrl}
           placeholder={tool.placeholder}
-          sizes="(min-width: 768px) 240px, 50vw"
-          className="aspect-[4/3] w-full"
+          className="aspect-[4/3] w-full border-b border-line"
         />
         {tool.isOwn && (
-          <span className="absolute top-2 left-2 rounded-full bg-surface px-2 py-0.5 text-[0.75rem] font-semibold shadow-sm">
+          <span className="absolute top-2 left-2 rounded-full bg-navy-900 px-2 py-0.5 text-[0.75rem] font-semibold text-white">
             Your listing
           </span>
         )}
-        <span className="absolute right-2 bottom-2 rounded-full bg-navy-900/85 px-2 py-0.5 text-[0.75rem] font-semibold text-white">
-          Free to borrow
-        </span>
       </div>
       <div className="flex flex-1 flex-col px-3 pt-2.5 pb-3">
         <p className="truncate text-[0.95rem] font-semibold group-hover:underline group-hover:underline-offset-2">
@@ -132,7 +128,7 @@ export function ToolCard({
       href={href}
       className={cn(
         shell,
-        "hover:border-brand-300 hover:shadow-[0_14px_28px_-16px_rgb(23_23_56/0.4)] focus-visible:outline-offset-2",
+        "hover:border-line-strong/50 hover:shadow-[0_8px_20px_-12px_rgb(23_23_56/0.3)] focus-visible:outline-offset-2",
         className,
       )}
     >
@@ -169,7 +165,7 @@ export function ToolGridSkeleton({
             key={i}
             className={cn("card overflow-hidden", grid === TOOL_GRID && rowFill(i, rows))}
           >
-            <div aria-hidden className="aspect-[4/3] w-full animate-pulse bg-sunken" />
+            <div aria-hidden className="aspect-[4/3] w-full animate-pulse border-b border-line bg-sunken" />
             <div className="space-y-2 px-3 pt-3 pb-3.5">
               <Skeleton className="h-3.5 w-3/4" />
               <Skeleton className="h-3 w-1/2" />

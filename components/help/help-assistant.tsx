@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, RotateCcw, X } from "lucide-react";
+import { ArrowRight, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import helper from "@/public/art/spots/helper.webp";
 
 /**
  * A small help panel with written answers to the questions people ask most.
@@ -156,8 +154,10 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             aboveTabBar ? "h-[min(34rem,calc(100dvh-11rem))] sm:h-[min(34rem,calc(100dvh-7rem))]" : "h-[min(34rem,calc(100dvh-6.5rem))] sm:h-[min(34rem,calc(100dvh-7rem))]",
           )}
         >
-          <div className="flex items-center gap-3 border-b border-line bg-clay px-4 py-3">
-            <Image src={helper} alt="" sizes="48px" className="size-11 shrink-0 object-contain drop-shadow-[0_3px_3px_rgb(23_23_56/0.15)]" />
+          <div className="flex items-center gap-3 border-b border-line bg-brand-50 px-4 py-3">
+            <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-700 text-white">
+              <MessageCircleQuestion className="size-5" />
+            </span>
             <div className="min-w-0 flex-1">
               <p id={titleId} className="font-semibold">
                 LendLoop help
@@ -257,27 +257,29 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
           // Indigo with a white ring, so it stands out on light pages and on the navy footer alike.
-          "on-dark pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 pr-4 pl-1.5 font-semibold text-white ring-2 ring-white transition",
-          "shadow-[0_4px_0_rgb(41_27_138/0.45),0_16px_28px_-12px_rgb(23_23_56/0.6)] hover:bg-brand-800 active:translate-y-0.5 active:shadow-[0_2px_0_rgb(41_27_138/0.45)]",
+          "on-dark pointer-events-auto inline-flex h-11 items-center gap-2 rounded-full bg-brand-700 pr-4 pl-3 font-semibold text-white ring-2 ring-white transition",
+          "shadow-[0_10px_24px_-10px_rgb(23_23_56/0.55)] hover:bg-brand-800",
         )}
       >
-        <span className="grid size-9 place-items-center rounded-full bg-white">
-          {open ? (
-            <X aria-hidden className="size-4.5 text-brand-700" />
-          ) : (
-            <Image src={helper} alt="" sizes="32px" className="size-7 object-contain" />
-          )}
-        </span>
+        {open ? <X aria-hidden className="size-5" /> : <MessageCircleQuestion aria-hidden className="size-5" />}
         <span>{open ? "Close" : "Help"}</span>
       </button>
     </div>
   );
 }
 
+function BotAvatar() {
+  return (
+    <span aria-hidden className="mb-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
+      <MessageCircleQuestion className="size-3.5" />
+    </span>
+  );
+}
+
 function Bubble({ from, children }: { from: "bot" | "you"; children: React.ReactNode }) {
   return (
     <div className={cn("flex items-end gap-2", from === "you" && "justify-end")}>
-      {from === "bot" && <Image src={helper} alt="" sizes="28px" className="mb-0.5 size-6 shrink-0 object-contain" />}
+      {from === "bot" && <BotAvatar />}
       <p
         className={cn(
           "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.9rem] leading-relaxed",
@@ -294,7 +296,7 @@ function Bubble({ from, children }: { from: "bot" | "you"; children: React.React
 function Typing() {
   return (
     <div className="flex items-end gap-2">
-      <Image src={helper} alt="" sizes="28px" className="mb-0.5 size-6 shrink-0 object-contain" />
+      <BotAvatar />
       <span role="status" className="inline-flex items-center gap-1 rounded-2xl rounded-bl-md bg-sunken px-3.5 py-3">
         <span className="sr-only">Typing…</span>
         {[0, 150, 300].map((delay) => (

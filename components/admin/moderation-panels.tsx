@@ -24,20 +24,15 @@ import { Table, Td } from "./table";
 
 export function LoansPanel({ initialStatus }: { initialStatus?: LoanStatus }) {
   const [status, setStatus] = useState<LoanStatus | "">(initialStatus ?? "");
-  const { results, status: pageStatus, loadMore } = useMemberPaginatedQuery(
-    api.admin.listLoans,
-    { status: status || undefined },
-    { initialNumItems: 25 },
-  );
+  const {
+    results,
+    status: pageStatus,
+    loadMore,
+  } = useMemberPaginatedQuery(api.admin.listLoans, { status: status || undefined }, { initialNumItems: 25 });
 
   return (
     <div className="space-y-4">
-      <SelectField
-        label="Show"
-        className="max-w-xs"
-        value={status}
-        onChange={(e) => setStatus(e.target.value as LoanStatus | "")}
-      >
+      <SelectField label="Show" className="max-w-xs" value={status} onChange={(e) => setStatus(e.target.value as LoanStatus | "")}>
         <option value="">All loans</option>
         <option value="pending">Waiting for reply</option>
         <option value="approved">Approved (upcoming, active, overdue)</option>
@@ -86,7 +81,7 @@ function ReviewModeSwitch() {
   const review = useMemberQuery(api.admin.listingReview);
   const setMode = useMutation(api.admin.setListingReview);
   const [saving, setSaving] = useState(false);
-  if (review === undefined) return <Skeleton className="h-24 rounded-2xl" />;
+  if (review === undefined) return <Skeleton className="h-10 w-72 rounded-xl" />;
 
   const change = async (mode: "auto" | "manual") => {
     if (mode === review.mode) return;
@@ -102,8 +97,16 @@ function ReviewModeSwitch() {
   };
 
   const options = [
-    { mode: "auto" as const, label: "Auto-approve", hint: "New and edited listings go live straight away. You can still remove any listing." },
-    { mode: "manual" as const, label: "Manual review", hint: "New listings, and edits to their words or photos, wait here until you approve them." },
+    {
+      mode: "auto" as const,
+      label: "Auto-approve",
+      hint: "New and edited listings go live straight away. You can still remove any listing.",
+    },
+    {
+      mode: "manual" as const,
+      label: "Manual review",
+      hint: "New listings, and edits to their words or photos, wait here until you approve them.",
+    },
   ];
 
   return (
@@ -112,20 +115,23 @@ function ReviewModeSwitch() {
       aria-labelledby="listing-review-label"
       aria-describedby="listing-review-hint"
       aria-busy={saving}
-      className="card flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between md:gap-6"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1"
     >
-      <div className="min-w-0">
-        <p id="listing-review-label" className="font-semibold">
-          Listing review
-        </p>
-        <p id="listing-review-hint" className="text-[0.88rem] text-ink-muted">{options.find((o) => o.mode === review.mode)?.hint}</p>
-      </div>
-      <div className="inline-flex shrink-0 rounded-xl bg-sunken p-1">
+      <p id="listing-review-label" className="text-[0.88rem] font-semibold">
+        Listing review
+      </p>
+      <p id="listing-review-hint" className="sr-only">
+        {options.find((o) => o.mode === review.mode)?.hint}
+      </p>
+      <div
+        title={options.find((o) => o.mode === review.mode)?.hint}
+        className="inline-flex shrink-0 rounded-lg border border-line bg-sunken p-0.5"
+      >
         {options.map((option) => (
           <label
             key={option.mode}
             className={cn(
-              "cursor-pointer rounded-lg px-3.5 py-1.5 text-[0.9rem] font-semibold transition-colors",
+              "cursor-pointer rounded-md px-3 py-1 text-[0.85rem] font-semibold transition-colors",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-brand-700",
               review.mode === option.mode ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-muted hover:text-ink",
             )}
@@ -153,7 +159,12 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
   const listings = useMemberQuery(api.admin.listListings, { status: view });
   const removeListing = useMutation(api.admin.removeListing);
   const approveListing = useMutation(api.admin.approveListing);
-  const [target, setTarget] = useState<{ _id: Id<"tools">; name: string; ownerName: string; rejecting: boolean } | null>(null);
+  const [target, setTarget] = useState<{
+    _id: Id<"tools">;
+    name: string;
+    ownerName: string;
+    rejecting: boolean;
+  } | null>(null);
   const [reason, setReason] = useState("");
   const [approving, setApproving] = useState<Id<"tools"> | null>(null);
   const reasonValid = reason.trim().length >= 3 && reason.trim().length <= LIMITS.removalReason.max;
@@ -177,42 +188,53 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
   ];
 
   return (
-    <div className="space-y-4">
-      <ReviewModeSwitch />
-
-      <div role="group" aria-label="Show listings" className="flex flex-wrap gap-1.5">
-        {views.map((v) => (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={view === v.id}
-            onClick={() => setView(v.id)}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.88rem] font-semibold transition-colors",
-              view === v.id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-line-strong",
-            )}
-          >
-            {v.label}
-            {v.count !== undefined && v.count > 0 && (
-              <span
-                className={cn(
-                  "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem]",
-                  view === v.id ? "bg-white text-ink" : "bg-amber-pill text-amber-ink",
-                )}
-              >
-                {v.count}
-              </span>
-            )}
-          </button>
-        ))}
+    <div className="space-y-3">
+      {/* One toolbar: which listings to show on the left, how new ones are handled on the right. */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label="Show listings" className="flex flex-wrap gap-1.5">
+          {views.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              aria-pressed={view === v.id}
+              onClick={() => setView(v.id)}
+              className={cn(
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.88rem] font-semibold transition-colors",
+                view === v.id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-line-strong",
+              )}
+            >
+              {v.label}
+              {v.count !== undefined && v.count > 0 && (
+                <span
+                  className={cn(
+                    "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem]",
+                    view === v.id ? "bg-white text-ink" : "bg-amber-pill text-amber-ink",
+                  )}
+                >
+                  {v.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+        <ReviewModeSwitch />
       </div>
+      {view === "in_review" && review && (
+        <p className="text-[0.85rem] text-ink-muted">
+          {review.mode === "manual"
+            ? "Manual review is on: new listings, and edits to their words or photos, wait here until you approve them."
+            : "Auto-approve is on: new and edited listings go live straight away. You can still remove any listing."}
+        </p>
+      )}
 
       {listings === undefined ? (
         <ListSkeleton label="Loading listings…" />
       ) : listings.length === 0 ? (
         <EmptyState
           icon={view === "in_review" ? ListChecks : ScrollText}
-          title={view === "in_review" ? "Nothing waiting for review" : view === "listed" ? "No active listings" : "Nothing has been removed"}
+          title={
+            view === "in_review" ? "Nothing waiting for review" : view === "listed" ? "No active listings" : "Nothing has been removed"
+          }
         >
           {view === "in_review" &&
             (review?.mode === "manual"
@@ -223,7 +245,11 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
         <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
           {listings.map((tool) => (
             <li key={tool._id} className="card flex flex-col gap-3 p-3 sm:flex-row">
-              <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="160px" className="h-28 w-full shrink-0 rounded-xl sm:w-36" />
+              <ToolVisual
+                category={tool.category}
+                photoUrl={tool.photoUrl}
+                className="h-28 w-full shrink-0 rounded-lg ring-1 ring-line sm:w-36"
+              />
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
                   {tool.name}
@@ -248,12 +274,15 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
           ))}
         </ul>
       ) : (
-        <Table caption="Listings" head={view === "listed" ? ["Tool", "Category", "Owner", "Listed", ""] : ["Tool", "Owner", "Removed by", "Reason"]}>
+        <Table
+          caption="Listings"
+          head={view === "listed" ? ["Tool", "Category", "Owner", "Listed", ""] : ["Tool", "Owner", "Removed by", "Reason"]}
+        >
           {listings.map((tool) => (
             <tr key={tool._id}>
               <Td>
                 <span className="flex items-center gap-3">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="48px" className="h-9 w-12 shrink-0 rounded-md" />
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="h-9 w-12 shrink-0 rounded-md ring-1 ring-line" />
                   <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
                     {tool.name}
                   </Link>
@@ -268,10 +297,14 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
                   </Td>
                   <Td className="whitespace-nowrap text-ink-muted">{formatRelative(tool._creationTime)}</Td>
                   <Td className="text-right">
-                    <Button variant="danger" size="sm" onClick={() => setTarget({ ...tool, rejecting: false })}>
+                    <button
+                      type="button"
+                      onClick={() => setTarget({ ...tool, rejecting: false })}
+                      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.85rem] font-semibold text-red-ink hover:bg-red-tint"
+                    >
                       <Trash2 aria-hidden className="size-3.5" />
-                      Remove
-                    </Button>
+                      Remove<span className="sr-only"> {tool.name}</span>
+                    </button>
                   </Td>
                 </>
               ) : (
@@ -297,8 +330,8 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
             <p>It never appears in Browse. {target.ownerName} sees your reason under their removed listings.</p>
           ) : (
             <p>
-              Pending requests and bookings that haven&apos;t started are cancelled and the people involved are emailed. A loan
-              already in progress stays open so its return can still be recorded.
+              Pending requests and bookings that haven&apos;t started are cancelled and the people involved are emailed. A loan already in
+              progress stays open so its return can still be recorded.
             </p>
           )
         }
@@ -337,16 +370,25 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
 export function LendersPanel() {
   const lenders = useMemberQuery(api.admin.listLenders);
   const setTrusted = useMutation(api.admin.setTrustedLender);
-  const [target, setTarget] = useState<{ _id: Id<"users">; name: string; isTrustedLender: boolean } | null>(null);
+  const [target, setTarget] = useState<{
+    _id: Id<"users">;
+    name: string;
+    isTrustedLender: boolean;
+  } | null>(null);
 
   if (lenders === undefined) return <ListSkeleton label="Loading lenders…" />;
-  if (lenders.length === 0) return <EmptyState icon={ShieldCheck} title="No lenders yet">Members appear here once they list a tool.</EmptyState>;
+  if (lenders.length === 0)
+    return (
+      <EmptyState icon={ShieldCheck} title="No lenders yet">
+        Members appear here once they list a tool.
+      </EmptyState>
+    );
 
   return (
     <>
       <p className="mb-4 max-w-2xl text-[0.95rem] text-ink-muted">
-        A Trusted Lender badge tells borrowers the LendLoop team vouches for this person. Give it to lenders with a track
-        record of accurate listings and completed loans.
+        A Trusted Lender badge tells borrowers the LendLoop team vouches for this person. Give it to lenders with a track record of accurate
+        listings and completed loans.
       </p>
       <Table caption="Lenders" head={["Member", "Active listings", "Completed loans", "Status", ""]}>
         {lenders.map((lender) => (
@@ -363,7 +405,11 @@ export function LendersPanel() {
                 <span className="text-sm text-ink-muted">You can&apos;t change your own status</span>
               ) : (
                 <Button variant={lender.isTrustedLender ? "secondary" : "primary"} size="sm" onClick={() => setTarget(lender)}>
-                  {lender.isTrustedLender ? <ShieldOff aria-hidden className="size-3.5" /> : <ShieldCheck aria-hidden className="size-3.5" />}
+                  {lender.isTrustedLender ? (
+                    <ShieldOff aria-hidden className="size-3.5" />
+                  ) : (
+                    <ShieldCheck aria-hidden className="size-3.5" />
+                  )}
                   {lender.isTrustedLender ? "Remove trust" : "Mark as trusted"}
                 </Button>
               )}
@@ -385,7 +431,10 @@ export function LendersPanel() {
         onConfirm={async () => {
           if (!target) return;
           try {
-            await setTrusted({ userId: target._id, trusted: !target.isTrustedLender });
+            await setTrusted({
+              userId: target._id,
+              trusted: !target.isTrustedLender,
+            });
             toast.success(target.isTrustedLender ? "Badge removed" : `${target.name} is now a Trusted Lender`);
           } catch (error) {
             toast.error(errorMessage(error));

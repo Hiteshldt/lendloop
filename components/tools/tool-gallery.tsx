@@ -8,15 +8,16 @@ import { ToolVisual } from "./tool-visual";
 
 /**
  * A listing's photos: the chosen one large, the rest as thumbnails under it.
- * Photos are shown whole (not cropped) on a soft backdrop, since a missing
- * corner can hide what a tool comes with. No photos: the category's clay picture.
+ * Photos are shown whole (not cropped) on white, like a shop's product
+ * pictures, since a missing corner can hide what a tool comes with. No photos:
+ * the category's icon.
  */
 export function ToolGallery({ name, category, photos }: { name: string; category: ToolCategory; photos: { url: string }[] }) {
   const [index, setIndex] = useState(0);
   const current = photos[Math.min(index, photos.length - 1)];
 
   if (!current) {
-    return <ToolVisual category={category} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[16/10] max-h-[30rem] w-full rounded-2xl" />;
+    return <ToolVisual category={category} className="aspect-[16/10] max-h-[30rem] w-full rounded-xl border border-line" />;
   }
 
   const many = photos.length > 1;
@@ -24,7 +25,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-2xl bg-sunken">
+      <div className="relative overflow-hidden rounded-xl border border-line bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element -- photos come from Convex storage, already resized before upload */}
         <img
           src={current.url}
@@ -37,7 +38,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous photo"
-              className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md hover:bg-white"
+              className="absolute top-1/2 left-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-md ring-1 ring-line hover:bg-sunken"
             >
               <ChevronLeft aria-hidden className="size-5" />
             </button>
@@ -45,7 +46,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
               type="button"
               onClick={() => go(1)}
               aria-label="Next photo"
-              className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white/95 text-ink shadow-md hover:bg-white"
+              className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-md ring-1 ring-line hover:bg-sunken"
             >
               <ChevronRight aria-hidden className="size-5" />
             </button>
@@ -65,12 +66,12 @@ export function ToolGallery({ name, category, photos }: { name: string; category
                 aria-label={`Show photo ${i + 1}`}
                 aria-current={i === index || undefined}
                 className={cn(
-                  "block overflow-hidden rounded-lg ring-offset-2 transition",
-                  i === index ? "ring-2 ring-brand-700" : "opacity-75 ring-1 ring-line hover:opacity-100",
+                  "block overflow-hidden rounded-lg bg-white transition",
+                  i === index ? "ring-2 ring-brand-700" : "ring-1 ring-line hover:ring-line-strong",
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
-                <img src={photo.url} alt="" loading="lazy" className="aspect-[4/3] h-14 object-cover sm:h-16" />
+                <img src={photo.url} alt="" loading="lazy" className="aspect-[4/3] h-14 object-contain sm:h-16" />
               </button>
             </li>
           ))}

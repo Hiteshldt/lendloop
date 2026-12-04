@@ -15,7 +15,6 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/status-badge";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
-import helperArt from "@/public/art/spots/helper.webp";
 import { ToolVisual } from "./tool-visual";
 
 export function MyListingsView() {
@@ -32,7 +31,6 @@ export function MyListingsView() {
       <PageHeader
         title="My listings"
         count={data?.listed.length}
-        art={helperArt}
         actions={
           <ButtonLink href="/listings/new">
             <Plus aria-hidden className="size-4" />
@@ -45,7 +43,7 @@ export function MyListingsView() {
         <ListSkeleton rows={3} label="Loading your listings…" />
       ) : data.listed.length === 0 ? (
         <EmptyState
-          art="shed"
+          kind="empty"
           title="You haven't listed anything yet"
           action={<ButtonLink href="/listings/new">List your first tool</ButtonLink>}
         >
@@ -59,7 +57,7 @@ export function MyListingsView() {
             return (
               <li key={tool._id} className="card flex flex-col overflow-hidden">
                 <Link href={`/tools/${tool._id}`} className="group block">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full" />
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full border-b border-line" />
                   <div className="px-4 pt-3">
                     <p className="font-semibold group-hover:underline">{tool.name}</p>
                     <p className="mt-0.5 text-sm text-ink-muted">

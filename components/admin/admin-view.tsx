@@ -9,7 +9,6 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ListSkeleton, PageHeader, Skeleton } from "@/components/ui/states";
 import { AuditPanel, LendersPanel, ListingsPanel, LoansPanel } from "./moderation-panels";
 import { AutomationPanel } from "./automation-panel";
-import shieldArt from "@/public/art/spots/shield.webp";
 
 const TABS = [
   { id: "listings", label: "Listings" },
@@ -24,79 +23,100 @@ type TabId = (typeof TABS)[number]["id"];
 type Jump = { tab: TabId; listingView?: "in_review" | "listed"; loanStatus?: LoanStatus; n: number };
 
 type Tone = "neutral" | "amber" | "red" | "green";
-const toneClasses: Record<Tone, string> = {
-  neutral: "",
-  amber: "border-amber-line bg-amber-tint",
-  red: "border-red-line bg-red-tint",
-  green: "",
-};
 const valueTone: Record<Tone, string> = { neutral: "text-ink", amber: "text-amber-ink", red: "text-red-ink", green: "text-green-ink" };
+const dotTone: Record<Tone, string> = { neutral: "", amber: "bg-amber-ink", red: "bg-red-ink", green: "bg-green-ink" };
 
-function Tile({ label, value, hint, tone = "neutral", onClick }: { label: string; value: string; hint: string; tone?: Tone; onClick: () => void }) {
+/** One cell of the summary strip: the number, then what it counts. */
+function Stat({ label, value, hint, tone = "neutral", onClick }: { label: string; value: string; hint: string; tone?: Tone; onClick: () => void }) {
+  const isNumber = /^\d/.test(value);
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn("card flex flex-col items-start px-4 py-3 text-left transition-colors hover:border-brand-300", toneClasses[tone])}
+      title={hint}
+      className="flex min-w-0 items-center gap-3 bg-surface px-4 py-2.5 text-left transition-colors hover:bg-sunken"
     >
-      <span className="text-[0.8rem] font-semibold text-ink-muted">{label}</span>
-      <span className={cn("mt-0.5 text-[1.6rem] leading-tight font-bold tracking-tight", valueTone[tone])}>{value}</span>
-      <span className="text-[0.78rem] text-ink-muted">{hint}</span>
+      <span
+        className={cn(
+          "shrink-0 font-bold tracking-tight tabular-nums",
+          isNumber ? "text-[1.35rem] leading-none" : "text-[0.95rem]",
+          valueTone[tone],
+        )}
+      >
+        {value}
+      </span>
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 text-[0.82rem] leading-tight font-semibold">
+          {tone !== "neutral" && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dotTone[tone])} />}
+          <span className="truncate">{label}</span>
+        </span>
+        <span className="block truncate text-[0.75rem] text-ink-muted">{hint}</span>
+      </span>
     </button>
   );
 }
 
-/** The state of things at a glance; each tile opens the tab that deals with it. */
+const STRIP = "mb-5 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3 xl:grid-cols-6";
+
+/** The state of things at a glance, in one slim strip; each cell opens the tab that deals with it. */
 function Overview({ onJump }: { onJump: (jump: Omit<Jump, "n">) => void }) {
   const data = useMemberQuery(api.admin.overview);
   if (data === undefined) {
     return (
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6" aria-hidden>
+      <div className={STRIP} aria-hidden>
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-[5.5rem] rounded-2xl" />
+          <div key={i} className="bg-surface px-4 py-3">
+            <Skeleton className="h-8 w-full" />
+          </div>
         ))}
       </div>
     );
   }
   const n = (count: number) => (count >= data.cap ? `${data.cap}+` : String(count));
   return (
-    <section aria-label="Overview" className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
-      <Tile
+    <section aria-label="Overview" className={STRIP}>
+      <Stat
         label="Waiting for review"
         value={n(data.waitingReview)}
         hint={data.review === "manual" ? "Manual review is on" : "Auto-approve is on"}
         tone={data.waitingReview > 0 ? "amber" : "neutral"}
         onClick={() => onJump({ tab: "listings", listingView: "in_review" })}
       />
-      <Tile
+      <Stat
         label="Active listings"
         value={n(data.activeListings)}
         hint="In Browse now"
         onClick={() => onJump({ tab: "listings", listingView: "listed" })}
       />
-      <Tile
+      <Stat
         label="Awaiting a reply"
         value={n(data.awaitingReply)}
-        hint="Requests lenders haven't answered"
+        hint="Lender hasn't answered"
         onClick={() => onJump({ tab: "loans", loanStatus: "pending" })}
       />
-      <Tile
+      <Stat
         label="On loan now"
         value={n(data.onLoan)}
         hint="Out with a borrower"
         onClick={() => onJump({ tab: "loans", loanStatus: "approved" })}
       />
-      <Tile
+      <Stat
         label="Overdue"
         value={n(data.overdue)}
-        hint="Past their return date"
+        hint="Past the return date"
         tone={data.overdue > 0 ? "red" : "neutral"}
         onClick={() => onJump({ tab: "loans", loanStatus: "approved" })}
       />
-      <Tile
+      <Stat
         label="Automation"
-        value={data.automationConnected ? "Connected" : "Not set up"}
-        hint={data.automationProblems > 0 ? `${n(data.automationProblems)} failed to send` : "n8n emails and reminders"}
+        value={data.automationConnected ? "On" : "Off"}
+        hint={
+          data.automationProblems > 0
+            ? `${n(data.automationProblems)} failed to send`
+            : data.automationConnected
+              ? "n8n connected"
+              : "n8n not set up"
+        }
         tone={!data.automationConnected || data.automationProblems > 0 ? "amber" : "green"}
         onClick={() => onJump({ tab: "automation" })}
       />
@@ -114,7 +134,7 @@ export function AdminView() {
   // The page is a convenience; every admin query and mutation checks the role on the server too.
   if (me?.role !== "admin") {
     return (
-      <EmptyState art="shield" title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
+      <EmptyState kind="locked" title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
         This area is for the LendLoop team. If you need something moderated, contact an administrator.
       </EmptyState>
     );
@@ -149,7 +169,7 @@ export function AdminView() {
 
   return (
     <>
-      <PageHeader title="Admin" description="Every action here is recorded in the audit log." art={shieldArt} />
+      <PageHeader title="Admin" description="Every action here is recorded in the audit log." />
       <Overview onJump={open} />
       <div role="tablist" aria-label="Admin sections" onKeyDown={onKeyDown} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((tab, index) => (

@@ -1,14 +1,17 @@
 "use client";
 
-import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+  AlarmClock,
   ArrowLeft,
   BellRing,
+  CalendarClock,
   CircleAlert,
   CircleCheck,
   CircleDot,
+  Handshake,
+  Hourglass,
   Mail,
   MapPin,
   MessageSquareText,
@@ -28,16 +31,13 @@ import { TrustedLenderBadge } from "@/components/tools/availability";
 import { ToolVisual } from "@/components/tools/tool-visual";
 import { LoanActions } from "./loan-actions";
 import type { LoanPhase } from "@/convex/lib/lifecycle";
-import calendarArt from "@/public/art/spots/calendar.webp";
-import handoffArt from "@/public/art/spots/handoff.webp";
-import reminderArt from "@/public/art/spots/reminder.webp";
 
-/** A clay picture for the stages where something is still to happen. */
-const PHASE_ART: Partial<Record<LoanPhase, StaticImageData>> = {
-  awaiting_decision: calendarArt,
-  upcoming: handoffArt,
-  active: handoffArt,
-  overdue: reminderArt,
+/** An icon for the stages where something is still to happen. */
+const PHASE_ICON: Partial<Record<LoanPhase, LucideIcon>> = {
+  awaiting_decision: Hourglass,
+  upcoming: CalendarClock,
+  active: Handshake,
+  overdue: AlarmClock,
 };
 
 const timelineIcons: Partial<Record<ActivityKind, LucideIcon>> = {
@@ -54,10 +54,10 @@ export function LoanDetailSkeleton() {
   return (
     <div role="status" aria-live="polite" className="space-y-4">
       <span className="sr-only">Loading loan…</span>
-      <Skeleton className="h-28 w-full rounded-2xl" />
+      <Skeleton className="h-28 w-full rounded-xl" />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <Skeleton className="h-44 rounded-2xl" />
-        <Skeleton className="h-64 rounded-2xl" />
+        <Skeleton className="h-44 rounded-xl" />
+        <Skeleton className="h-64 rounded-xl" />
       </div>
     </div>
   );
@@ -71,7 +71,7 @@ export function LoanDetailView() {
   if (loan === null) {
     return (
       <EmptyState
-        art="signpost"
+        kind="not-found"
         title="We couldn't find that loan"
         action={<ButtonLink href="/requests">Go to my requests</ButtonLink>}
       >
@@ -82,6 +82,7 @@ export function LoanDetailView() {
 
   const toolName = loan.tool?.name ?? "Removed tool";
   const otherName = loan.perspective === "lender" ? loan.borrowerName : loan.lenderName;
+  const PhaseIcon = PHASE_ICON[loan.phase];
   const days = dayCount(loan.startDate, loan.endDate);
   const backHref =
     loan.perspective === "lender" ? "/incoming" : loan.perspective === "borrower" ? "/requests" : "/admin";
@@ -107,8 +108,7 @@ export function LoanDetailView() {
           <ToolVisual
             category={loan.tool?.category ?? "household"}
             photoUrl={loan.tool?.photoUrl}
-            sizes="128px"
-            className="h-20 w-28 shrink-0 rounded-xl sm:h-[5.5rem] sm:w-32"
+            className="h-20 w-28 shrink-0 rounded-lg ring-1 ring-line sm:h-[5.5rem] sm:w-32"
           />
           <div className="min-w-0">
             <h1 className="text-[1.35rem] leading-tight">
@@ -193,13 +193,16 @@ export function LoanDetailView() {
                   </div>
                 )}
               </div>
-              {PHASE_ART[loan.phase] && (
-                <Image
-                  src={PHASE_ART[loan.phase]!}
-                  alt=""
-                  sizes="96px"
-                  className="hidden h-20 w-auto shrink-0 self-center drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:block"
-                />
+              {PhaseIcon && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    "hidden size-12 shrink-0 place-items-center self-center rounded-full sm:grid",
+                    loan.phase === "overdue" ? "bg-red-tint text-red-ink" : "bg-brand-50 text-brand-700",
+                  )}
+                >
+                  <PhaseIcon strokeWidth={1.75} className="size-6" />
+                </span>
               )}
             </section>
           )}

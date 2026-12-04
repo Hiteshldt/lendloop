@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, Hourglass, Info, MapPin, Pencil } from "lucide-react";
@@ -19,7 +18,6 @@ import { AvailabilityCalendar } from "./availability-calendar";
 import { RequestForm } from "./request-form";
 import { TOOL_GRID, ToolCard, rowFill } from "./tool-card";
 import { ToolGallery } from "./tool-gallery";
-import pickupArt from "@/public/art/spots/pickup.webp";
 
 /** Used both while the page's code loads and while its data does, so there's one placeholder, not two. */
 export function ToolDetailSkeleton() {
@@ -27,12 +25,12 @@ export function ToolDetailSkeleton() {
     <div role="status" aria-live="polite" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_25rem] xl:gap-8">
       <span className="sr-only">Loading tool…</span>
       <div className="space-y-4">
-        <Skeleton className="aspect-[16/10] max-h-[30rem] w-full rounded-2xl" />
-        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="aspect-[16/10] max-h-[30rem] w-full rounded-xl" />
+        <Skeleton className="h-40 w-full rounded-xl" />
       </div>
       <div className="space-y-4">
-        <Skeleton className="h-36 rounded-2xl" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-36 rounded-xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     </div>
   );
@@ -46,7 +44,7 @@ export function ToolDetailView() {
 
   if (tool === null) {
     return (
-      <EmptyState art="signpost" title="This tool isn't available" action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}>
+      <EmptyState kind="not-found" title="This tool isn't available" action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}>
         It may have been removed by its owner, or the link is wrong.
       </EmptyState>
     );
@@ -161,7 +159,9 @@ export function ToolDetailView() {
           {tool.location && (
             <section aria-labelledby="area-heading" className="card scroll-mt-24 p-5">
               <div className="flex items-center gap-3">
-                <Image src={pickupArt} alt="" sizes="48px" className="size-10 shrink-0 object-contain drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]" />
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
+                  <MapPin className="size-5" />
+                </span>
                 <div>
                   <h2 id="area-heading" className="text-[1.05rem]">
                     Pickup around {tool.location.area}
