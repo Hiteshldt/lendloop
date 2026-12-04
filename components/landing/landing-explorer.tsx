@@ -52,7 +52,7 @@ export function CategoryTiles() {
               <CategoryArt
                 category={value}
                 sizes="(min-width: 1024px) 180px, 56px"
-                className="size-12 rounded-xl sm:size-14 lg:h-[4.5rem] lg:w-full"
+                className="size-12 rounded-xl sm:size-14 lg:h-[5.5rem] lg:w-full"
                 imageClassName={cn(LIFT, "p-[12%] lg:p-[10%]")}
               />
               <span className="min-w-0 lg:w-full">

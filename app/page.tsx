@@ -141,20 +141,21 @@ export default async function LandingPage() {
       <main className="flex-1 pb-14">
         {/*
           Hero: the tagline and search sit on plain sky, so nothing busy runs
-          behind the words. On desktops the street scene below is a band about
-          a quarter of the screen's width tall, anchored to its bottom edge: it
-          trims roofs and sky from the top, never the neighbors or the ground,
-          and leaves room for the category row on the first screen. Phones show
-          the picture at its natural height. Its upper edge fades into the
+          behind the words, and the street scene fills the rest of the first
+          screen on desktops, anchored to its bottom edge: a short window trims
+          sky from the top, never the neighbors or the ground, and the next
+          section starts just below the fold. It never grows taller than the
+          picture at full width, so tall windows don't crop its sides. Phones
+          show the picture at its natural height. Its upper edge fades into the
           band's color.
         */}
         <section
           aria-labelledby="hero-heading"
-          className="relative flex flex-col overflow-hidden"
+          className="relative flex flex-col overflow-hidden lg:h-[calc(100svh-4rem-1px)] lg:max-h-[calc(20rem+50vw)] lg:min-h-[34rem]"
           style={{ backgroundColor: sky }}
         >
           {winter && <SeasonSnow />}
-          <div className="page relative z-10 shrink-0 pt-8 pb-2 text-center sm:pt-8 sm:pb-1">
+          <div className="page relative z-10 shrink-0 pt-8 pb-2 text-center sm:pt-12 sm:pb-4">
             <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
               Your street&apos;s shared toolshed
             </h1>
@@ -172,13 +173,13 @@ export default async function LandingPage() {
               </Link>
             </p>
           </div>
-          <div className="relative lg:h-[clamp(22rem,min(29vw,calc(100svh-32.5rem)),40rem)]">
+          <div className="relative lg:min-h-0 lg:flex-1">
             <Image
               src={image}
               alt="Neighbors on a street passing each other a drill, a ladder, a stand mixer and a plate of cookies"
               preload
               sizes="100vw"
-              className="relative block h-auto max-h-[42rem] w-full object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_8%)] lg:absolute lg:inset-0 lg:h-full lg:max-h-none"
+              className="relative block h-auto max-h-[42rem] w-full object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_14%)] lg:absolute lg:inset-0 lg:h-full lg:max-h-none"
             />
           </div>
           {/* The snowy ground settles into the page instead of ending on a hard line. */}
