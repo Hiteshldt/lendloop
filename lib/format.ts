@@ -1,15 +1,17 @@
 /**
  * Display formatting. Loan dates are calendar dates ("YYYY-MM-DD") and are
- * formatted in UTC so "12 Dec" never shifts to "11 Dec" in another timezone.
+ * formatted in UTC so "Dec 12" never shifts to "Dec 11" in another timezone.
+ * US English, matching LendLoop's audience.
  */
-const dayFormat = new Intl.DateTimeFormat("en-GB", {
+const dayFormat = new Intl.DateTimeFormat("en-US", {
   weekday: "short",
   day: "numeric",
   month: "short",
   timeZone: "UTC",
 });
-const shortFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-const timestampFormat = new Intl.DateTimeFormat("en-GB", {
+const shortFormat = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC" });
+const monthFormat = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const timestampFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
   hour: "2-digit",
@@ -19,17 +21,17 @@ const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 const asUtc = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
 
-/** "Sat 12 Dec" */
+/** "Sat, Dec 12" */
 export function formatDay(isoDate: string): string {
   return dayFormat.format(asUtc(isoDate));
 }
 
-/** "12 Dec" */
+/** "Dec 12" */
 export function formatShortDate(isoDate: string): string {
   return shortFormat.format(asUtc(isoDate));
 }
 
-/** "Sat 12 Dec – Mon 14 Dec", or a single day. */
+/** "Sat, Dec 12 – Mon, Dec 14", or a single day. */
 export function formatRange(startDate: string, endDate: string): string {
   return startDate === endDate ? formatDay(startDate) : `${formatDay(startDate)} – ${formatDay(endDate)}`;
 }
@@ -61,4 +63,14 @@ export function localToday(): string {
 
 export function addDaysIso(isoDate: string, days: number): string {
   return new Date(asUtc(isoDate).getTime() + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** "December 2026" for the first day of a month. */
+export function formatMonth(isoDate: string): string {
+  return monthFormat.format(asUtc(isoDate));
+}
+
+/** 0 = Sunday. */
+export function weekday(isoDate: string): number {
+  return asUtc(isoDate).getUTCDay();
 }

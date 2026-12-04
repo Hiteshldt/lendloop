@@ -15,17 +15,22 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/status-badge";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
+import { ToolVisual } from "./tool-visual";
 
 export function MyListingsView() {
   const data = useMemberQuery(api.tools.mine);
   const remove = useMutation(api.tools.remove);
-  const [removing, setRemoving] = useState<{ _id: Id<"tools">; name: string; pendingRequests: number } | null>(null);
+  const [removing, setRemoving] = useState<{
+    _id: Id<"tools">;
+    name: string;
+    pendingRequests: number;
+  } | null>(null);
 
   return (
     <>
       <PageHeader
         title="My listings"
-        description="The tools you're lending. Requests for them arrive under Incoming."
+        count={data?.listed.length}
         actions={
           <ButtonLink href="/listings/new">
             <Plus aria-hidden className="size-4" />
@@ -42,59 +47,73 @@ export function MyListingsView() {
           title="You haven't listed anything yet"
           action={<ButtonLink href="/listings/new">List your first tool</ButtonLink>}
         >
-          A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbour.
+          A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbor.
         </EmptyState>
       ) : (
-        <ul className="space-y-3">
+        <ul className="grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
             return (
-              <li key={tool._id} className="rounded-xl border border-line bg-surface p-4 sm:p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <Link href={`/tools/${tool._id}`} className="text-[1.05rem] font-semibold hover:text-forest-800 hover:underline">
-                      {tool.name}
-                    </Link>
+              <li key={tool._id} className="flex flex-col border border-line bg-surface">
+                <Link href={`/tools/${tool._id}`} className="group block">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full" />
+                  <div className="px-4 pt-4">
+                    <p className="text-[1.05rem] font-semibold group-hover:underline">{tool.name}</p>
                     <p className="mt-0.5 text-sm text-ink-muted">
                       {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {tool.currentLoan &&
-                        (tool.currentLoan.isOverdue ? (
-                          <Badge tone="red" icon={AlarmClock}>
-                            Overdue with {tool.currentLoan.borrowerName} since {formatShortDate(tool.currentLoan.endDate)}
-                          </Badge>
-                        ) : (
-                          <Badge tone="green" icon={CalendarClock}>
-                            With {tool.currentLoan.borrowerName} until {formatShortDate(tool.currentLoan.endDate)}
-                          </Badge>
-                        ))}
-                      {tool.upcomingLoans > 0 && (
-                        <Badge tone="blue" icon={CalendarClock}>
-                          {tool.upcomingLoans} upcoming {tool.upcomingLoans === 1 ? "loan" : "loans"}
-                        </Badge>
-                      )}
-                      {tool.pendingRequests > 0 && (
-                        <Link href="/incoming" className="rounded-full">
-                          <Badge tone="amber" icon={Hourglass}>
-                            {tool.pendingRequests} {tool.pendingRequests === 1 ? "request" : "requests"} waiting
-                          </Badge>
-                        </Link>
-                      )}
-                      {!tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0 && (
-                        <span className="text-sm text-ink-muted">Available, no requests yet</span>
-                      )}
-                    </div>
                   </div>
-                  <div className="flex shrink-0 gap-2">
-                    <ButtonLink href={`/listings/${tool._id}/edit`} variant="secondary" size="sm">
+                </Link>
+                <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
+                  <div className="flex flex-wrap gap-2">
+                    {tool.currentLoan &&
+                      (tool.currentLoan.isOverdue ? (
+                        <Badge tone="red" icon={AlarmClock}>
+                          Overdue with {tool.currentLoan.borrowerName} since {formatShortDate(tool.currentLoan.endDate)}
+                        </Badge>
+                      ) : (
+                        <Badge tone="green" icon={CalendarClock}>
+                          With {tool.currentLoan.borrowerName} until {formatShortDate(tool.currentLoan.endDate)}
+                        </Badge>
+                      ))}
+                    {tool.upcomingLoans > 0 && (
+                      <Badge tone="blue" icon={CalendarClock}>
+                        {tool.upcomingLoans} upcoming {tool.upcomingLoans === 1 ? "loan" : "loans"}
+                      </Badge>
+                    )}
+                    {tool.pendingRequests > 0 && (
+                      <Link href="/incoming" className="rounded-full">
+                        <Badge tone="amber" icon={Hourglass}>
+                          {tool.pendingRequests} {tool.pendingRequests === 1 ? "request" : "requests"} waiting
+                        </Badge>
+                      </Link>
+                    )}
+                    {!tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0 && (
+                      <span className="text-sm text-ink-muted">Available · no requests yet</span>
+                    )}
+                  </div>
+                  {blocked && (
+                    <p
+                      id={`blocked-${tool._id}`}
+                      className="mt-3 flex items-start gap-1.5 text-[0.82rem] text-ink-muted"
+                    >
+                      <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+                      {lentOut
+                        ? "You can remove it once it's marked as returned."
+                        : "Cancel the upcoming loan before removing it."}
+                    </p>
+                  )}
+                  <div className="mt-auto flex gap-2 pt-4">
+                    <ButtonLink href={`/listings/${tool._id}/edit`} variant="secondary" size="sm" className="flex-1">
                       <Pencil aria-hidden className="size-3.5" />
                       Edit
                     </ButtonLink>
                     <Button
                       variant="danger"
                       size="sm"
+                      className="flex-1"
+                      aria-label={`Remove ${tool.name}`}
                       aria-disabled={blocked || undefined}
                       aria-describedby={blocked ? `blocked-${tool._id}` : undefined}
                       onClick={() => {
@@ -106,14 +125,6 @@ export function MyListingsView() {
                     </Button>
                   </div>
                 </div>
-                {blocked && (
-                  <p id={`blocked-${tool._id}`} className="mt-3 flex items-start gap-1.5 text-[0.85rem] text-ink-muted">
-                    <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                    {lentOut
-                      ? "You can remove this listing once it's marked as returned."
-                      : "Cancel the upcoming loan before removing this listing."}
-                  </p>
-                )}
               </li>
             );
           })}
@@ -126,7 +137,7 @@ export function MyListingsView() {
           <h2 id="removed-heading" className="sr-only">
             Removed listings
           </h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface/70">
+          <ul className="divide-y divide-line border border-line bg-surface/70">
             {data.removed.map((tool) => (
               <li key={tool._id} className="px-4 py-3 sm:px-5">
                 <span className="font-medium">{tool.name}</span>

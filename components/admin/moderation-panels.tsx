@@ -53,7 +53,7 @@ export function LoansPanel() {
             {results.map((loan) => (
               <tr key={loan._id}>
                 <Td>
-                  <Link href={`/loans/${loan._id}`} className="font-medium text-forest-800 hover:underline">
+                  <Link href={`/loans/${loan._id}`} className="font-semibold text-brand-700 hover:underline">
                     {loan.toolName}
                   </Link>
                 </Td>
@@ -100,7 +100,7 @@ export function ListingsPanel() {
           {listings.map((tool) => (
             <tr key={tool._id}>
               <Td>
-                <Link href={`/tools/${tool._id}`} className="font-medium text-forest-800 hover:underline">
+                <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
                   {tool.name}
                 </Link>
               </Td>
@@ -264,13 +264,13 @@ export function AuditPanel() {
   };
 
   return (
-    <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+    <ol className="divide-y divide-line overflow-hidden border border-line bg-surface">
       {entries.map((entry) => (
         <li key={entry._id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           <span className="text-[0.95rem]">
             {describe(entry)}
             {entry.loanId && (
-              <Link href={`/loans/${entry.loanId}`} className="ml-2 text-sm font-medium text-forest-700 hover:underline">
+              <Link href={`/loans/${entry.loanId}`} className="ml-2 text-sm font-semibold text-brand-700 hover:underline">
                 View loan
               </Link>
             )}

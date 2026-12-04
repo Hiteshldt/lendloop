@@ -8,9 +8,9 @@ async function scenario() {
   const t = setup();
   const lender = await createUser(t, "lender");
   const borrower = await createUser(t, "borrower");
-  const neighbour = await createUser(t, "neighbour");
+  const neighbor = await createUser(t, "neighbor");
   const toolId = await createTool(t, lender.id);
-  return { t, lender, borrower, neighbour, toolId };
+  return { t, lender, borrower, neighbor, toolId };
 }
 
 describe("borrow requests", () => {
@@ -41,9 +41,9 @@ describe("borrow requests", () => {
   });
 
   it("refuses dates that overlap an approved loan, and duplicate requests", async () => {
-    const { t, lender, borrower, neighbour, toolId } = await scenario();
+    const { t, lender, borrower, neighbor, toolId } = await scenario();
     await insertLoan(t, {
-      toolId, lenderId: lender.id, borrowerId: neighbour.id, startDate: "2026-06-20", endDate: "2026-06-22", status: "approved",
+      toolId, lenderId: lender.id, borrowerId: neighbor.id, startDate: "2026-06-20", endDate: "2026-06-22", status: "approved",
     });
     await expectAppError(
       borrower.as.mutation(api.loans.request, { toolId, startDate: "2026-06-22", endDate: "2026-06-23" }),
@@ -68,37 +68,37 @@ describe("borrow requests", () => {
 
 describe("lender decisions", () => {
   it("only lets the lender approve or decline", async () => {
-    const { lender, borrower, neighbour, toolId } = await scenario();
+    const { lender, borrower, neighbor, toolId } = await scenario();
     const loanId = await borrower.as.mutation(api.loans.request, { toolId, startDate: "2026-06-20", endDate: "2026-06-21" });
     await expectAppError(borrower.as.mutation(api.loans.approve, { loanId }), "FORBIDDEN");
     await expectAppError(borrower.as.mutation(api.loans.decline, { loanId }), "FORBIDDEN");
-    await expectAppError(neighbour.as.mutation(api.loans.approve, { loanId }), "NOT_FOUND");
+    await expectAppError(neighbor.as.mutation(api.loans.approve, { loanId }), "NOT_FOUND");
     await lender.as.mutation(api.loans.approve, { loanId });
   });
 
   it("approving declines overlapping pending requests automatically", async () => {
-    const { lender, borrower, neighbour, toolId } = await scenario();
+    const { lender, borrower, neighbor, toolId } = await scenario();
     const first = await borrower.as.mutation(api.loans.request, { toolId, startDate: "2026-06-20", endDate: "2026-06-22" });
-    const overlapping = await neighbour.as.mutation(api.loans.request, { toolId, startDate: "2026-06-22", endDate: "2026-06-24" });
-    const separate = await neighbour.as.mutation(api.loans.request, { toolId, startDate: "2026-06-26", endDate: "2026-06-27" });
+    const overlapping = await neighbor.as.mutation(api.loans.request, { toolId, startDate: "2026-06-22", endDate: "2026-06-24" });
+    const separate = await neighbor.as.mutation(api.loans.request, { toolId, startDate: "2026-06-26", endDate: "2026-06-27" });
 
     const incoming = await lender.as.query(api.loans.incoming, {});
     expect(incoming.find((loan) => loan._id === first)?.overlappingRequests).toBe(1);
 
     expect(await lender.as.mutation(api.loans.approve, { loanId: first })).toEqual({ autoDeclined: 1 });
-    const view = await neighbour.as.query(api.loans.myRequests, {});
+    const view = await neighbor.as.query(api.loans.myRequests, {});
     expect(view.find((loan) => loan._id === overlapping)).toMatchObject({ status: "declined", closeReason: "dates_taken" });
     expect(view.find((loan) => loan._id === separate)?.status).toBe("pending");
   });
 
   it("prevents double-booking even when two approvals race", async () => {
-    const { t, lender, borrower, neighbour, toolId } = await scenario();
+    const { t, lender, borrower, neighbor, toolId } = await scenario();
     // Two overlapping pending requests that both exist before either is approved.
     const a = await insertLoan(t, {
       toolId, lenderId: lender.id, borrowerId: borrower.id, startDate: "2026-06-20", endDate: "2026-06-22", status: "pending",
     });
     const b = await insertLoan(t, {
-      toolId, lenderId: lender.id, borrowerId: neighbour.id, startDate: "2026-06-21", endDate: "2026-06-23", status: "pending",
+      toolId, lenderId: lender.id, borrowerId: neighbor.id, startDate: "2026-06-21", endDate: "2026-06-23", status: "pending",
     });
     const results = await Promise.allSettled([
       lender.as.mutation(api.loans.approve, { loanId: a }),
@@ -115,9 +115,9 @@ describe("lender decisions", () => {
   });
 
   it("refuses to approve an overlapping request directly", async () => {
-    const { t, lender, borrower, neighbour, toolId } = await scenario();
+    const { t, lender, borrower, neighbor, toolId } = await scenario();
     await insertLoan(t, {
-      toolId, lenderId: lender.id, borrowerId: neighbour.id, startDate: "2026-06-20", endDate: "2026-06-22", status: "approved",
+      toolId, lenderId: lender.id, borrowerId: neighbor.id, startDate: "2026-06-20", endDate: "2026-06-22", status: "approved",
     });
     const clash = await insertLoan(t, {
       toolId, lenderId: lender.id, borrowerId: borrower.id, startDate: "2026-06-22", endDate: "2026-06-23", status: "pending",

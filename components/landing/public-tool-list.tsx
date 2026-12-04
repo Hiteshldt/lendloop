@@ -8,6 +8,7 @@ import { CATEGORY_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory } from "@/convex/lib/validators";
 import { EmptyState, Skeleton } from "@/components/ui/states";
 import { CategoryFilter } from "@/components/tools/category-filter";
+import { ToolVisual } from "@/components/tools/tool-visual";
 
 /**
  * Live list from the public Convex query, which only returns names and
@@ -17,18 +18,15 @@ export function PublicToolList() {
   const tools = useQuery(api.tools.listPublic);
   const [category, setCategory] = useState<ToolCategory | null>(null);
 
-  const available = useMemo(
-    () => new Set((tools ?? []).map((tool) => tool.category)),
-    [tools],
-  );
+  const available = useMemo(() => new Set((tools ?? []).map((tool) => tool.category)), [tools]);
   const visible = (tools ?? []).filter((tool) => !category || tool.category === category);
 
   if (tools === undefined) {
     return (
-      <div role="status" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div role="status" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <span className="sr-only">Loading tools…</span>
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="h-16 rounded-xl" />
+          <Skeleton key={i} className="h-[4.5rem]" />
         ))}
       </div>
     );
@@ -45,20 +43,27 @@ export function PublicToolList() {
   return (
     <div>
       <CategoryFilter value={category} onChange={setCategory} only={available} label="Filter public tools by category" />
-      <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-live="polite">
         {visible.map((tool, index) => (
-          <li
-            key={`${tool.name}-${index}`}
-            className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3.5"
-          >
-            <span className="font-medium">{tool.name}</span>
-            <span className="text-sm text-ink-muted">{CATEGORY_LABELS[tool.category]}</span>
+          <li key={`${tool.name}-${index}`} className="flex items-center gap-4 border border-line bg-surface p-2.5 pr-4">
+            <ToolVisual category={tool.category} className="size-14 shrink-0" iconClassName="size-6" />
+            <div className="min-w-0">
+              <p className="truncate font-semibold">{tool.name}</p>
+              <p className="text-sm text-ink-muted">{CATEGORY_LABELS[tool.category]}</p>
+            </div>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm text-ink-muted">
+      <p className="mt-5 text-sm text-ink-muted">
         Showing {visible.length} of {tools.length} listed tools. Owners, descriptions and dates are visible to members only.
       </p>
     </div>
   );
+}
+
+/** The live number of listed tools, from the same public query. */
+export function ShelfCount() {
+  const tools = useQuery(api.tools.listPublic);
+  if (tools === undefined) return <Skeleton className="mx-auto h-16 w-24 bg-white/40" />;
+  return <>{tools.length}</>;
 }

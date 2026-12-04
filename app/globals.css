@@ -2,44 +2,62 @@
 
 /*
  * LendLoop design tokens.
- * Warm paper background, deep forest green for actions, and one tint per loan
- * state. Every text/background pair below meets WCAG AA (4.5:1) and status is
- * always shown with a text label too, never colour alone.
+ *
+ * A calm, professional palette in the same family as Fluence's software:
+ * deep navy for structure, one indigo for actions, periwinkle tints for
+ * surfaces and emphasis, square controls and a light serif for headings.
+ * Every text/background pair meets WCAG AA (4.5:1; 3:1 for control borders)
+ * and status is always shown with a text label too, never color alone.
  */
 @theme {
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
-  --font-sans: var(--font-public-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-sans: var(--font-open-sauce), ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f6f4ee;
+  --color-canvas: #f9fbff;
   --color-surface: #ffffff;
-  --color-sunken: #efece4;
-  --color-line: #ddd8cc;
-  --color-line-strong: #c7c1b3;
+  --color-sunken: #f0f3ff;
+  --color-line: #dde3f5;
+  --color-line-strong: #8b93b8;
 
-  --color-ink: #1b2620;
-  --color-ink-muted: #4e5a53;
+  --color-ink: #171738;
+  --color-ink-muted: #4a4c6b;
 
-  --color-forest-50: #edf4ef;
-  --color-forest-100: #d6e6db;
-  --color-forest-600: #2a6346;
-  --color-forest-700: #1e4d36;
-  --color-forest-800: #163b29;
+  /* Structure: header, hero, footer. */
+  --color-navy-800: #22224a;
+  --color-navy-900: #171738;
+  --color-navy-950: #10102a;
 
-  --color-amber-tint: #fbf0d8;
-  --color-amber-ink: #6e4600;
-  --color-amber-line: #e7c98a;
-  --color-green-tint: #e2f0e5;
-  --color-green-ink: #1b5232;
-  --color-green-line: #a9cfb4;
-  --color-blue-tint: #e2eef2;
-  --color-blue-ink: #1d4e5e;
-  --color-blue-line: #a8c9d4;
-  --color-red-tint: #fbe5e0;
-  --color-red-ink: #8f2614;
-  --color-red-line: #e6aa9d;
-  --color-gray-tint: #ebe9e3;
-  --color-gray-ink: #474e4a;
-  --color-gray-line: #cfccc3;
+  /* Actions and emphasis. */
+  --color-brand-50: #f0f3ff;
+  --color-brand-100: #e6ebff;
+  --color-brand-200: #d6dfff;
+  --color-brand-300: #b5c5ff;
+  --color-brand-600: #4a3bc0;
+  --color-brand-700: #3423a6;
+  --color-brand-800: #291b8a;
+
+  /* Secondary call to action on dark backgrounds. */
+  --color-stone: #e3e4db;
+  --color-stone-hover: #d3d4c8;
+
+  /* Loan states. */
+  --color-amber-tint: #fff4de;
+  --color-amber-ink: #7a4a00;
+  --color-amber-line: #efcf8f;
+  --color-amber-pill: #ffd27a;
+  --color-green-tint: #e4f4ec;
+  --color-green-ink: #17603a;
+  --color-green-line: #a8d5bc;
+  --color-blue-tint: #eceffe;
+  --color-blue-ink: #3423a6;
+  --color-blue-line: #c3cdfb;
+  --color-red-tint: #fdecec;
+  --color-red-ink: #a11d2b;
+  --color-red-line: #f0b4b9;
+  --color-red-pill: #c42b3b;
+  --color-gray-tint: #eef0f6;
+  --color-gray-ink: #4a4c63;
+  --color-gray-line: #cdd1df;
 }
 
 @layer base {
@@ -52,36 +70,49 @@
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   h1,
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid var(--color-forest-700);
+    outline: 2px solid var(--color-brand-700);
     outline-offset: 2px;
-    border-radius: 6px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-brand-300);
   }
   ::selection {
-    background: var(--color-forest-100);
+    background: var(--color-brand-200);
   }
   input[type="date"]::-webkit-calendar-picker-indicator {
     cursor: pointer;
   }
   dialog::backdrop {
-    background: rgb(27 38 32 / 0.45);
+    background: rgb(23 23 56 / 0.55);
   }
 }
 
 @layer utilities {
   .animate-fade-in {
-    animation: fade-in 160ms ease-out both;
+    animation: fade-in 180ms ease-out both;
+  }
+  /* Small uppercase label above a heading, as used across Fluence's products. */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
 }
 

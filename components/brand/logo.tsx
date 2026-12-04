@@ -4,25 +4,30 @@ import { cn } from "@/lib/cn";
 export function LogoMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden className={cn("size-8 shrink-0", className)}>
-      <rect width="32" height="32" rx="9" fill="var(--color-forest-700)" />
+      <circle cx="16" cy="16" r="16" fill="var(--color-brand-700)" />
       <path
-        d="M16 16c-1.8-2.6-3.4-4.4-5.6-4.4a4.4 4.4 0 0 0 0 8.8c2.2 0 3.8-1.8 5.6-4.4s3.4-4.4 5.6-4.4a4.4 4.4 0 0 1 0 8.8c-2.2 0-3.8-1.8-5.6-4.4Z"
+        d="M16 16c-1.7-2.4-3.2-4.1-5.3-4.1a4.1 4.1 0 0 0 0 8.2c2.1 0 3.6-1.7 5.3-4.1s3.2-4.1 5.3-4.1a4.1 4.1 0 0 1 0 8.2c-2.1 0-3.6-1.7-5.3-4.1Z"
         fill="none"
-        stroke="var(--color-canvas)"
-        strokeWidth="2.4"
+        stroke="var(--color-brand-300)"
+        strokeWidth="2.3"
         strokeLinejoin="round"
       />
-      <circle cx="21.6" cy="11.6" r="1.6" fill="#e7c98a" />
     </svg>
   );
 }
 
-export function Wordmark({ className }: { className?: string }) {
+/** Use tone="light" on navy backgrounds. */
+export function Wordmark({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      <span className="font-display text-[1.35rem] leading-none font-semibold tracking-tight text-ink">
-        Lend<span className="text-forest-700">Loop</span>
+      <span
+        className={cn(
+          "font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]",
+          tone === "light" ? "text-white" : "text-ink",
+        )}
+      >
+        LendLoop
       </span>
     </span>
   );

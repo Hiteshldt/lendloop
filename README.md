@@ -2,7 +2,7 @@
 
 **Borrow what you need. Lend what you don't.**
 
-LendLoop is a neighbourhood tool library. Members list the tools they rarely use, ask to borrow other members' tools for specific dates, and manage each loan from request to return. Automated emails tell people when something needs their attention, and a daily job reminds borrowers about overdue items.
+LendLoop is a neighborhood tool library. Members list the tools they rarely use, ask to borrow other members' tools for specific dates, and manage each loan from request to return. Automated emails tell people when something needs their attention, and a daily job reminds borrowers about overdue items.
 
 It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engineering assessment. The aim is a small, complete product with security, reliability and documentation taken seriously, not the largest number of features.
 
@@ -13,10 +13,11 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 | | |
 | --- | --- |
 | ![Landing page](docs/screenshots/01-landing.png) | ![Browse tools](docs/screenshots/02-browse.png) |
-| ![Incoming requests](docs/screenshots/04-incoming.png) | ![Approve dialog](docs/screenshots/05-approve-dialog.png) |
-| ![Loan activity timeline](docs/screenshots/06-loan-timeline.png) | ![Admin automation](docs/screenshots/08-admin-automation.png) |
+| ![Tool page with availability calendar](docs/screenshots/03-tool.png) | ![Incoming requests](docs/screenshots/04-incoming.png) |
+| ![Approve dialog](docs/screenshots/05-approve-dialog.png) | ![Loan activity timeline](docs/screenshots/06-loan-timeline.png) |
+| ![Admin automation](docs/screenshots/08-admin-automation.png) | ![Mobile, with the bottom tab bar](docs/screenshots/12-mobile-browse.png) |
 
-<sub>Screenshots use the demo data, with emails delivered by the real n8n workflows. They were taken in a local harness where Clerk's account menu is a placeholder ("QH"). More in [`docs/screenshots`](docs/screenshots).</sub>
+<sub>Screenshots use the demo data, signed in through the real Clerk development instance, with emails delivered by the real n8n workflows. More in [`docs/screenshots`](docs/screenshots).</sub>
 
 ---
 
@@ -48,9 +49,9 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 - "Sign in to lend or borrow" through Clerk.
 
 **Members**
-- **Browse tools**: search, category filters, the owner's short name, a Trusted Lender badge, and availability calculated from real approved loans ("On loan until 6 Dec", "Available now · booked from 8 Dec").
-- **Tool page**: description, condition, booked date ranges, and a request form that checks dates as you type (past dates, return before pickup, longer than 14 days, clashes with a booking). The server checks the same rules again.
-- **My listings**: create, edit and remove listings. A listing can't be removed while it's lent out or booked, and the page says why. Removed listings stay in history.
+- **Browse tools**: a photo grid with search and a category strip, the owner's short name, a Trusted Lender badge, and availability calculated from real approved loans ("On loan until Dec 6", "Available until Dec 7").
+- **Tool page**: photo, description, condition, a two-month **availability calendar** built from approved loans, and a request form that checks dates as you type (past dates, return before pickup, longer than 14 days, clashes with a booking). The server checks the same rules again.
+- **My listings**: create, edit and remove listings, with an optional **photo** and a live preview of the card. A listing can't be removed while it's lent out or booked, and the page says why. Removed listings stay in history.
 - **My requests**: grouped by urgency (please return → borrowing now → waiting → history), with a plain-language "what happens next" for each and the last reminder time for overdue loans.
 - **Incoming requests**: approve, decline, cancel before pickup, mark returned. Every action is confirmed in a dialog that explains its consequences, e.g. "1 other request overlaps these dates. It will be declined automatically."
 - **Loan page** with an **activity timeline**: requests, decisions, returns, "Lucia A. was notified by email", "Overdue reminder sent to you by email · 2 days ago".
@@ -79,7 +80,7 @@ Emails go to **Mailpit**, a local inbox that runs in Docker, so reviewers can re
 | Validation | Convex validators + small hand-written rules | One validation layer at the trust boundary, with no schema library to keep in sync. |
 | Tests | Vitest, `convex-test` | Runs real Convex functions in-process, including HTTP actions and the scheduler. |
 
-Fonts: Fraunces (headings) and Public Sans (body), a typeface designed for accessible government services. All text and background colour pairs meet WCAG AA, most of them AAA.
+**Design.** LendLoop has its own name and mark, but its visual language follows Fluence's: deep navy structure, one indigo action color, periwinkle surfaces, square controls, light serif headings (Newsreader, standing in for Fluence's commercial Larken) and Open Sauce Sans for text, the same body face Fluence uses (SIL Open Font License, self-hosted). Member pages follow the layout people know from US rental marketplaces such as Hygglo (formerly Fat Llama): a compact search bar, a category strip, photo cards, and a sticky booking panel next to an availability calendar. Phones get a bottom tab bar. Copy and dates are US English. All text and background color pairs meet WCAG AA (input borders 3:1), and status is never shown by color alone.
 
 ## Architecture
 
@@ -211,7 +212,7 @@ The first `n8n:up` takes about 30 seconds: a bootstrap container initialises n8n
 ### 5. Add demo data and an admin
 
 ```bash
-npm run seed                                                    # fictional neighbours, 11 tools, loans in every state
+npm run seed                                                    # fictional neighbors, 11 tools, loans in every state, demo photos
 # sign in to http://localhost:3000 once, then:
 npx convex run seed:linkAccount '{"email":"you@example.com"}'   # gives your account things to do
 npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'
@@ -235,6 +236,8 @@ The live demo runs on free tiers:
 3. In the Convex dashboard (production → Settings → Environment Variables), set `N8N_LOAN_EVENTS_WEBHOOK_URL`, `N8N_REMINDERS_WEBHOOK_URL`, `CONVEX_TO_N8N_SECRET` and `N8N_TO_CONVEX_SECRET` to match.
 
 **Admin on the live site:** sign in once, then run `users:setRole` from the Convex dashboard (production → Functions) with `{"email": "you@…", "role": "admin"}`.
+
+**Demo photos on the live site:** `npx convex run seed:attachDemoPhotos --prod` (it fetches `/demo/*.jpg` from the deployed app; safe to repeat).
 
 **Previews:** only Production has a deploy key, so preview builds fail by design instead of writing to the production database. Add a Convex *preview* deploy key to enable them.
 
@@ -300,7 +303,9 @@ npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'       
 
 The change is recorded in the audit log. No shared admin password is published and there's no "demo login" backdoor.
 
-`npm run seed` (`seed:demo`) creates five fictional neighbours (`example.com` addresses; they can't sign in), eleven tools (cordless drill, pressure washer, camping tent, electric sander, garden trimmer, tile cutter, folding ladder, …) and loans in every state: pending, approved upcoming, active, **overdue** (ended three days ago), returned, declined and withdrawn. Dates are relative to the day you seed. Seeding writes rows directly and **never sends notifications**.
+`npm run seed` (`seed:demo`) creates five fictional neighbors (`example.com` addresses; they can't sign in), eleven tools (cordless drill, pressure washer, camping tent, electric sander, garden trimmer, tile cutter, folding ladder, …) and loans in every state: pending, approved upcoming, active, **overdue** (ended three days ago), returned, declined and withdrawn. Dates are relative to the day you seed. Seeding writes rows directly and **never sends notifications**.
+
+Demo photos are public-domain or CC0 images in [`public/demo`](public/demo/CREDITS.md). After seeding, `seed:attachDemoPhotos` fetches them from `LENDLOOP_APP_URL` into Convex storage, so the app must be running. If it wasn't, run `npx convex run seed:attachDemoPhotos` again; until then those listings show their category illustration. The tile cutter has no photo on purpose, to show that fallback.
 
 `seed:linkAccount` gives a signed-in account a listing with **two overlapping requests** (approve one to see the other auto-declined), an **overdue** loan (so the reminder workflow emails you) and an upcoming loan.
 
@@ -315,15 +320,16 @@ The change is recorded in the audit log. No shared admin password is published a
 - **Consistent errors.** Expected failures throw `ConvexError({ code, message })` with a message for people. Unexpected errors are left unwrapped, so Convex redacts them in production.
 - **Input validation** happens on the server for every field: lengths, enumerations via validators, real calendar dates, loan length ≤ 14 days, ≤ 90 days ahead. There are abuse limits: ≤ 10 open requests per borrower, ≤ 30 active listings per owner.
 - **Auditable operations.** Listing removals (with reason), trust changes, role changes, automation retries and manual reminder runs are written to `activity` with audience `admin`.
+- **Listing photos** (`convex/photos.ts`). The browser scales each photo down and re-encodes it as JPEG before upload, which strips EXIF metadata such as the GPS location phones embed. Uploads need a session and a single-use URL. The server checks type (JPEG, PNG, WebP) and size (≤ 5 MB) before a listing may point at a file, and refuses a file already attached to another listing, so nobody can take over, or later delete, someone else's photo. Clients only ever receive file URLs, never storage ids. A daily cron deletes uploads no listing uses. Photos are members-only: the public query still returns name and category only.
 - **Minimal logging.** Server logs record *that* a signature failed and why (expired, bad signature), never payloads or secrets. Error text from SMTP or n8n is sanitised (emails and long tokens masked, truncated) before it's stored or shown.
 
 | Function group | Who can call it |
 | --- | --- |
 | `tools.listPublic` | Anyone (name + category only) |
 | `tools.browse/get/mine`, `loans.myRequests/incoming/get/navCounts` | Signed-in members; data scoped to the caller |
-| `tools.create/update/remove`, `loans.request/approve/decline/cancel/markReturned` | Signed-in members; ownership/participant checks inside |
+| `tools.create/update/remove`, `photos.generateUploadUrl`, `loans.request/approve/decline/cancel/markReturned` | Signed-in members; ownership/participant checks inside |
 | `admin.*` | Admins (stored role) |
-| `users.setRole`, `seed.*`, `outbox.*`, `deliveries.*`, `automationRuns.*` | Internal only: CLI/dashboard with deploy access, or other server functions |
+| `users.setRole`, `seed.*`, `outbox.*`, `deliveries.*`, `automationRuns.*`, `photos.cleanupOrphans` | Internal only: CLI/dashboard with deploy access, or other server functions |
 | `/automation/*` HTTP routes | n8n only, with a valid HMAC signature |
 
 ## Request signing, retries and idempotency
@@ -360,7 +366,7 @@ npm run check        # typecheck (app + Convex) + lint + tests
 npm run build        # production build
 ```
 
-**59 tests** in `tests/`, run against the real Convex functions with `convex-test`:
+**65 tests** in `tests/`, run against the real Convex functions with `convex-test`:
 
 | File | Covers |
 | --- | --- |
@@ -368,6 +374,7 @@ npm run build        # production build
 | `loans.test.ts` | Invalid dates (reversed, past, too long, too far ahead, impossible dates, wrong format); self-borrowing; overlap with approved loans; duplicate requests; removed listings; only the lender decides; auto-decline of overlapping requests; **two concurrent approvals → exactly one succeeds**; invalid and repeated transitions; cancel only before pickup; derived overdue state and per-side actions; timeline and outbox entries for every change. |
 | `automation.test.ts` | HTTP endpoints reject unsigned, wrongly signed, expired and cross-purpose requests, and fail closed without a secret; overdue fetch returns only overdue, unreturned loans with minimal fields; **one reminder per loan per day across repeated and concurrent runs**; returned-between-fetch-and-claim is skipped; bounded reminder retries with sanitised errors; lease expiry; outbox delivers a signed minimal payload (no notes, no tokens), retries with backoff to a visible failure, recovers via admin retry, fails fast when automation isn't configured; duplicate deliveries are deduplicated; crashed attempts are swept; workflow error reports are sanitised. |
 | `n8n-workflows.test.ts` | Runs the **actual Code-node JavaScript from the exported workflow JSON** against requests signed by Convex's signing module (and the reverse), so both sides provably agree on the signed bytes; the exports contain no secrets; every Convex call is sent raw and signed; webhooks verify raw bodies; error routing is configured. |
+| `photos.test.ts` | Only JPEG/PNG/WebP under 5 MB can be attached; a member can't attach (and so can't later delete) a photo that belongs to someone else's listing; replacing or removing a photo deletes the old file, while saving without a photo field keeps it; uploads need a session; unattached uploads are cleaned up; the public query never includes photos. |
 | `signing.test.ts` | Round trip, tampering (even whitespace), wrong secret, ±5-minute window, malformed headers, rotation, weak or missing secrets. |
 
 **End-to-end against real n8n.** Beyond the unit tests, the full loop was run with the Docker stack in this repo and a local Convex deployment. Requests and approvals produced the right emails in Mailpit. A replayed delivered event returned `already_sent` with no second email. Wrong-secret, tampered, stale and unsigned calls got `401`; a valid signature with the wrong purpose got `400`. Two reminder runs on the same day sent one reminder. A two-borrower run personalised each email. With Mailpit stopped, the event was retried and delivered once after recovery. A deliberately crashing event was reported by the error workflow. See [`docs/IMPLEMENTATION_REPORT.md`](docs/IMPLEMENTATION_REPORT.md) for the exact results.
@@ -376,7 +383,7 @@ npm run build        # production build
 
 ## Reproducing the automation flows
 
-**Through the UI:** as a demo neighbour can't sign in, use two real accounts (or `seed:linkAccount`). Request a tool, approve it, decline it, cancel, or mark it returned. Each produces an email in Mailpit (<http://localhost:8025>) and a "was notified by email" entry in the loan's activity timeline. For reminders, use **Admin → Automation → Run reminders now** and watch the run row appear.
+**Through the UI:** as a demo neighbor can't sign in, use two real accounts (or `seed:linkAccount`). Request a tool, approve it, decline it, cancel, or mark it returned. Each produces an email in Mailpit (<http://localhost:8025>) and a "was notified by email" entry in the loan's activity timeline. For reminders, use **Admin → Automation → Run reminders now** and watch the run row appear.
 
 **From the CLI, without a browser.** `--identity` runs a function as a given user. It needs deploy access to the Convex project, so it isn't a way around authentication:
 
@@ -397,7 +404,7 @@ npx convex run loans:request '{"toolId":"<id>","startDate":"2026-12-20","endDate
 - **Secrets in n8n credentials, not environment variables.** The HMAC keys live in n8n's encrypted credential store and are used by the Crypto node. The n8n runtime container has no secret in its environment, so `$env` access, needed for the non-secret Convex URL, exposes nothing sensitive.
 - **Soft removal of listings** instead of deletion: loans, timelines and audit entries keep pointing at real rows. Owners can't remove a tool that's out or booked. Admins can, and that cancels what hasn't started while keeping in-progress loans open.
 - **Derived states** (overdue, expired) instead of cron-maintained statuses: nothing to drift, nothing to backfill.
-- **Calendar dates in UTC** instead of per-user timezones: simpler and correct for "pick up on the 12th". A neighbourhood-level timezone setting is a sensible next step.
+- **Calendar dates in UTC** instead of per-user timezones: simpler and correct for "pick up on the 12th". A neighborhood-level timezone setting is a sensible next step.
 - **Auto-declining overlapping requests on approval.** Borrowers get a clear answer instead of a request that can never be approved.
 - **No component library.** A dozen small components (button, dialog, fields, badges) are easier to audit for accessibility than a dependency tree. The native `<dialog>` gives focus trapping and Escape handling for free.
 - **The admin role is stored in Convex, not in Clerk metadata.** One source of truth, checked where the data lives, and changeable only via an audited internal function.
@@ -427,7 +434,7 @@ This is a well-built prototype, not an operated service. Before real users, I'd 
 - **CI/CD**: `npm run check` and the build on every PR, preview deployments with separate Convex/Clerk/n8n environments, and an end-to-end Playwright suite using Clerk's testing tokens.
 - **Security testing**: a dependency audit, a threat-model review of the HTTP endpoints, load tests on browse and approval, and a pen test before launch.
 - **Incident response**: runbooks for "n8n down", "secret leaked" (rotate both directions) and "bad email sent", plus an on-call owner.
-- **Product**: neighbourhood scoping, in-app notifications, messaging between borrower and lender, and photos (with moderation) are the natural next features. All were left out on purpose.
+- **Product**: neighborhood scoping, in-app notifications and messaging between borrower and lender are the natural next features, and were left out on purpose. Listing photos would need automated image moderation before a public launch.
 
 ## Applying the same principles to a clinical platform
 
@@ -450,7 +457,7 @@ proxy.ts                 Clerk proxy (optimistic redirect only)
 convex/
   schema.ts              Tables and indexes
   lib/                   auth, function builders, lifecycle, dates, signing, validators, sanitising
-  users.ts tools.ts loans.ts admin.ts      Public API
+  users.ts tools.ts loans.ts admin.ts photos.ts      Public API
   outbox.ts deliveries.ts automationRuns.ts http.ts crons.ts   Automation backbone
   seed.ts                Demo data (internal)
 n8n/
@@ -458,6 +465,7 @@ n8n/
   bootstrap.sh           Creates credentials, imports and publishes workflows
   workflows/             Exported workflow JSON (no secrets)
 scripts/generate-secrets.sh
+public/demo/             Public-domain demo photos (see CREDITS.md)
 tests/                   Vitest + convex-test suites
 docs/                    Implementation report, screenshots
 ```

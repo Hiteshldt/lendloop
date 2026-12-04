@@ -61,10 +61,10 @@ export function ConfirmDialog({
       onCancel={(event) => {
         if (pending) event.preventDefault();
       }}
-      className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:backdrop-blur-[1px]"
+      className="m-auto w-[min(92vw,30rem)] border border-t-[3px] border-line border-t-brand-700 bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(23_23_56/0.35)]"
     >
-      <div className="p-6">
-        <h2 id={titleId} className="text-xl font-semibold">
+      <div className="px-6 pt-6 pb-5">
+        <h2 id={titleId} className="text-[1.65rem] leading-tight">
           {title}
         </h2>
         {description && (
@@ -74,7 +74,7 @@ export function ConfirmDialog({
         )}
         {children && <div className="mt-4">{children}</div>}
       </div>
-      <div className="flex flex-col-reverse gap-2 border-t border-line bg-canvas/60 px-6 py-4 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-2 border-t border-line bg-sunken px-6 py-4 sm:flex-row sm:justify-end">
         <Button variant="secondary" onClick={onClose} disabled={pending}>
           Go back
         </Button>

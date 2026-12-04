@@ -20,7 +20,7 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
           <section key={group.title} aria-label={group.title}>
             <SectionHeading title={group.title} count={items.length} />
             {items.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-line-strong px-4 py-4 text-[0.95rem] text-ink-muted">
+              <p className="border border-line bg-sunken px-4 py-4 text-[0.95rem] text-ink-muted">
                 {group.emptyHint}
               </p>
             ) : (
@@ -41,7 +41,7 @@ export function MyRequestsView() {
   const loans = useMemberQuery(api.loans.myRequests);
   return (
     <>
-      <PageHeader title="My requests" description="Things you've asked to borrow, and what happens next with each." />
+      <PageHeader title="My requests" count={loans?.length} />
       {loans === undefined ? (
         <ListSkeleton label="Loading your requests…" />
       ) : loans.length === 0 ? (
@@ -68,7 +68,7 @@ export function IncomingView() {
   const loans = useMemberQuery(api.loans.incoming);
   return (
     <>
-      <PageHeader title="Incoming requests" description="Requests to borrow your tools. Approve, decline, and record returns here." />
+      <PageHeader title="Incoming requests" count={loans?.length} />
       {loans === undefined ? (
         <ListSkeleton label="Loading incoming requests…" />
       ) : loans.length === 0 ? (

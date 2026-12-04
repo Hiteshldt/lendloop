@@ -10,6 +10,7 @@ import { loanPhase } from "./lib/lifecycle";
 import { cleanMultiline, cleanText } from "./lib/sanitize";
 import { closeLoan } from "./lib/loanOps";
 import { toolCategory, toolCondition } from "./lib/validators";
+import { deletePhoto, photoUrl, validatePhoto } from "./photos";
 
 const PUBLIC_LIMIT = 48;
 const BROWSE_LIMIT = 100;
@@ -99,6 +100,7 @@ export const browse = userQuery({
           name: tool.name,
           category: tool.category,
           condition: tool.condition,
+          photoUrl: await photoUrl(ctx, tool.photoId),
           isOwn: tool.ownerId === ctx.viewer._id,
           owner: {
             name: owner ? publicName(owner) : "A neighbor",
@@ -154,6 +156,7 @@ export const get = userQuery({
       category: tool.category,
       condition: tool.condition,
       description: tool.description,
+      photoUrl: await photoUrl(ctx, tool.photoId),
       status: tool.status,
       isOwner,
       owner: {
@@ -202,6 +205,7 @@ export const mine = userQuery({
         category: tool.category,
         condition: tool.condition,
         description: tool.description,
+        photoUrl: await photoUrl(ctx, tool.photoId),
         status: tool.status,
         removedBy: tool.removedBy,
         removalReason: tool.removalReason,
@@ -248,10 +252,11 @@ const listingFields = {
 };
 
 export const create = userMutation({
-  args: listingFields,
+  args: { ...listingFields, photoId: v.optional(v.id("_storage")) },
   returns: v.id("tools"),
   handler: async (ctx, args) => {
     const { name, description } = validateListing(args);
+    if (args.photoId) await validatePhoto(ctx, args.photoId);
     const active = await ctx.db
       .query("tools")
       .withIndex("by_owner_and_status", (q) => q.eq("ownerId", ctx.viewer._id).eq("status", "listed"))
@@ -265,6 +270,7 @@ export const create = userMutation({
       description,
       category: args.category,
       condition: args.condition,
+      photoId: args.photoId,
       status: "listed",
       updatedAt: Date.now(),
     });
@@ -280,18 +286,26 @@ async function requireOwnedListedTool(ctx: QueryCtx, toolId: Id<"tools">, viewer
 }
 
 export const update = userMutation({
-  args: { toolId: v.id("tools"), ...listingFields },
+  args: {
+    toolId: v.id("tools"),
+    ...listingFields,
+    /** Omit to keep the current photo, null to remove it, or a new upload to replace it. */
+    photoId: v.optional(v.union(v.id("_storage"), v.null())),
+  },
   returns: v.null(),
-  handler: async (ctx, { toolId, ...args }) => {
-    await requireOwnedListedTool(ctx, toolId, ctx.viewer._id);
+  handler: async (ctx, { toolId, photoId, ...args }) => {
+    const tool = await requireOwnedListedTool(ctx, toolId, ctx.viewer._id);
     const { name, description } = validateListing(args);
+    if (photoId) await validatePhoto(ctx, photoId, toolId);
     await ctx.db.patch(toolId, {
       name,
       description,
       category: args.category,
       condition: args.condition,
+      ...(photoId !== undefined ? { photoId: photoId ?? undefined } : {}),
       updatedAt: Date.now(),
     });
+    if (photoId !== undefined && tool.photoId && tool.photoId !== photoId) await deletePhoto(ctx, tool.photoId);
     return null;
   },
 });

@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { photoUrl } from "./photos";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
 import { userMutation, userQuery } from "./lib/functions";
@@ -245,7 +246,13 @@ async function summarize(ctx: QueryCtx, loan: Doc<"loans">, perspective: Perspec
     _id: loan._id,
     _creationTime: loan._creationTime,
     tool: tool
-      ? { _id: tool._id, name: tool.name, category: tool.category, isRemoved: tool.status === "removed" }
+      ? {
+          _id: tool._id,
+          name: tool.name,
+          category: tool.category,
+          isRemoved: tool.status === "removed",
+          photoUrl: await photoUrl(ctx, tool.photoId),
+        }
       : null,
     otherPartyName: other ? publicName(other) : "A neighbor",
     startDate: loan.startDate,
@@ -359,7 +366,13 @@ export const get = userQuery({
       _creationTime: loan._creationTime,
       perspective,
       tool: tool
-        ? { _id: tool._id, name: tool.name, category: tool.category, isRemoved: tool.status === "removed" }
+        ? {
+          _id: tool._id,
+          name: tool.name,
+          category: tool.category,
+          isRemoved: tool.status === "removed",
+          photoUrl: await photoUrl(ctx, tool.photoId),
+        }
         : null,
       lenderName: lender ? publicName(lender) : "A neighbor",
       lenderIsTrusted: lender?.isTrustedLender ?? false,

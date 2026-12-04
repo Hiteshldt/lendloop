@@ -17,7 +17,7 @@ export function EditListingView() {
       <div role="status">
         <span className="sr-only">Loading listing…</span>
         <Skeleton className="h-9 w-64" />
-        <Skeleton className="mt-8 h-96 max-w-2xl rounded-2xl" />
+        <Skeleton className="mt-8 h-96 max-w-2xl" />
       </div>
     );
   }
@@ -30,10 +30,16 @@ export function EditListingView() {
   }
   return (
     <>
-      <PageHeader title={`Edit ${tool.name}`} description="Changes show up for everyone straight away." />
+      <PageHeader title={`Edit ${tool.name}`} />
       <ToolForm
         toolId={tool._id}
-        initial={{ name: tool.name, category: tool.category, condition: tool.condition, description: tool.description }}
+        initial={{
+          name: tool.name,
+          category: tool.category,
+          condition: tool.condition,
+          description: tool.description,
+          photoUrl: tool.photoUrl,
+        }}
       />
     </>
   );

@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, CalendarCheck2, Info, PackageX, Pencil } from "lucide-react";
+import { ChevronRight, Info, PackageX, Pencil } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
-import { CATEGORY_LABELS, CONDITION_LABELS, LOAN_STATUS_LABELS } from "@/convex/lib/domain";
-import { formatRange } from "@/lib/format";
+import { CATEGORY_LABELS, CONDITION_LABELS, LIMITS, LOAN_STATUS_LABELS } from "@/convex/lib/domain";
+import { addDaysIso, formatRange } from "@/lib/format";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { AvailabilityLabel, TrustedLenderBadge } from "./availability";
+import { AvailabilityCalendar } from "./availability-calendar";
 import { RequestForm } from "./request-form";
+import { ToolVisual } from "./tool-visual";
 
 export function ToolDetailView() {
   const { toolId } = useParams<{ toolId: string }>();
@@ -18,22 +20,21 @@ export function ToolDetailView() {
 
   if (tool === undefined) {
     return (
-      <div role="status" className="space-y-4">
+      <div role="status" className="grid gap-10 lg:grid-cols-[1fr_24rem]">
         <span className="sr-only">Loading tool…</span>
-        <Skeleton className="h-4 w-24" />
-        <Skeleton className="h-9 w-72" />
-        <Skeleton className="h-32 w-full max-w-2xl" />
+        <div className="space-y-4">
+          <Skeleton className="aspect-[16/10] w-full" />
+          <Skeleton className="h-9 w-72" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <Skeleton className="h-96" />
       </div>
     );
   }
 
   if (tool === null) {
     return (
-      <EmptyState
-        icon={PackageX}
-        title="This tool isn't available"
-        action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}
-      >
+      <EmptyState icon={PackageX} title="This tool isn't available" action={<ButtonLink href="/browse">Browse other tools</ButtonLink>}>
         It may have been removed by its owner, or the link is wrong.
       </EmptyState>
     );
@@ -41,22 +42,52 @@ export function ToolDetailView() {
 
   return (
     <div className="animate-fade-in">
-      <Link href="/browse" className="inline-flex items-center gap-1.5 text-sm font-medium text-forest-700 hover:underline">
-        <ArrowLeft aria-hidden className="size-4" />
-        All tools
-      </Link>
+      <nav aria-label="Breadcrumb" className="mb-5 text-sm text-ink-muted">
+        <ol className="flex flex-wrap items-center gap-1.5">
+          <li>
+            <Link href="/browse" className="font-semibold text-brand-700 hover:underline">
+              Browse tools
+            </Link>
+          </li>
+          <li className="flex items-center gap-1.5">
+            <ChevronRight aria-hidden className="size-3.5" />
+            {CATEGORY_LABELS[tool.category]}
+          </li>
+          <li aria-current="page" className="flex items-center gap-1.5 text-ink">
+            <ChevronRight aria-hidden className="size-3.5" />
+            {tool.name}
+          </li>
+        </ol>
+      </nav>
 
-      <div className="mt-4 grid gap-10 lg:grid-cols-[1fr_24rem]">
-        <div>
-          <p className="text-sm font-medium text-ink-muted">{CATEGORY_LABELS[tool.category]}</p>
-          <h1 className="mt-1 text-[2.1rem] leading-tight font-semibold">{tool.name}</h1>
-          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-            <span>
-              Lent by <span className="font-medium">{tool.isOwner ? "you" : tool.owner.name}</span>
+      <div className="grid gap-10 lg:grid-cols-[1fr_25rem]">
+        <div className="min-w-0">
+          <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[16/10] w-full" iconClassName="size-28" />
+
+          <div className="mt-7 flex flex-col gap-3 border-b border-line pb-7 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h1 className="text-[2.3rem] leading-tight">{tool.name}</h1>
+              <p className="mt-1.5 text-ink-muted">
+                {CATEGORY_LABELS[tool.category]} · Condition: {CONDITION_LABELS[tool.condition]}
+              </p>
+            </div>
+            {tool.status === "listed" && (
+              <AvailabilityLabel availability={tool.availability} className="shrink-0 bg-sunken px-3 py-1.5" />
+            )}
+          </div>
+
+          <div className="flex items-center gap-3 border-b border-line py-5">
+            <span className="grid size-11 place-items-center rounded-full bg-navy-900 font-semibold text-white">
+              {tool.owner.name.slice(0, 1)}
             </span>
-            {tool.owner.isTrustedLender && <TrustedLenderBadge />}
-            <span className="text-ink-muted">Condition: {CONDITION_LABELS[tool.condition]}</span>
-            {tool.status === "listed" && <AvailabilityLabel availability={tool.availability} />}
+            <div>
+              <p className="font-semibold">Lent by {tool.isOwner ? "you" : tool.owner.name}</p>
+              {tool.owner.isTrustedLender ? (
+                <TrustedLenderBadge className="mt-1" />
+              ) : (
+                <p className="text-sm text-ink-muted">LendLoop member</p>
+              )}
+            </div>
           </div>
 
           {tool.status === "removed" && (
@@ -65,43 +96,31 @@ export function ToolDetailView() {
             </Notice>
           )}
 
-          <section aria-labelledby="about-heading" className="mt-8">
-            <h2 id="about-heading" className="text-lg font-semibold">
+          <section aria-labelledby="about-heading" className="border-b border-line py-7">
+            <h2 id="about-heading" className="text-[1.5rem]">
               About this tool
             </h2>
-            <p className="mt-2 leading-relaxed whitespace-pre-line text-ink">{tool.description}</p>
+            <p className="mt-2 max-w-2xl leading-relaxed whitespace-pre-line">{tool.description}</p>
           </section>
 
-          <section aria-labelledby="booked-heading" className="mt-8">
-            <h2 id="booked-heading" className="text-lg font-semibold">
-              Booked dates
+          <section aria-labelledby="booked-heading" className="py-7">
+            <h2 id="booked-heading" className="mb-5 text-[1.5rem]">
+              Availability
             </h2>
-            {tool.booked.length === 0 ? (
-              <p className="mt-2 text-ink-muted">No bookings yet. Any dates in the next 90 days are open.</p>
-            ) : (
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {tool.booked.map((range) => (
-                  <li
-                    key={`${range.startDate}-${range.endDate}`}
-                    className="inline-flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 text-sm"
-                  >
-                    <CalendarCheck2 aria-hidden className="size-4 text-ink-muted" />
-                    {formatRange(range.startDate, range.endDate)}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <AvailabilityCalendar
+              booked={tool.booked}
+              today={tool.today}
+              maxDate={addDaysIso(tool.today, LIMITS.maxAdvanceDays)}
+            />
           </section>
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <div className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="border border-t-[3px] border-line border-t-brand-700 bg-surface p-5 sm:p-6">
             {tool.isOwner ? (
               <div className="space-y-4">
-                <h2 className="text-lg font-semibold">This is your listing</h2>
-                <p className="text-[0.95rem] text-ink-muted">
-                  Requests for it appear under Incoming, where you can approve or decline them.
-                </p>
+                <h2 className="text-[1.5rem]">This is your listing</h2>
+                <p className="text-[0.95rem] text-ink-muted">Requests for it appear under Incoming.</p>
                 <div className="flex flex-wrap gap-2">
                   {tool.status === "listed" && (
                     <ButtonLink href={`/listings/${tool._id}/edit`} variant="secondary">
@@ -118,14 +137,14 @@ export function ToolDetailView() {
               <p className="text-ink-muted">This tool can&apos;t be requested any more.</p>
             ) : (
               <>
-                <h2 className="mb-4 text-lg font-semibold">Ask to borrow it</h2>
+                <h2 className="mb-4 text-[1.5rem]">Request to borrow</h2>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-4">
                     <p>You already have:</p>
                     <ul className="mt-1 space-y-0.5">
                       {tool.myRequests.map((r) => (
                         <li key={r._id}>
-                          <Link href={`/loans/${r._id}`} className="font-medium underline underline-offset-2">
+                          <Link href={`/loans/${r._id}`} className="font-semibold underline underline-offset-2">
                             {formatRange(r.startDate, r.endDate)}
                           </Link>{" "}
                           ({LOAN_STATUS_LABELS[r.status].toLowerCase()})

@@ -16,33 +16,28 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center rounded-xl border border-dashed border-line-strong bg-surface/60 px-6 py-12 text-center",
-        className,
-      )}
-    >
-      <span className="mb-4 grid size-11 place-items-center rounded-full bg-forest-50 text-forest-700">
+    <div className={cn("flex flex-col items-center border border-line bg-sunken px-6 py-14 text-center", className)}>
+      <span className="mb-4 grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
         <Icon aria-hidden className="size-5" />
       </span>
-      <h3 className="text-lg font-semibold">{title}</h3>
-      {children && <div className="mt-1.5 max-w-md text-[0.95rem] text-ink-muted">{children}</div>}
-      {action && <div className="mt-5">{action}</div>}
+      <h3 className="text-[1.6rem] leading-tight">{title}</h3>
+      {children && <div className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink-muted">{children}</div>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-sunken", className)} />;
+  return <div aria-hidden className={cn("animate-pulse bg-brand-100", className)} />;
 }
 
 export function ListSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
   return (
-    <div role="status" aria-live="polite" className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div role="status" aria-live="polite" className="border border-line bg-surface">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex items-center gap-4 border-b border-line px-5 py-4 last:border-0">
-          <div className="flex-1 space-y-2">
+        <div key={i} className="flex items-center gap-4 border-b border-line px-5 py-5 last:border-0">
+          <div className="flex-1 space-y-2.5">
             <Skeleton className="h-4 w-1/3" />
             <Skeleton className="h-3.5 w-1/2" />
           </div>
@@ -67,14 +62,15 @@ export function Notice({
   className?: string;
 }) {
   const tones = {
-    info: "border-blue-line bg-blue-tint text-blue-ink",
-    warning: "border-amber-line bg-amber-tint text-amber-ink",
-    danger: "border-red-line bg-red-tint text-red-ink",
-    success: "border-green-line bg-green-tint text-green-ink",
+    info: "border-blue-line border-l-blue-ink bg-blue-tint text-ink",
+    warning: "border-amber-line border-l-amber-ink bg-amber-tint text-amber-ink",
+    danger: "border-red-line border-l-red-ink bg-red-tint text-red-ink",
+    success: "border-green-line border-l-green-ink bg-green-tint text-green-ink",
   };
+  const iconTones = { info: "text-blue-ink", warning: "", danger: "", success: "" };
   return (
-    <div className={cn("flex gap-3 rounded-xl border px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
-      {Icon && <Icon aria-hidden className="mt-0.5 size-4.5 shrink-0" />}
+    <div className={cn("flex gap-3 border border-l-[3px] px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
+      {Icon && <Icon aria-hidden className={cn("mt-0.5 size-4.5 shrink-0", iconTones[tone])} />}
       <div>
         {title && <p className="font-semibold">{title}</p>}
         <div>{children}</div>
@@ -83,20 +79,26 @@ export function Notice({
   );
 }
 
+/** Compact page title row: the content starts right below it. */
 export function PageHeader({
   title,
+  count,
   description,
   actions,
 }: {
   title: string;
+  count?: number;
   description?: ReactNode;
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-8 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.9rem] leading-tight font-semibold sm:text-[2.1rem]">{title}</h1>
-        {description && <p className="mt-2 max-w-2xl text-ink-muted">{description}</p>}
+        <h1 className="text-[1.9rem] leading-tight">
+          {title}
+          {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
+        </h1>
+        {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>
@@ -105,10 +107,14 @@ export function PageHeader({
 
 export function SectionHeading({ title, count, children }: { title: string; count?: number; children?: ReactNode }) {
   return (
-    <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 className="font-sans text-[0.8rem] font-semibold tracking-[0.08em] text-ink-muted uppercase">
+    <div className="mb-4 flex items-baseline justify-between gap-4">
+      <h2 className="eyebrow text-ink-muted">
         {title}
-        {typeof count === "number" && <span className="ml-2 font-normal tracking-normal">{count}</span>}
+        {typeof count === "number" && (
+          <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand-100 px-1.5 py-0.5 text-[0.72rem] tracking-normal text-brand-700">
+            {count}
+          </span>
+        )}
       </h2>
       {children}
     </div>

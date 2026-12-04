@@ -47,10 +47,7 @@ export function AdminView() {
 
   return (
     <>
-      <PageHeader
-        title="Admin"
-        description="Moderate listings, vouch for lenders, review all loans and keep an eye on automations. Every action here is recorded in the audit log."
-      />
+      <PageHeader title="Admin" description="Every action here is recorded in the audit log." />
       <div role="tablist" aria-label="Admin sections" onKeyDown={onKeyDown} className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((tab, index) => (
           <button
@@ -66,9 +63,9 @@ export function AdminView() {
             tabIndex={index === active ? 0 : -1}
             onClick={() => setActive(index)}
             className={cn(
-              "-mb-px border-b-2 px-3.5 py-2.5 text-[0.93rem] font-medium whitespace-nowrap transition-colors",
+              "-mb-px border-b-2 px-3.5 py-3 text-[0.93rem] font-semibold whitespace-nowrap transition-colors",
               index === active
-                ? "border-forest-700 text-forest-800"
+                ? "border-ink text-ink"
                 : "border-transparent text-ink-muted hover:text-ink",
             )}
           >

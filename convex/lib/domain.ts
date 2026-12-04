@@ -48,7 +48,7 @@ export const CLOSE_REASON_LABELS: Record<LoanCloseReason, string> = {
   listing_removed: "The listing was removed.",
 };
 
-/** Policy limits. Kept deliberately small for a neighbourhood product. */
+/** Policy limits. Kept deliberately small for a neighborhood product. */
 export const LIMITS = {
   toolName: { min: 2, max: 60 },
   toolDescription: { min: 10, max: 500 },

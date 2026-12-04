@@ -2,8 +2,8 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 text-ink placeholder:text-ink-muted/70 " +
-  "transition-colors hover:border-ink-muted/60 focus-visible:border-forest-700 aria-invalid:border-red-ink";
+  "w-full border border-line-strong bg-surface px-3.5 text-ink placeholder:text-ink-muted/75 " +
+  "transition-colors hover:border-ink-muted focus-visible:border-brand-700 aria-invalid:border-red-ink";
 
 type FieldProps = {
   label: string;
@@ -24,7 +24,7 @@ function FieldShell({
 }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+      <label htmlFor={id} className="text-sm font-semibold text-ink">
         {label}
         {optional && <span className="font-normal text-ink-muted"> (optional)</span>}
       </label>
@@ -35,7 +35,7 @@ function FieldShell({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-[0.85rem] font-medium text-red-ink">
+        <p id={`${id}-error`} role="alert" className="text-[0.85rem] font-semibold text-red-ink">
           {error}
         </p>
       )}

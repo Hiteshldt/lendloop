@@ -40,6 +40,8 @@ export default defineSchema({
     category: toolCategory,
     condition: toolCondition,
     description: v.string(),
+    /** Optional listing photo in Convex file storage. Never sent to clients; they get a file URL. */
+    photoId: v.optional(v.id("_storage")),
     status: toolStatus,
     removedAt: v.optional(v.number()),
     removedBy: v.optional(v.union(v.literal("owner"), v.literal("admin"))),
@@ -49,6 +51,7 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_status_and_category", ["status", "category"])
     .index("by_owner_and_status", ["ownerId", "status"])
+    .index("by_photo", ["photoId"])
     .searchIndex("search_name", { searchField: "name", filterFields: ["status", "category"] }),
 
   /** A borrow request and, once approved, the loan itself. Never deleted. */

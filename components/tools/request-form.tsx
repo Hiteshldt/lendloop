@@ -111,21 +111,19 @@ export function RequestForm({
         maxLength={LIMITS.requestNote.max}
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="What's it for? When could you collect it?"
-        hint={`${note.length}/${LIMITS.requestNote.max} characters. Only ${ownerName} can read this.`}
+        placeholder="What's it for? When could you pick it up?"
+        hint={`Only ${ownerName} sees this · ${note.length}/${LIMITS.requestNote.max}`}
       />
       {ready && (
-        <p className="text-sm text-ink-muted" aria-live="polite">
+        <p className="bg-sunken px-3 py-2 text-sm font-medium" aria-live="polite">
           {dayCount(start, end)} {dayCount(start, end) === 1 ? "day" : "days"}: {formatRange(start, end)}
         </p>
       )}
-      <Button type="submit" pending={submitting} className="w-full">
+      <Button type="submit" size="lg" pending={submitting} className="w-full">
         <Send aria-hidden className="size-4" />
         Send request
       </Button>
-      <p className="text-[0.85rem] text-ink-muted">
-        {ownerName} will be emailed. Nothing is booked until they approve.
-      </p>
+      <p className="text-center text-[0.85rem] text-ink-muted">Nothing is booked until {ownerName} approves.</p>
     </form>
   );
 }

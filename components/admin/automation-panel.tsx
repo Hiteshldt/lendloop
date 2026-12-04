@@ -69,7 +69,7 @@ export function AutomationPanel() {
         <SectionHeading title="Configuration" />
         <ul className="grid gap-2 sm:grid-cols-2">
           {config.map((item) => (
-            <li key={item.label} className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-[0.9rem]">
+            <li key={item.label} className="flex items-center gap-2 border border-line bg-surface px-3 py-2.5 text-[0.9rem]">
               {item.ok ? (
                 <CircleCheck aria-hidden className="size-4 text-green-ink" />
               ) : (
@@ -91,11 +91,10 @@ export function AutomationPanel() {
           </Button>
         </SectionHeading>
         <p className="mb-3 max-w-3xl text-[0.92rem] text-ink-muted">
-          n8n runs overdue reminders every day at 09:00. Each overdue loan gets at most one successful reminder per day, so
-          running it again is safe. Failed executions reported by the n8n error workflow appear here too.
+          Daily at 09:00. At most one reminder per loan per day, so running it again is safe. n8n errors show up here too.
         </p>
         {overview.runs.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line-strong px-4 py-4 text-ink-muted">No runs recorded yet.</p>
+          <p className="border border-line bg-sunken px-4 py-4 text-ink-muted">No runs recorded yet.</p>
         ) : (
           <Table caption="Workflow runs" head={["Started", "Workflow", "Trigger", "Status", "Eligible", "Sent", "Failed", "Skipped"]}>
             {overview.runs.map((run) => (
@@ -128,11 +127,10 @@ export function AutomationPanel() {
       <section aria-label="Loan events">
         <SectionHeading title="Loan events sent to n8n" />
         <p className="mb-3 max-w-3xl text-[0.92rem] text-ink-muted">
-          Every request and status change is saved here first, then sent to n8n with retries (30s, 2m, 10m, 30m, 2h). An
-          event that still fails is kept, not dropped, and can be retried once n8n is healthy.
+          Saved first, then sent with retries (30s, 2m, 10m, 30m, 2h). Events that still fail stay here to retry.
         </p>
         {overview.events.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line-strong px-4 py-4 text-ink-muted">No events yet.</p>
+          <p className="border border-line bg-sunken px-4 py-4 text-ink-muted">No events yet.</p>
         ) : (
           <Table caption="Loan events" head={["When", "Event", "Tool", "Status", "Attempts", "Details", ""]}>
             {overview.events.map((event) => (
@@ -140,7 +138,7 @@ export function AutomationPanel() {
                 <Td className="whitespace-nowrap">{formatRelative(event._creationTime)}</Td>
                 <Td className="font-mono text-[0.82rem]">{event.type}</Td>
                 <Td>
-                  <Link href={`/loans/${event.loanId}`} className="text-forest-800 hover:underline">
+                  <Link href={`/loans/${event.loanId}`} className="text-brand-700 hover:underline">
                     {event.toolName}
                   </Link>
                 </Td>

@@ -3,23 +3,30 @@ import type { ComponentProps, ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost" | "danger";
-type Size = "sm" | "md";
+/**
+ * `onDark` and `outlineOnDark` are for navy sections (landing hero, header):
+ * the stone button is the main call to action there, the outline the secondary.
+ */
+type Variant = "primary" | "secondary" | "ghost" | "danger" | "onDark" | "outlineOnDark";
+type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium whitespace-nowrap transition-colors " +
+  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors " +
   "disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-forest-700 text-white hover:bg-forest-800 shadow-[0_1px_0_rgb(0_0_0/0.08)]",
-  secondary: "border border-line-strong bg-surface text-ink hover:bg-sunken",
-  ghost: "text-forest-700 hover:bg-forest-50",
-  danger: "border border-red-line bg-surface text-red-ink hover:bg-red-tint",
+  primary: "bg-brand-700 text-white hover:bg-brand-800",
+  secondary: "border border-line-strong bg-surface text-ink hover:border-brand-700 hover:bg-brand-50",
+  ghost: "text-brand-700 hover:bg-brand-50",
+  danger: "border border-red-line bg-surface text-red-ink hover:border-red-ink hover:bg-red-tint",
+  onDark: "on-dark bg-stone text-ink hover:bg-stone-hover",
+  outlineOnDark: "on-dark border border-white/60 text-white hover:border-white hover:bg-white/10",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
-  md: "h-11 px-4 text-[0.95rem]",
+  sm: "h-9 px-3.5 text-sm",
+  md: "h-11 px-5 text-[0.95rem]",
+  lg: "h-14 px-7 text-[1.1rem]",
 };
 
 export function buttonClasses(variant: Variant = "primary", size: Size = "md", className?: string) {

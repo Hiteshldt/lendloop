@@ -7,8 +7,8 @@ A short account of what was built, how it was verified, and what's left. For set
 | Area | Status |
 | --- | --- |
 | Public landing page with a live Convex list (name + category only) and Clerk sign-in | Done |
-| Browse with search, category filter and availability from real loans; tool page with booked dates and a validated request form | Done |
-| My listings: create, edit, remove (blocked while lent out or booked; history kept) | Done |
+| Browse as a photo grid with search, category strip and availability from real loans; tool page with an availability calendar and a validated request form | Done |
+| My listings: create, edit, remove (blocked while lent out or booked; history kept), optional photo with EXIF stripped in the browser and validated on the server | Done |
 | My requests and Incoming: grouped by urgency, "what happens next", confirmed actions | Done |
 | Loan lifecycle `pending → approved → returned`, `pending → declined/cancelled`, `approved → cancelled` (before pickup); derived *overdue* and *expired* | Done |
 | Overlap prevention (including concurrent approvals) and automatic decline of competing requests | Done |
@@ -19,6 +19,7 @@ A short account of what was built, how it was verified, and what's left. For set
 | Transactional outbox with backoff retries, dead-letter state, admin retry, cron sweep | Done |
 | Bonus: loan activity timeline including automation events | Done |
 | Docker Compose for n8n with automatic credential and workflow bootstrap, plus Mailpit | Done |
+| Visual design aligned with Fluence's (navy, indigo, periwinkle, light serif headings, Open Sauce Sans, square controls); marketplace layout; mobile tab bar; US English | Done |
 | Live deployment | Done: <https://lendloop-flax.vercel.app> (Vercel + Convex cloud + Clerk dev instance; n8n stays local, see README → Deployment) |
 
 ## Architecture in one paragraph
@@ -33,6 +34,7 @@ Next.js serves static page shells. Client views subscribe to Convex queries over
 - The admin role is stored in Convex and set only through an internal, audited CLI function. Admins can't change their own trust status.
 - HMAC-SHA256 over `timestamp.rawBody`, a 5-minute window, purpose binding, constant-time comparison, one secret per direction, previous-secret support for rotation, fail-closed when unconfigured.
 - n8n holds the HMAC keys in encrypted **credentials** (Crypto node). The runtime container's environment has no secrets. The workflow JSON has credential ids only, and a test checks for secrets.
+- Listing photos: re-encoded in the browser (drops EXIF/GPS), type and size checked on the server, one listing per file (no taking over or deleting another member's photo), storage ids never sent to clients, unused uploads removed daily, never on the public page.
 - Minimal payloads (first names, emails, tool name, dates, link). Notes, descriptions and internal ids aren't sent. Error text is sanitised before storage. n8n execution data is kept for 7 days.
 
 ## Tests executed and actual results
@@ -41,7 +43,7 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `npx vitest run` | **5 files, 59 tests, all passed** |
+| `npx vitest run` | **6 files, 65 tests, all passed** |
 | `npx tsc --noEmit` (app) and `npx tsc --noEmit -p convex/tsconfig.json` | No errors |
 | `npx eslint .` | No errors, no warnings |
 | `npm run build` (Next.js 16.5, Cache Components) | Succeeded; all routes static or partially prerendered |
@@ -74,7 +76,7 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 
 The same sign-in was repeated on the **deployed site** (`lendloop-flax.vercel.app`): Clerk's UI, new-device verification, landing on `/browse` with data from the production Convex deployment.
 
-The earlier visual QA (before Clerk keys were available) used a throwaway copy of the app with a locally minted JWT. That harness isn't part of the repository.
+After the redesign, the whole member flow was repeated in the browser while signed in through Clerk: a listing was created with a photo upload (the preview showed the re-encoded image and the saved listing served it from Convex storage); approving one of two overlapping requests declined the other, and Mailpit received exactly one "approved" and one "wasn't approved" email; **Run reminders now** sent one reminder per overdue loan, and running it again straight away found none eligible.
 
 ## Bugs found and fixed during verification
 
@@ -83,6 +85,8 @@ The earlier visual QA (before Clerk keys were available) used a throwaway copy o
 - n8n 3.x skips error workflows that aren't published. The bootstrap publishes it.
 - Cache Components flagged URL-reading client hooks outside Suspense, and pages hidden behind the account gate. Fixed with Suspense boundaries and by rendering pages immediately with per-view skeletons (`useMemberQuery`).
 - The React Compiler lint rule flagged a ref read during render in `useStableQuery`; replaced with the documented state-during-render pattern.
+- Rejecting an invalid photo upload tried to delete the file inside the failing mutation, which Convex rolls back with the error. Caught by a test; rejected uploads are now left to the daily orphan cleanup.
+- Turbopack couldn't compute fallback font metrics for the self-hosted Open Sauce Sans files; the fallback stack is now declared explicitly.
 
 ## Setup and demo
 
@@ -108,7 +112,7 @@ npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'
 
 ## Suggested technical interview walkthrough (≈ 20 minutes)
 
-1. **Product (3 min):** landing page → sign in → Browse → a tool page (booked dates, live validation) → request.
+1. **Product (3 min):** landing page → sign in → Browse (photo grid, categories) → a tool page (availability calendar, live validation) → request. List a tool with a photo and point out that location data is stripped before upload.
 2. **Lender view (3 min):** Incoming → approve with an overlapping request → show the auto-decline and both emails in Mailpit → the loan timeline.
 3. **Authorization (4 min):** `convex/lib/functions.ts` and `lib/auth.ts`; `tools.listPublic` vs `tools.get`; `loans.approve` (participant check, lender check, transition table, overlap check, serializable transactions); `tests/authorization.test.ts`.
 4. **Integration security (4 min):** `convex/lib/signing.ts` → n8n "Read signed request → Compute expected signature → Check signature" → `tests/n8n-workflows.test.ts`, which runs the exported Code-node JS against Convex-signed requests. Explain one secret per direction and credentials vs `$env`.
