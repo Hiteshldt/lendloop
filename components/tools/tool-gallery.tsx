@@ -17,7 +17,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
   const current = photos[Math.min(index, photos.length - 1)];
 
   if (!current) {
-    return <ToolVisual category={category} className="aspect-[16/10] max-h-[30rem] w-full rounded-xl border border-line" />;
+    return <ToolVisual category={category} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[16/10] max-h-[30rem] w-full rounded-xl border border-line" />;
   }
 
   const many = photos.length > 1;

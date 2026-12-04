@@ -7,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory, ToolCondition } from "@/convex/lib/validators";
-import { CategoryIcon } from "@/components/brand/category-icon";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue, useStableMemberQuery } from "@/lib/hooks";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -209,7 +209,7 @@ export function BrowseLayout({
                       active ? "bg-brand-50 font-semibold text-brand-800" : "hover:bg-sunken",
                     )}
                   >
-                    <CategoryIcon category={c} className="size-7 rounded-md" iconClassName="size-4" />
+                    <CategoryArt category={c} sizes="28px" className="size-7 rounded-md" imageClassName="p-[10%]" />
                     <span className="min-w-0 flex-1 truncate">{CATEGORY_LABELS[c]}</span>
                     <span className="text-xs text-ink-muted">{facets.categories.get(c) ?? 0}</span>
                   </button>
@@ -328,7 +328,7 @@ export function BrowseLayout({
           ) : results.length === 0 ? (
             filtered ? (
               <EmptyState
-                kind="not-found"
+                art="signpost"
                 title="No tools match"
                 action={
                   <Button variant="secondary" onClick={clearAll}>
@@ -339,7 +339,7 @@ export function BrowseLayout({
                 Try fewer filters or a shorter search.
               </EmptyState>
             ) : (
-              <EmptyState kind="empty" title="Nothing to borrow yet" action={<ButtonLink href="/listings/new">List the first tool</ButtonLink>}>
+              <EmptyState art="shed" title="Nothing to borrow yet" action={<ButtonLink href="/listings/new">List the first tool</ButtonLink>}>
                 When neighbors list tools, they&apos;ll appear here.
               </EmptyState>
             )

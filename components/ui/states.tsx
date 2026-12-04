@@ -1,16 +1,23 @@
-import { CalendarDays, Inbox, Lock, PackageOpen, SearchX, type LucideIcon } from "lucide-react";
+import Image, { type StaticImageData } from "next/image";
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import emptyShed from "@/public/art/scenes/empty-shed.webp";
+import signpost from "@/public/art/scenes/signpost.webp";
+import calendar from "@/public/art/spots/calendar.webp";
+import handoff from "@/public/art/spots/handoff.webp";
+import shield from "@/public/art/spots/shield.webp";
 
-/** The same icon for the same kind of empty page everywhere: nothing yet, not found, no requests, and so on. */
-const EMPTY_ICONS = { empty: PackageOpen, "not-found": SearchX, inbox: Inbox, calendar: CalendarDays, locked: Lock } satisfies Record<
-  string,
-  LucideIcon
->;
+/**
+ * Clay scenes for the empty states members meet most: an empty shed (nothing
+ * yet) and a signpost (not found). Both are cut out, so they sit straight on
+ * the card.
+ */
+const EMPTY_ART = { shed: emptyShed, signpost, handoff, calendar, shield };
 
 export function EmptyState({
-  icon,
-  kind,
+  icon: Icon,
+  art,
   title,
   children,
   action,
@@ -20,13 +27,29 @@ export function EmptyState({
   children?: ReactNode;
   action?: ReactNode;
   className?: string;
-} & ({ icon: LucideIcon; kind?: never } | { kind: keyof typeof EMPTY_ICONS; icon?: never })) {
-  const Icon = icon ?? EMPTY_ICONS[kind!];
+} & ({ icon: LucideIcon; art?: never } | { art: keyof typeof EMPTY_ART; icon?: never })) {
   return (
-    <div className={cn("card flex flex-col items-center px-6 py-12 text-center", className)}>
-      <span className="mb-4 grid size-14 place-items-center rounded-full bg-brand-50 text-brand-700">
-        <Icon aria-hidden strokeWidth={1.75} className="size-6" />
-      </span>
+    <div
+      className={cn(
+        "card flex flex-col items-center px-6 text-center",
+        art ? "py-10" : "py-12",
+        className,
+      )}
+    >
+      {art ? (
+        <Image
+          src={EMPTY_ART[art]}
+          alt=""
+          sizes="160px"
+          className="mb-4 h-32 w-auto drop-shadow-[0_10px_12px_rgb(23_23_56/0.12)] motion-safe:animate-float sm:h-36"
+        />
+      ) : (
+        Icon && (
+          <span className="mb-4 grid size-12 place-items-center rounded-full bg-clay text-brand-700 shadow-[0_3px_0_rgb(52_35_166/0.12)]">
+            <Icon aria-hidden className="size-5" />
+          </span>
+        )
+      )}
       <h3 className="text-[1.125rem] leading-tight">{title}</h3>
       {children && <div className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
@@ -92,20 +115,28 @@ export function PageHeader({
   count,
   description,
   actions,
+  art,
 }: {
   title: string;
   count?: number;
   description?: ReactNode;
   actions?: ReactNode;
+  /** A small clay picture before the title. */
+  art?: StaticImageData;
 }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div className="mb-5 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex items-center gap-4">
+        {art && (
+          <Image src={art} alt="" sizes="64px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:size-14" />
+        )}
+        <div>
         <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>
         {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>

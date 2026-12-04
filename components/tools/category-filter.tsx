@@ -2,7 +2,7 @@
 
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory } from "@/convex/lib/validators";
-import { CategoryIcon } from "@/components/brand/category-icon";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 
 /**
@@ -45,7 +45,7 @@ export function CategoryFilter({
               onClick={() => onChange(active ? null : category)}
               className={cn(chip(active), "pr-4 pl-1")}
             >
-              <CategoryIcon category={category} className="size-8 rounded-full" />
+              <CategoryArt category={category} sizes="32px" className="size-8 rounded-full" imageClassName="p-[12%]" />
               {CATEGORY_LABELS[category]}
             </button>
           );

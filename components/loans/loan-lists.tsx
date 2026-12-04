@@ -6,6 +6,8 @@ import type { LoanPhase, Perspective } from "@/convex/lib/lifecycle";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
 import { LoanRow, type LoanRowData } from "./loan-row";
+import calendarArt from "@/public/art/spots/calendar.webp";
+import handoffArt from "@/public/art/spots/handoff.webp";
 
 type Group = { title: string; phases: LoanPhase[]; emptyHint?: string };
 
@@ -38,11 +40,11 @@ export function MyRequestsView() {
   const loans = useMemberQuery(api.loans.myRequests);
   return (
     <>
-      <PageHeader title="My requests" count={loans?.length} />
+      <PageHeader title="My requests" count={loans?.length} art={calendarArt} />
       {loans === undefined ? (
         <ListSkeleton label="Loading your requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState kind="empty" title="You haven't asked to borrow anything yet" action={<ButtonLink href="/browse">Browse tools</ButtonLink>}>
+        <EmptyState art="shed" title="You haven't asked to borrow anything yet" action={<ButtonLink href="/browse">Browse tools</ButtonLink>}>
           Find a tool, pick your dates, and the owner will get your request.
         </EmptyState>
       ) : (
@@ -65,11 +67,11 @@ export function IncomingView() {
   const loans = useMemberQuery(api.loans.incoming);
   return (
     <>
-      <PageHeader title="Incoming requests" count={loans?.length} />
+      <PageHeader title="Incoming requests" count={loans?.length} art={handoffArt} />
       {loans === undefined ? (
         <ListSkeleton label="Loading incoming requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState kind="inbox" title="No requests yet" action={<ButtonLink href="/listings" variant="secondary">See my listings</ButtonLink>}>
+        <EmptyState art="handoff" title="No requests yet" action={<ButtonLink href="/listings" variant="secondary">See my listings</ButtonLink>}>
           When someone asks to borrow one of your tools, it shows up here and you get an email.
         </EmptyState>
       ) : (

@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { errorCode } from "@/lib/errors";
 import { cn } from "@/lib/cn";
+import signpost from "@/public/art/scenes/signpost.webp";
 
 type Kind = "signedOut" | "updated" | "unknown";
 
@@ -43,9 +45,7 @@ export function ErrorScreen({ error, retry, className }: { error: unknown; retry
 
   return (
     <div role="alert" className={cn("flex flex-col items-center gap-5 px-4 py-12 text-center", className)}>
-      <span aria-hidden className="grid size-16 place-items-center rounded-full bg-amber-tint text-amber-ink">
-        <TriangleAlert strokeWidth={1.75} className="size-7" />
-      </span>
+      <Image src={signpost} alt="" sizes="224px" className="h-44 w-auto drop-shadow-[0_10px_14px_rgb(23_23_56/0.12)] motion-safe:animate-float sm:h-56" />
       <div className="max-w-md">
         <h1 className="text-[1.5rem]">{title}</h1>
         <p className="mt-2 text-ink-muted">{body}</p>

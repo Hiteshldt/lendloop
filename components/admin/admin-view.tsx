@@ -9,6 +9,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ListSkeleton, PageHeader, Skeleton } from "@/components/ui/states";
 import { AuditPanel, LendersPanel, ListingsPanel, LoansPanel } from "./moderation-panels";
 import { AutomationPanel } from "./automation-panel";
+import shieldArt from "@/public/art/spots/shield.webp";
 
 const TABS = [
   { id: "listings", label: "Listings" },
@@ -134,7 +135,7 @@ export function AdminView() {
   // The page is a convenience; every admin query and mutation checks the role on the server too.
   if (me?.role !== "admin") {
     return (
-      <EmptyState kind="locked" title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
+      <EmptyState art="shield" title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
         This area is for the LendLoop team. If you need something moderated, contact an administrator.
       </EmptyState>
     );
@@ -169,7 +170,7 @@ export function AdminView() {
 
   return (
     <>
-      <PageHeader title="Admin" description="Every action here is recorded in the audit log." />
+      <PageHeader title="Admin" description="Every action here is recorded in the audit log." art={shieldArt} />
       <Overview onJump={open} />
       <div role="tablist" aria-label="Admin sections" onKeyDown={onKeyDown} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
         {TABS.map((tab, index) => (

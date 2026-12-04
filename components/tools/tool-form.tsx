@@ -10,7 +10,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
 import { roundCoordinate } from "@/convex/lib/location";
 import type { ToolCategory, ToolCondition, ToolLocation } from "@/convex/lib/validators";
-import { CategoryIcon } from "@/components/brand/category-icon";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { useMemberQuery } from "@/lib/hooks";
@@ -20,6 +20,7 @@ import { TextArea, TextField } from "@/components/ui/field";
 import { Notice, PageHeader } from "@/components/ui/states";
 import { LocationPicker, type Point } from "@/components/maps";
 import { ToolCard } from "./tool-card";
+import handoffArt from "@/public/art/spots/handoff.webp";
 
 type Values = {
   name: string;
@@ -306,6 +307,7 @@ export function ToolForm({
     <div>
       <PageHeader
         title={title}
+        art={handoffArt}
         description={
           toolId
             ? manualReview
@@ -461,7 +463,7 @@ export function ToolForm({
                         onChange={set("category")}
                         className="sr-only"
                       />
-                      <CategoryIcon category={c} className="size-7 rounded-full" iconClassName="size-4" />
+                      <CategoryArt category={c} sizes="32px" className="size-7 shrink-0 rounded-full" imageClassName="p-[12%]" />
                       <span className="text-[0.84rem] font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
                     </label>
                   ))}

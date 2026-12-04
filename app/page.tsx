@@ -1,19 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  BellRing,
-  CalendarCheck,
-  ChevronDown,
-  Lock,
-  MessageSquareText,
-  Repeat,
-  Search,
-  ShieldCheck,
-  UserCheck,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, BellRing, CalendarCheck, ChevronDown, Search, ShieldCheck } from "lucide-react";
+import { CATEGORY_ART } from "@/components/brand/art";
 import { heroArt } from "@/components/brand/hero-art";
 import { Wordmark } from "@/components/brand/logo";
 import { HelpAssistant } from "@/components/help/help-assistant";
@@ -22,19 +10,28 @@ import { CategoryTiles, NewestTools } from "@/components/landing/landing-explore
 import { SeasonSnow } from "@/components/landing/season-snow";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
+import neighborhoodMap from "@/public/art/scenes/neighborhood-map.webp";
+import stepAsk from "@/public/art/steps/ask.webp";
+import stepFind from "@/public/art/steps/find.webp";
+import stepReturn from "@/public/art/steps/return.webp";
+import trustOwners from "@/public/art/trust/owners.webp";
+import trustPrivate from "@/public/art/trust/private.webp";
+import trustReminders from "@/public/art/trust/reminders.webp";
+import trustTrusted from "@/public/art/trust/trusted.webp";
 
-const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: Search, title: "Find it nearby", body: "Search or pick a category, then check which dates are free." },
-  { icon: MessageSquareText, title: "Ask the owner", body: "Send your dates and a short note. Nothing is booked until they say yes." },
-  { icon: Repeat, title: "Use it, bring it back", body: "You both get an email at each step, and a reminder if it runs late." },
+const STEPS = [
+  { art: stepFind, title: "Find it nearby", body: "Search or pick a category, then check which dates are free." },
+  { art: stepAsk, title: "Ask the owner", body: "Send your dates and a short note. Nothing is booked until they say yes." },
+  { art: stepReturn, title: "Use it, bring it back", body: "You both get an email at each step, and a reminder if it runs late." },
 ];
 
-const SAFEGUARDS: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: UserCheck, title: "Owners decide", body: "Every loan needs the owner's yes." },
-  { icon: Lock, title: "Private by default", body: "Members see “Maya C.”, never your email." },
-  { icon: BadgeCheck, title: "Trusted Lenders", body: "A badge for lenders our team vouches for." },
-  { icon: BellRing, title: "Reminders on time", body: "An email at each step, one a day if late." },
+const SAFEGUARDS = [
+  { art: trustOwners, title: "Owners decide", body: "Every loan needs the owner's yes." },
+  { art: trustPrivate, title: "Private by default", body: "Members see “Maya C.”, never your email." },
+  { art: trustTrusted, title: "Trusted Lenders", body: "A badge for lenders our team vouches for." },
+  { art: trustReminders, title: "Reminders on time", body: "An email at each step, one a day if late." },
 ];
 
 const LENDER_POINTS = [
@@ -56,7 +53,9 @@ function SearchField({ id, className }: { id: string; className?: string }) {
       <div
         className={
           "flex h-14 items-center gap-1 rounded-full bg-white p-1.5 pl-5 text-ink ring-1 ring-navy-900/10 " +
-          "shadow-[0_12px_32px_-14px_rgb(23_23_56/0.45)] focus-within:ring-2 focus-within:ring-brand-500"
+          // A soft clay "base" under the bar, like the objects in the pictures.
+          "shadow-[0_4px_0_rgb(52_35_166/0.14),0_22px_40px_-18px_rgb(23_23_56/0.55)] " +
+          "focus-within:ring-2 focus-within:ring-brand-500"
         }
       >
         <Search aria-hidden className="size-5 shrink-0 text-brand-700" />
@@ -97,27 +96,14 @@ function SearchField({ id, className }: { id: string; className?: string }) {
   );
 }
 
-function SectionTitle({
-  id,
-  title,
-  subtitle,
-  link,
-}: {
-  id: string;
-  title: string;
-  subtitle?: string;
-  link?: { href: string; label: string };
-}) {
+function SectionTitle({ id, title, link }: { id: string; title: string; link?: { href: string; label: string } }) {
   return (
-    <div className="mb-3 flex items-end justify-between gap-4">
-      <div>
-        <h2 id={id} className="text-[1.125rem] sm:text-[1.25rem]">
-          {title}
-        </h2>
-        {subtitle && <p className="text-[0.85rem] text-ink-muted">{subtitle}</p>}
-      </div>
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      <h2 id={id} className="text-[1.125rem]">
+        {title}
+      </h2>
       {link && (
-        <Link href={link.href} className="shrink-0 text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">
+        <Link href={link.href} className="text-sm font-semibold text-brand-700 hover:underline">
           {link.label}
         </Link>
       )}
@@ -155,21 +141,20 @@ export default async function LandingPage() {
       <main className="flex-1 pb-14">
         {/*
           Hero: the tagline and search sit on plain sky, so nothing busy runs
-          behind the words, and the street scene fills the rest of the first
-          screen on desktops, anchored to its bottom edge: a short window trims
-          sky from the top, never the neighbors or the ground, and the next
-          section starts just below the fold. It never grows taller than the
-          picture at full width, so tall windows don't crop its sides. Phones
-          show the picture at its natural height. Its upper edge fades into the
+          behind the words. On desktops the street scene below is a band about
+          a quarter of the screen's width tall, anchored to its bottom edge: it
+          trims roofs and sky from the top, never the neighbors or the ground,
+          and leaves room for the category row on the first screen. Phones show
+          the picture at its natural height. Its upper edge fades into the
           band's color.
         */}
         <section
           aria-labelledby="hero-heading"
-          className="relative flex flex-col overflow-hidden lg:h-[calc(100svh-4rem-1px)] lg:max-h-[calc(20rem+50vw)] lg:min-h-[34rem]"
+          className="relative flex flex-col overflow-hidden"
           style={{ backgroundColor: sky }}
         >
           {winter && <SeasonSnow />}
-          <div className="page relative z-10 shrink-0 pt-8 pb-2 text-center sm:pt-12 sm:pb-4">
+          <div className="page relative z-10 shrink-0 pt-8 pb-2 text-center sm:pt-8 sm:pb-1">
             <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
               Your street&apos;s shared toolshed
             </h1>
@@ -187,13 +172,13 @@ export default async function LandingPage() {
               </Link>
             </p>
           </div>
-          <div className="relative lg:min-h-0 lg:flex-1">
+          <div className="relative lg:h-[clamp(22rem,min(29vw,calc(100svh-32.5rem)),40rem)]">
             <Image
               src={image}
               alt="Neighbors on a street passing each other a drill, a ladder, a stand mixer and a plate of cookies"
               preload
               sizes="100vw"
-              className="relative block h-auto max-h-[42rem] w-full object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_14%)] lg:absolute lg:inset-0 lg:h-full lg:max-h-none"
+              className="relative block h-auto max-h-[42rem] w-full object-cover object-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_8%)] lg:absolute lg:inset-0 lg:h-full lg:max-h-none"
             />
           </div>
           {/* The snowy ground settles into the page instead of ending on a hard line. */}
@@ -207,79 +192,116 @@ export default async function LandingPage() {
           </section>
 
           <section aria-labelledby="newest-heading">
-            <SectionTitle
-              id="newest-heading"
-              title="Recently listed"
-              subtitle="Members also see each tool's photos, free dates and pickup area."
-              link={{ href: "/browse", label: "See all tools" }}
-            />
+            <SectionTitle id="newest-heading" title="Recently listed" link={{ href: "/browse", label: "See all tools" }} />
             <NewestTools />
           </section>
 
-          {/* Three steps joined by a line, then the safeguards in one row: icons only, no pictures to wade through. */}
           <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
             <SectionTitle id="how-heading" title="How it works" />
-            <div className="card overflow-hidden">
-              <ol className="relative grid gap-6 px-5 py-6 sm:grid-cols-3 sm:gap-4 sm:px-6">
-                <span aria-hidden className="absolute top-[2.75rem] right-[16.6%] left-[16.6%] hidden h-px bg-line sm:block" />
-                {STEPS.map(({ icon: Icon, title, body }, i) => (
-                  <li key={title} className="relative flex gap-4 sm:flex-col sm:items-center sm:gap-3 sm:text-center">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-700 text-white ring-4 ring-surface">
-                      <Icon aria-hidden className="size-5" />
-                    </span>
+            <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
+              {STEPS.map((step, i) => (
+                <li key={step.title}>
+                  <Reveal
+                    delay={i * 0.08}
+                    className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line"
+                  >
+                    <Image
+                      src={step.art}
+                      alt=""
+                      sizes="(min-width: 640px) 33vw, 100vw"
+                      className="aspect-[3/2] w-full bg-peach object-cover"
+                    />
+                    <div className="flex gap-3 p-4">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">
+                        {i + 1}
+                      </span>
+                      <div>
+                        <h3 className="text-base">{step.title}</h3>
+                        <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
+                      </div>
+                    </div>
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
+            {/* The safety icons sit straight on the peach their pictures were drawn on. */}
+            <Reveal className="mt-4 rounded-3xl bg-peach sm:mt-5">
+              <h3 className="sr-only">Safe by design</h3>
+              <ul className="grid divide-y divide-peach-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+                {SAFEGUARDS.map((item) => (
+                  <li key={item.title} className="flex items-center gap-4 px-5 py-4 sm:py-5 lg:px-6">
+                    <Image
+                      src={item.art}
+                      alt=""
+                      sizes="64px"
+                      className="size-14 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(120_60_20/0.12)] sm:size-16"
+                    />
                     <div>
-                      <h3 className="text-base">
-                        <span className="sr-only">Step {i + 1}: </span>
-                        {title}
-                      </h3>
-                      <p className="mt-0.5 max-w-xs text-sm text-ink-muted">{body}</p>
+                      <p className="font-semibold">{item.title}</p>
+                      <p className="text-sm text-navy-800/75">{item.body}</p>
                     </div>
                   </li>
                 ))}
-              </ol>
-              <div className="border-t border-line bg-sunken/60">
-                <h3 className="sr-only">Safe by design</h3>
-                <ul className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
-                  {SAFEGUARDS.map(({ icon: Icon, title, body }) => (
-                    <li key={title} className="flex items-start gap-3 px-5 py-4">
-                      <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
-                      <div>
-                        <p className="text-[0.92rem] font-semibold">{title}</p>
-                        <p className="text-[0.85rem] text-ink-muted">{body}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+              </ul>
+            </Reveal>
           </section>
 
-          <section
-            aria-labelledby="lend-heading"
-            className="card flex flex-col gap-6 border-brand-200 bg-brand-50 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between lg:gap-10"
-          >
-            <div className="max-w-xl">
-              <p className="text-sm font-semibold text-brand-700">For lenders</p>
-              <h2 id="lend-heading" className="mt-1 text-[1.375rem] leading-tight sm:text-[1.625rem]">
-                Got a ladder gathering dust?
-              </h2>
-              <p className="mt-1.5 text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
-            </div>
-            <ul className="space-y-2 lg:flex-1">
-              {LENDER_POINTS.map(({ icon: Icon, text }) => (
-                <li key={text} className="flex items-center gap-2.5 text-[0.92rem]">
-                  <Icon aria-hidden className="size-4.5 shrink-0 text-brand-700" />
-                  {text}
-                </li>
-              ))}
-            </ul>
-            <div className="flex shrink-0 flex-wrap items-center gap-4">
-              <ButtonLink href="/listings/new">List a tool</ButtonLink>
-              <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-                Create a free account <ArrowRight aria-hidden className="size-4" />
-              </Link>
-            </div>
-          </section>
+          <Reveal>
+            <section aria-labelledby="lend-heading" className="relative isolate overflow-hidden rounded-3xl bg-clay">
+              {/* A soft light behind the map, so the clay board looks lit from above. */}
+              <div aria-hidden className="absolute top-1/2 -right-32 -z-10 size-[38rem] -translate-y-1/2 rounded-full bg-white/55 blur-3xl" />
+              <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
+                  <p className="text-sm font-semibold text-brand-700">For lenders</p>
+                  <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
+                    Got a ladder gathering dust?
+                  </h2>
+                  <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
+                  <ul className="mt-5 space-y-2.5">
+                    {LENDER_POINTS.map(({ icon: Icon, text }) => (
+                      <li key={text} className="flex items-center gap-3 text-[0.95rem]">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
+                          <Icon aria-hidden className="size-4" />
+                        </span>
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    <ButtonLink href="/listings/new">List a tool</ButtonLink>
+                    <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                      Create a free account <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  </div>
+                </div>
+                {/*
+                  The map is cut out of its background, so it sits straight on the
+                  banner. A drill and a tent drift beside it, filling the gap
+                  between the text and the board.
+                */}
+                <div className="relative px-6 pb-8 sm:px-10 md:py-8 md:pr-8 md:pl-0">
+                  <Image
+                    src={neighborhoodMap}
+                    alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    className="relative mx-auto w-full max-w-[36rem] drop-shadow-[0_22px_24px_rgb(23_23_56/0.2)] motion-safe:animate-float"
+                  />
+                  <Image
+                    src={CATEGORY_ART.power_tools}
+                    alt=""
+                    sizes="96px"
+                    className="absolute top-4 left-2 hidden w-20 -rotate-12 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-2.5s] md:block lg:-left-4 lg:w-24"
+                  />
+                  <Image
+                    src={CATEGORY_ART.camping}
+                    alt=""
+                    sizes="96px"
+                    className="absolute bottom-6 left-0 hidden w-20 rotate-6 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-5s] lg:block lg:-left-10 lg:w-24"
+                  />
+                </div>
+              </div>
+            </section>
+          </Reveal>
         </div>
       </main>
 
