@@ -194,7 +194,7 @@ export function ToolDetailView() {
               <>
                 <div className="mb-4 flex items-center justify-between gap-3">
                   <h2 className="text-[1.125rem]">Request to borrow</h2>
-                  <Image src={handoffArt} alt="" sizes="96px" className="-my-2 h-12 w-auto [mask-image:linear-gradient(to_right,transparent,#000_25%,#000_75%,transparent)]" />
+                  <Image src={handoffArt} alt="" sizes="96px" className="-my-2 h-12 w-auto" />
                 </div>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-4">

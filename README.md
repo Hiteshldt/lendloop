@@ -304,6 +304,8 @@ npx convex run users:setRole '{"email":"you@example.com","role":"admin"}'       
 
 The change is recorded in the audit log. No shared admin password is published and there's no "demo login" backdoor.
 
+**Reviewers on the live demo:** sign in once with any account, then ask the maintainer to make it an admin. It's the same audited `users:setRole`, run from the Convex dashboard, so no one gets admin rights without someone who has deploy access.
+
 `npm run seed` (`seed:demo`) creates five fictional neighbors (`example.com` addresses; they can't sign in), ten tools (cordless drill, pressure washer, camping tent, electric sander, garden trimmer, folding ladder, …), each with a rough pickup area in a Portland, Oregon neighborhood, and loans in every state: pending, approved upcoming, active, **overdue** (ended three days ago), returned, declined and withdrawn. Dates are relative to the day you seed. Seeding writes rows directly and **never sends notifications**.
 
 Demo photos are public-domain or CC0 images in [`public/demo`](public/demo/CREDITS.md). After seeding, `seed:attachDemoPhotos` fetches them from `LENDLOOP_APP_URL` into Convex storage, so the app must be running. If it wasn't, run `npx convex run seed:attachDemoPhotos` again; until then those listings show their category illustration. A database seeded with an older version of this file can be brought up to date with `npx convex run seed:refreshDemoListings` (it adds pickup areas and removes demo listings that are no longer in the seed).

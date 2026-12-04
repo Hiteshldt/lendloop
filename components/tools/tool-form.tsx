@@ -6,7 +6,7 @@ import { useMutation } from "convex/react";
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import confetti from "canvas-confetti";
 import { toast } from "sonner";
-import { CircleAlert, ImagePlus, LocateFixed, RefreshCw, Trash2 } from "lucide-react";
+import { Check, CircleAlert, ImagePlus, LocateFixed, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
@@ -83,6 +83,7 @@ function celebrate() {
 type PhotoState = { kind: "current"; url: string | null } | { kind: "new"; blob: Blob; url: string } | { kind: "removed" };
 
 const STEP_NAMES = ["Photo", "What is it?", "Pickup area", "Describe it"];
+const stepId = (n: number) => `step-${n}`;
 
 /** A numbered card around one part of the form, with an optional clay picture beside its title. */
 function Step({
@@ -99,7 +100,7 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <section className="card p-5 sm:p-6">
+    <section id={stepId(n)} className="card scroll-mt-24 p-5 sm:p-6">
       <div className="mb-4 flex items-center justify-between gap-4">
         <h2 className="flex items-center gap-2.5 text-[1.05rem]">
           <span className="grid size-7 place-items-center rounded-full bg-navy-900 text-[0.8rem] font-bold text-white">{n}</span>
@@ -113,6 +114,53 @@ function Step({
   );
 }
 
+/**
+ * Wide screens: the steps down the left, ticked off as they're filled in, so
+ * the space beside the form says how far along you are. Each one jumps to its
+ * card.
+ */
+function StepProgress({ done }: { done: boolean[] }) {
+  const required = done.slice(1);
+  const count = required.filter(Boolean).length;
+  return (
+    <nav aria-label="Form steps" className="hidden xl:sticky xl:top-24 xl:block xl:self-start">
+      <p className="text-[0.8125rem] font-semibold text-ink-muted">Your listing</p>
+      <ol className="mt-3 space-y-1">
+        {STEP_NAMES.map((name, i) => (
+          <li key={name}>
+            <a
+              href={`#${stepId(i + 1)}`}
+              className="flex items-center gap-3 rounded-xl px-2.5 py-2 text-[0.92rem] font-semibold hover:bg-sunken"
+            >
+              <span
+                className={cn(
+                  "grid size-7 shrink-0 place-items-center rounded-full text-[0.8rem] font-bold transition-colors",
+                  done[i] ? "bg-green-ink text-white" : "bg-surface text-ink ring-1 ring-line-strong/60",
+                )}
+              >
+                {done[i] ? <Check aria-hidden className="size-4" strokeWidth={3} /> : i + 1}
+              </span>
+              <span className="min-w-0">
+                {name}
+                {i === 0 && <span className="block text-[0.75rem] font-normal text-ink-muted">Optional</span>}
+                <span className="sr-only">{done[i] ? " (done)" : " (to do)"}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-4 px-2.5">
+        <div className="h-1.5 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-green-ink transition-[width] duration-300" style={{ width: `${(count / required.length) * 100}%` }} />
+        </div>
+        <p className="mt-1.5 text-[0.8rem] text-ink-muted">
+          {count === required.length ? "Ready to publish" : `${count} of ${required.length} required steps done`}
+        </p>
+      </div>
+    </nav>
+  );
+}
+
 /** The page's title on a peach band, with the hand-off picture leaning in from the right. */
 function FormBanner({ title, editing }: { title: string; editing: boolean }) {
   return (
@@ -122,7 +170,8 @@ function FormBanner({ title, editing }: { title: string; editing: boolean }) {
         <p className="mt-1.5 text-ink-muted">
           {editing ? "Changes show in Browse as soon as you save." : "Takes about a minute. It's free, and you approve every request."}
         </p>
-        <ol className="mt-4 flex flex-wrap gap-2">
+        {/* On wide screens the step column beside the form takes over from these. */}
+        <ol className="mt-4 flex flex-wrap gap-2 xl:hidden">
           {STEP_NAMES.map((name, i) => (
             <li key={name} className="inline-flex items-center gap-1.5 rounded-full bg-white/80 py-1 pr-3 pl-1 text-[0.8rem] font-semibold shadow-[0_1px_2px_rgb(23_23_56/0.06)]">
               <span className="grid size-5 place-items-center rounded-full bg-navy-900 text-[0.7rem] text-white">{i + 1}</span>
@@ -131,13 +180,12 @@ function FormBanner({ title, editing }: { title: string; editing: boolean }) {
           ))}
         </ol>
       </div>
-      {/* The sleeves run off the picture's edges: the right one leaves the band, the left one fades out. */}
       <Image
         src={handoffArt}
         alt=""
         sizes="320px"
         preload
-        className="pointer-events-none absolute -right-1 -bottom-4 hidden h-[118%] w-auto [mask-image:linear-gradient(to_right,transparent,#000_22%)] sm:block"
+        className="pointer-events-none absolute right-4 -bottom-3 hidden h-[112%] w-auto sm:block lg:right-10"
       />
     </div>
   );
@@ -290,12 +338,20 @@ export function ToolForm({
   const shownPhoto = photo.kind === "removed" ? null : photo.url;
   const removePhoto = () => setPhoto(initial?.photoUrl ? { kind: "removed" } : { kind: "current", url: null });
   const descriptionLength = values.description.trim().length;
+  const allErrors = validate(values);
+  const stepsDone = [
+    Boolean(shownPhoto),
+    !allErrors.name && !allErrors.category && !allErrors.condition,
+    !allErrors.area && !allErrors.point,
+    !allErrors.description,
+  ];
 
   return (
-    <div className="mx-auto max-w-[68rem]">
+    <div>
       <FormBanner title={title} editing={Boolean(toolId)} />
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[13rem_minmax(0,1fr)_21rem] xl:gap-10">
+        <StepProgress done={stepsDone} />
         <form onSubmit={submit} noValidate className="space-y-5">
           {serverError && (
             <Notice tone="danger" icon={CircleAlert}>
