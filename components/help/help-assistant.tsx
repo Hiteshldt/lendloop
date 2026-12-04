@@ -137,9 +137,11 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
   const remaining = TOPICS.filter((topic) => !asked.has(topic.id));
 
   return (
+    // Floats over the page on every screen: bottom right, and on phones above the member pages' tab bar.
     <div
       className={cn(
-        "pointer-events-none flex flex-col items-end gap-3 sm:fixed sm:right-6 sm:bottom-6 sm:z-40",
+        "pointer-events-none fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6",
+        aboveTabBar ? "bottom-[calc(4.75rem+env(safe-area-inset-bottom))]" : "bottom-4",
       )}
     >
       {open && (
@@ -152,8 +154,9 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           className={cn(
             // A fixed height, so the panel doesn't grow and jump as answers arrive.
             "animate-fade-in pointer-events-auto flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-16px_rgb(23_23_56/0.4)] outline-none",
-            "fixed right-4 z-40 h-[min(34rem,calc(100dvh-7rem))] sm:static",
-            aboveTabBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-4",
+            aboveTabBar
+              ? "h-[min(34rem,calc(100dvh-12rem))] sm:h-[min(34rem,calc(100dvh-8rem))]"
+              : "h-[min(34rem,calc(100dvh-8rem))]",
           )}
         >
           <div className="flex items-center gap-3 border-b border-line bg-clay px-4 py-3">
@@ -257,7 +260,8 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
         onClick={() => (open ? close() : setOpen(true))}
         className={cn(
           // Indigo with a white ring, so it stands out on light pages and on the navy footer alike.
-          "on-dark pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 pr-4 pl-1.5 font-semibold text-white ring-2 ring-white transition",
+          // A round button on phones, so it covers as little as possible; the word "Help" joins it from sm up.
+          "on-dark pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 px-1.5 font-semibold text-white ring-2 ring-white transition sm:pr-4",
           "shadow-[0_4px_0_rgb(41_27_138/0.45),0_16px_28px_-12px_rgb(23_23_56/0.6)] hover:bg-brand-800 active:translate-y-0.5 active:shadow-[0_2px_0_rgb(41_27_138/0.45)]",
         )}
       >
@@ -268,7 +272,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             <Image src={helper} alt="" sizes="32px" className="size-7 object-contain" />
           )}
         </span>
-        <span>{open ? "Close" : "Help"}</span>
+        <span className="sr-only sm:not-sr-only">{open ? "Close" : "Help"}</span>
       </button>
     </div>
   );

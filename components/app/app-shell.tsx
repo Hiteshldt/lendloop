@@ -165,9 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="main" className="page flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16">
           {children}
         </main>
-        <div className="page pb-6 sm:pb-0">
-          <HelpAssistant aboveTabBar />
-        </div>
+        <HelpAssistant aboveTabBar />
         <SiteFooter members className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0" />
       </div>
     </AccountProvider>

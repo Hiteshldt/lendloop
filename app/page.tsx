@@ -185,33 +185,32 @@ export default async function LandingPage() {
 
             <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
               <SectionTitle id="how-heading" title="How LendLoop works" />
-              {/* Phones swipe through the three steps, so they take one card's height instead of three. */}
-              <ol
-                className={
-                  "relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
-                  "sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0"
-                }
-              >
+              {/* Short cards, a small picture beside the words: stacked on phones and tablets, three across on wide screens. */}
+              <ol className="grid gap-3 lg:grid-cols-3 lg:gap-5">
                 {STEPS.map((step, i) => (
-                  <li key={step.title} className="w-[80%] shrink-0 snap-start sm:w-auto">
+                  <li key={step.title}>
                     <Reveal
                       delay={i * 0.08}
-                      className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line"
+                      className="flex h-full items-center gap-4 rounded-2xl bg-surface p-3 shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line lg:gap-3 xl:gap-4"
                     >
-                      <Image
-                        src={step.art}
-                        alt=""
-                        sizes="(min-width: 640px) 33vw, 100vw"
-                        className="aspect-[3/2] w-full bg-peach object-cover"
-                      />
-                      <div className="flex gap-3 p-4">
-                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">
+                      {/* The number sits on the picture's corner, leaving the words the full width. The list itself numbers them for screen readers. */}
+                      <div className="relative shrink-0">
+                        <Image
+                          src={step.art}
+                          alt=""
+                          sizes="(min-width: 1536px) 144px, (min-width: 1280px) 128px, 112px"
+                          className="aspect-[4/3] w-28 rounded-xl bg-peach object-cover lg:w-24 xl:w-32 2xl:w-36"
+                        />
+                        <span
+                          aria-hidden
+                          className="absolute -top-1.5 -left-1.5 grid size-6 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white ring-2 ring-surface"
+                        >
                           {i + 1}
                         </span>
-                        <div>
-                          <h3 className="text-base">{step.title}</h3>
-                          <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
-                        </div>
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-base">{step.title}</h3>
+                        <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
                       </div>
                     </Reveal>
                   </li>
@@ -303,9 +302,7 @@ export default async function LandingPage() {
         </AccountProvider>
       </main>
 
-      <div className="page py-6 sm:py-0">
-        <HelpAssistant />
-      </div>
+      <HelpAssistant />
       <SiteFooter />
     </div>
   );
