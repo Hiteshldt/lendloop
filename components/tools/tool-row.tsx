@@ -66,7 +66,7 @@ export function CardRow({
     <section aria-labelledby={id}>
       <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <h2 id={id} className="text-[1.25rem] leading-tight sm:text-[1.375rem]">
+          <h2 id={id} className="text-xl leading-tight sm:text-title">
             {href ? (
               <Link href={href} className="group inline-flex items-center gap-2 hover:underline hover:underline-offset-4">
                 {title}

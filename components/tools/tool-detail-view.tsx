@@ -81,14 +81,14 @@ export function ToolDetailView() {
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
-          <div className="card p-4 sm:px-5">
+          <div className="card p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
               <h1 className="min-w-0 text-2xl leading-tight wrap-anywhere">{tool.name}</h1>
               {tool.status === "listed" && !tool.isOwner && (
-                <AvailabilityLabel availability={tool.availability} className="mt-1 shrink-0 rounded-full bg-sunken px-2.5 py-1 text-[0.8rem]" />
+                <AvailabilityLabel availability={tool.availability} className="mt-1 shrink-0 rounded-full bg-sunken px-2.5 py-1 text-sm" />
               )}
             </div>
-            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[0.92rem] text-ink-muted">
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-sm text-ink-muted">
               {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
               {tool.location && (
                 <a href="#area-heading" className="inline-flex items-center gap-1 hover:text-ink hover:underline">
@@ -107,26 +107,28 @@ export function ToolDetailView() {
                   Lent by {tool.isOwner ? "you" : tool.owner.name}
                   {tool.owner.isTrustedLender && <TrustedLenderBadge />}
                 </p>
-                <p className="text-[0.85rem] text-ink-muted">
+                <p className="text-sm text-ink-muted">
                   {tool.owner.memberSince ? `Member since ${formatMonthYear(tool.owner.memberSince)}` : "LendLoop member"}
                 </p>
               </div>
             </div>
           </div>
 
-          <section aria-labelledby="mobile-about-heading" className="card p-4 lg:hidden">
-            <h2 id="mobile-about-heading" className="text-base">About this tool</h2>
+          <section aria-labelledby="mobile-about-heading" className="card p-4 sm:p-5 lg:hidden">
+            <h2 id="mobile-about-heading" className="text-base">
+              About this tool
+            </h2>
             <p className="mt-2 leading-relaxed whitespace-pre-line wrap-anywhere">{tool.description}</p>
           </section>
 
-          <div className="card p-4 sm:px-5">
+          <div className="card p-4 sm:p-5">
             {tool.isOwner ? (
               <OwnerPanel tool={tool} />
             ) : tool.status !== "listed" ? (
               <p className="text-ink-muted">This tool can&apos;t be requested any more.</p>
             ) : (
               <>
-                <h2 className="mb-3 text-[1.05rem]">Request to borrow</h2>
+                <h2 className="mb-3 text-lg">Request to borrow</h2>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-3">
                     <p>You already have:</p>
@@ -149,22 +151,27 @@ export function ToolDetailView() {
         </aside>
 
         <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-2 xl:grid-cols-2">
-          <section aria-labelledby="about-heading" className="card hidden p-5 lg:block">
-            <h2 id="about-heading" className="text-[1.05rem]">
+          <section aria-labelledby="about-heading" className="card hidden p-4 sm:p-5 lg:block">
+            <h2 id="about-heading" className="text-lg">
               About this tool
             </h2>
             <p className="mt-2 leading-relaxed whitespace-pre-line">{tool.description}</p>
           </section>
 
           {tool.location && (
-            <section aria-labelledby="area-heading" className="card scroll-mt-24 p-5">
+            <section aria-labelledby="area-heading" className="card scroll-mt-24 p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <Image src={pickupArt} alt="" sizes="48px" className="size-10 shrink-0 object-contain drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]" />
+                <Image
+                  src={pickupArt}
+                  alt=""
+                  sizes="48px"
+                  className="size-10 shrink-0 object-contain drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]"
+                />
                 <div>
-                  <h2 id="area-heading" className="text-[1.05rem]">
+                  <h2 id="area-heading" className="text-lg">
                     Pickup around {tool.location.area}
                   </h2>
-                  <p className="text-[0.85rem] text-ink-muted">
+                  <p className="text-sm text-ink-muted">
                     {tool.isOwner
                       ? "Members see this circle, never your address."
                       : `You arrange the exact spot with ${tool.owner.name} once they approve.`}
@@ -191,7 +198,7 @@ function OwnerPanel({ tool }: { tool: ToolDetail }) {
   return (
     <div className="space-y-4">
       <div>
-        <h2 className="text-[1.05rem]">Your listing</h2>
+        <h2 className="text-lg">Your listing</h2>
         {tool.status === "in_review" ? (
           <Notice tone="warning" icon={Hourglass} className="mt-2">
             Waiting for an admin&apos;s review. It shows in Browse once it&apos;s approved.
@@ -201,7 +208,7 @@ function OwnerPanel({ tool }: { tool: ToolDetail }) {
             This listing has been removed, so it can&apos;t be borrowed.
           </Notice>
         ) : (
-          <p className="mt-0.5 text-[0.9rem] text-ink-muted">Requests for it appear under Incoming.</p>
+          <p className="mt-0.5 text-sm text-ink-muted">Requests for it appear under Incoming.</p>
         )}
       </div>
       <div className="flex flex-wrap gap-2">
@@ -217,7 +224,7 @@ function OwnerPanel({ tool }: { tool: ToolDetail }) {
       </div>
       {tool.status === "listed" && (
         <div className="border-t border-line pt-4">
-          <h3 className="mb-2 text-[0.95rem]">Bookings</h3>
+          <h3 className="mb-2 text-base">Bookings</h3>
           <AvailabilityCalendar booked={tool.booked} today={tool.today} maxDate={addDaysIso(tool.today, LIMITS.maxAdvanceDays)} />
         </div>
       )}

@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { SelectField, TextArea } from "@/components/ui/field";
 import { Badge, PhaseBadge } from "@/components/ui/status-badge";
+import { LIST, LIST_ROW, LIST_THUMB, LIST_TITLE } from "@/components/ui/list";
 import { EmptyState, ListSkeleton, Skeleton } from "@/components/ui/states";
 import { TrustedLenderBadge } from "@/components/tools/availability";
 import { ToolVisual } from "@/components/tools/tool-visual";
@@ -53,7 +54,7 @@ export function LoansPanel({ initialStatus }: { initialStatus?: AdminLoanFilter 
             {results.map((loan) => (
               <tr key={loan._id}>
                 <Td>
-                  <Link href={`/loans/${loan._id}`} className="font-semibold text-brand-700 hover:underline">
+                  <Link href={`/loans/${loan._id}`} className={LIST_TITLE}>
                     {loan.toolName}
                   </Link>
                 </Td>
@@ -120,7 +121,7 @@ function ReviewModeSwitch() {
       aria-busy={saving}
       className="flex flex-wrap items-center gap-x-3 gap-y-1"
     >
-      <p id="listing-review-label" className="text-[0.88rem] font-semibold">
+      <p id="listing-review-label" className="text-sm font-semibold">
         Listing review
       </p>
       <p id="listing-review-hint" className="sr-only">
@@ -134,7 +135,7 @@ function ReviewModeSwitch() {
           <label
             key={option.mode}
             className={cn(
-              "cursor-pointer rounded-md px-3 py-1 text-[0.85rem] font-semibold transition-colors",
+              "cursor-pointer rounded-md px-3 py-1 text-sm font-semibold transition-colors",
               "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-brand-700",
               review.mode === option.mode ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-muted hover:text-ink",
             )}
@@ -214,7 +215,7 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
               aria-pressed={view === v.id}
               onClick={() => setView(v.id)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-[0.88rem] font-semibold transition-colors",
+                "inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors",
                 view === v.id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink hover:border-line-strong",
               )}
             >
@@ -222,7 +223,7 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
               {v.count !== undefined && v.count > 0 && (
                 <span
                   className={cn(
-                    "grid min-w-5 place-items-center rounded-full px-1.5 text-[0.72rem]",
+                    "grid min-w-5 place-items-center rounded-full px-1.5 text-xs",
                     view === v.id ? "bg-white text-ink" : "bg-amber-pill text-amber-ink",
                   )}
                 >
@@ -235,12 +236,12 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
         <ReviewModeSwitch />
       </div>
       {view === "listed" && pickedCount !== undefined && (
-        <p className="text-[0.85rem] text-ink-muted">
+        <p className="text-sm text-ink-muted">
           Star up to {LIMITS.maxHandPicked} tools for the home page&apos;s Hand-picked row ({pickedCount} picked).
         </p>
       )}
       {view === "in_review" && review && (
-        <p className="text-[0.85rem] text-ink-muted">
+        <p className="text-sm text-ink-muted">
           {review.mode === "manual"
             ? "Manual review is on: new listings, and edits to their words or photos, wait here until you approve them."
             : "Auto-approve is on: new and edited listings go live straight away. You can still remove any listing."}
@@ -271,14 +272,14 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
                 className="h-28 w-full shrink-0 rounded-lg ring-1 ring-line sm:w-36"
               />
               <div className="flex min-w-0 flex-1 flex-col">
-                <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
+                <Link href={`/tools/${tool._id}`} className={LIST_TITLE}>
                   {tool.name}
                 </Link>
-                <p className="text-[0.82rem] text-ink-muted">
+                <p className="text-sm text-ink-muted">
                   {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
                   {tool.area && ` · ${tool.area}`} · by {tool.ownerName} · {formatRelative(tool.updatedAt)}
                 </p>
-                <p className="mt-1.5 line-clamp-3 text-[0.88rem] leading-snug">{tool.description}</p>
+                <p className="mt-1.5 line-clamp-3 text-sm leading-snug">{tool.description}</p>
                 <div className="mt-auto flex gap-2 pt-3">
                   <Button size="sm" pending={approving === tool._id} onClick={() => approve(tool)}>
                     <Check aria-hidden className="size-3.5" />
@@ -302,8 +303,8 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
             <tr key={tool._id}>
               <Td>
                 <span className="flex items-center gap-3">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="h-9 w-12 shrink-0 rounded-md ring-1 ring-line" />
-                  <Link href={`/tools/${tool._id}`} className="font-semibold text-brand-700 hover:underline">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="48px" className={LIST_THUMB} />
+                  <Link href={`/tools/${tool._id}`} className={LIST_TITLE}>
                     {tool.name}
                   </Link>
                 </span>
@@ -317,31 +318,27 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
                   </Td>
                   <Td className="whitespace-nowrap text-ink-muted">{formatRelative(tool._creationTime)}</Td>
                   <Td>
-                    <button
-                      type="button"
+                    <Button
+                      variant={tool.handPicked ? "picked" : "secondary"}
+                      size="sm"
                       aria-pressed={tool.handPicked}
                       aria-label={`Hand-pick ${tool.name}`}
                       onClick={() => togglePick(tool)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold transition-colors",
-                        tool.handPicked
-                          ? "border-amber-line bg-amber-tint text-amber-ink"
-                          : "border-line text-ink-muted hover:border-line-strong hover:text-ink",
-                      )}
                     >
                       <Star aria-hidden className={cn("size-3.5", tool.handPicked && "fill-current")} />
                       {tool.handPicked ? "Picked" : "Pick"}
-                    </button>
+                    </Button>
                   </Td>
                   <Td className="text-right">
-                    <button
-                      type="button"
+                    <Button
+                      variant="danger"
+                      size="sm"
+                      aria-label={`Remove ${tool.name}`}
                       onClick={() => setTarget({ ...tool, rejecting: false })}
-                      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[0.85rem] font-semibold text-red-ink hover:bg-red-tint"
                     >
                       <Trash2 aria-hidden className="size-3.5" />
-                      Remove<span className="sr-only"> {tool.name}</span>
-                    </button>
+                      Remove
+                    </Button>
                   </Td>
                 </>
               ) : (
@@ -423,7 +420,7 @@ export function LendersPanel() {
 
   return (
     <>
-      <p className="mb-4 max-w-2xl text-[0.95rem] text-ink-muted">
+      <p className="mb-4 max-w-2xl text-base text-ink-muted">
         A Trusted Lender badge tells borrowers the LendLoop team vouches for this person. Give it to lenders with a track record of accurate
         listings and completed loans.
       </p>
@@ -431,7 +428,7 @@ export function LendersPanel() {
         {lenders.map((lender) => (
           <tr key={lender._id}>
             <Td>
-              <span className="font-medium">{lender.name}</span>
+              <span className="text-base font-semibold">{lender.name}</span>
               {lender.role === "admin" && <span className="ml-2 text-sm text-ink-muted">(admin)</span>}
             </Td>
             <Td>{lender.activeListings}</Td>
@@ -521,10 +518,10 @@ export function AuditPanel() {
   };
 
   return (
-    <ol className="card divide-y divide-line overflow-hidden">
+    <ol className={LIST}>
       {entries.map((entry) => (
-        <li key={entry._id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-          <span className="text-[0.95rem]">
+        <li key={entry._id} className={cn(LIST_ROW, "flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6")}>
+          <span className="text-base">
             {describe(entry)}
             {entry.loanId && (
               <Link href={`/loans/${entry.loanId}`} className="ml-2 text-sm font-semibold text-brand-700 hover:underline">
@@ -537,7 +534,7 @@ export function AuditPanel() {
           </time>
         </li>
       ))}
-      <li className="px-4 py-3">
+      <li className={LIST_ROW}>
         <Badge tone="gray">Showing the 50 most recent entries</Badge>
       </li>
     </ol>

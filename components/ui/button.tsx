@@ -4,7 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /** `onDark` and `outlineOnDark` are for the navy header and other dark surfaces. */
-type Variant = "primary" | "secondary" | "ghost" | "danger" | "onDark" | "outlineOnDark";
+type Variant = "primary" | "secondary" | "picked" | "ghost" | "danger" | "onDark" | "outlineOnDark";
 type Size = "xs" | "sm" | "md" | "lg";
 /** `pill` for buttons inside a round bar, such as the search bars. */
 type Shape = "rounded" | "pill";
@@ -19,6 +19,8 @@ const variants: Record<Variant, string> = {
   // A slightly darker bottom edge that flattens when pressed, like soft clay.
   primary: "bg-brand-700 text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] hover:bg-brand-800 active:translate-y-px active:shadow-none",
   secondary: "border border-line-strong bg-surface text-ink hover:border-brand-700 hover:bg-brand-50",
+  /** A secondary button that's switched on (with aria-pressed), such as a hand-pick. */
+  picked: "border border-amber-line bg-amber-tint text-amber-ink hover:border-amber-ink",
   ghost: "text-brand-700 hover:bg-brand-50",
   danger: "border border-red-line bg-surface text-red-ink hover:border-red-ink hover:bg-red-tint",
   onDark: "on-dark bg-white text-ink hover:bg-brand-50",
@@ -28,8 +30,8 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   xs: "h-8 px-2.5 text-sm",
   sm: "h-9 px-3.5 text-sm",
-  md: "h-11 px-5 text-[0.95rem]",
-  lg: "h-14 px-7 text-[1.1rem]",
+  md: "h-11 px-5 text-base",
+  lg: "h-14 px-7 text-lg",
 };
 
 const shapes: Record<Shape, string> = { rounded: "rounded-lg", pill: "rounded-full" };

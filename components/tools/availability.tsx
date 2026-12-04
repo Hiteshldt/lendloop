@@ -2,10 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import { addDaysIso, formatShortDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 
-export type Availability =
-  | { state: "available" }
-  | { state: "booked_soon"; from: string }
-  | { state: "on_loan"; until: string | null };
+export type Availability = { state: "available" } | { state: "booked_soon"; from: string } | { state: "on_loan"; until: string | null };
 
 /** Size it with a text class from the caller. */
 export function AvailabilityLabel({ availability, className }: { availability: Availability; className?: string }) {
@@ -39,7 +36,7 @@ export function TrustedLenderBadge({ className, compact }: { className?: string;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-0.5 text-[0.75rem] font-semibold whitespace-nowrap text-brand-700",
+        "inline-flex items-center gap-1 rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold whitespace-nowrap text-brand-700",
         className,
       )}
       title="Marked as a Trusted Lender by the LendLoop team"

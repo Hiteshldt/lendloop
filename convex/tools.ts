@@ -23,30 +23,19 @@ const BROWSE_LIMIT = 100;
  * built field by field, so adding a column to `tools` can't leak it here.
  */
 export const listPublic = query({
-  args: { search: v.optional(v.string()), category: v.optional(toolCategory) },
+  args: {},
   returns: v.array(v.object({ name: v.string(), category: toolCategory })),
-  handler: async (ctx, { search, category }) => {
-    const term = search ? cleanText(search).slice(0, 60) : "";
-    const tools = term
-      ? await ctx.db.query("tools").withSearchIndex("search_name", (q) => {
-          const matches = q.search("name", term).eq("status", "listed");
-          return category ? matches.eq("category", category) : matches;
-        }).take(PUBLIC_LIMIT)
-      : category
-        ? await ctx.db.query("tools").withIndex("by_status_and_category", (q) =>
-            q.eq("status", "listed").eq("category", category),
-          ).order("desc").take(PUBLIC_LIMIT)
-        : await ctx.db.query("tools").withIndex("by_status", (q) =>
-            q.eq("status", "listed"),
-          ).order("desc").take(PUBLIC_LIMIT);
+  handler: async (ctx) => {
+    const tools = await ctx.db
+      .query("tools")
+      .withIndex("by_status", (q) => q.eq("status", "listed"))
+      .order("desc")
+      .take(PUBLIC_LIMIT);
     return tools.map((tool) => ({ name: tool.name, category: tool.category }));
   },
 });
 
-type Availability =
-  | { state: "available" }
-  | { state: "booked_soon"; from: string }
-  | { state: "on_loan"; until: string | null };
+type Availability = { state: "available" } | { state: "booked_soon"; from: string } | { state: "on_loan"; until: string | null };
 
 async function approvedLoansFor(ctx: QueryCtx, toolId: Id<"tools">) {
   return await ctx.db
@@ -173,9 +162,7 @@ export const get = userQuery({
     const approved = await approvedLoansFor(ctx, tool._id);
     // Every approved loan is upcoming, ongoing or not yet returned, so all of them block dates.
     // heldRange shows an overdue loan as ongoing through today, without saying it's overdue.
-    const booked = approved
-      .map((loan) => heldRange(loan, today))
-      .sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const booked = approved.map((loan) => heldRange(loan, today)).sort((a, b) => a.startDate.localeCompare(b.startDate));
 
     const myRequests = (
       await ctx.db
@@ -289,10 +276,7 @@ function validateListing(input: { name: string; description: string }) {
     fail("INVALID_INPUT", `Tool name must be between ${LIMITS.toolName.min} and ${LIMITS.toolName.max} characters.`);
   }
   if (description.length < LIMITS.toolDescription.min || description.length > LIMITS.toolDescription.max) {
-    fail(
-      "INVALID_INPUT",
-      `Description must be between ${LIMITS.toolDescription.min} and ${LIMITS.toolDescription.max} characters.`,
-    );
+    fail("INVALID_INPUT", `Description must be between ${LIMITS.toolDescription.min} and ${LIMITS.toolDescription.max} characters.`);
   }
   return { name, description };
 }

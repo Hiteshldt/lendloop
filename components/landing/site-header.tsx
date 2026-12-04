@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Search, X } from "lucide-react";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Wordmark } from "@/components/brand/logo";
 import { cn } from "@/lib/cn";
 import { HeaderAuthAction } from "./auth-actions";
@@ -64,11 +64,11 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
       <div className="page relative flex h-16 items-center gap-6">
         <Link href="/" aria-label="LendLoop home" className="shrink-0">
-          <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
+          <Wordmark size="header" />
         </Link>
         <nav aria-label="Main" className={cn("hidden items-center gap-1 md:flex", SWAP, passed && "invisible -translate-y-2 opacity-0")}>
           {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-ink hover:bg-sunken">
+            <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2 text-base font-semibold text-ink hover:bg-sunken">
               {item.label}
             </Link>
           ))}
@@ -77,9 +77,7 @@ export function SiteHeader() {
         {/* Centred in the header, clear of the wordmark and the buttons. Hidden (not just see-through) until needed, so keyboards skip it. */}
         <div className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-[min(30rem,calc(100%-26rem))] -translate-x-1/2 items-center md:flex">
           <div className={cn("pointer-events-auto w-full", SWAP, passed ? "visible" : "invisible translate-y-3 scale-95 opacity-0")}>
-            <Suspense fallback={null}>
-              <HeaderSearch id="header-search" />
-            </Suspense>
+            <HeaderSearch id="header-search" />
           </div>
         </div>
 
@@ -107,9 +105,7 @@ export function SiteHeader() {
           onKeyDown={(event) => event.key === "Escape" && closePhone()}
           className="page animate-fade-in pb-3 md:hidden"
         >
-          <Suspense fallback={null}>
-            <HeaderSearch id="header-search-phone" phone />
-          </Suspense>
+          <HeaderSearch id="header-search-phone" phone />
         </div>
       )}
     </header>

@@ -28,7 +28,19 @@ const valueTone: Record<Tone, string> = { neutral: "text-ink", amber: "text-ambe
 const dotTone: Record<Tone, string> = { neutral: "", amber: "bg-amber-ink", red: "bg-red-ink", green: "bg-green-ink" };
 
 /** One cell of the summary strip: the number, then what it counts. */
-function Stat({ label, value, hint, tone = "neutral", onClick }: { label: string; value: string; hint: string; tone?: Tone; onClick: () => void }) {
+function Stat({
+  label,
+  value,
+  hint,
+  tone = "neutral",
+  onClick,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  tone?: Tone;
+  onClick: () => void;
+}) {
   const isNumber = /^\d/.test(value);
   return (
     <button
@@ -38,20 +50,16 @@ function Stat({ label, value, hint, tone = "neutral", onClick }: { label: string
       className="flex min-w-0 items-center gap-3 bg-surface px-4 py-2.5 text-left transition-colors hover:bg-sunken"
     >
       <span
-        className={cn(
-          "shrink-0 font-bold tracking-tight tabular-nums",
-          isNumber ? "text-[1.35rem] leading-none" : "text-[0.95rem]",
-          valueTone[tone],
-        )}
+        className={cn("shrink-0 font-bold tracking-tight tabular-nums", isNumber ? "text-xl leading-none" : "text-base", valueTone[tone])}
       >
         {value}
       </span>
       <span className="min-w-0">
-        <span className="flex items-center gap-1.5 text-[0.82rem] leading-tight font-semibold">
+        <span className="flex items-center gap-1.5 text-sm leading-tight font-semibold">
           {tone !== "neutral" && <span aria-hidden className={cn("size-1.5 shrink-0 rounded-full", dotTone[tone])} />}
           <span className="truncate">{label}</span>
         </span>
-        <span className="block truncate text-[0.75rem] text-ink-muted">{hint}</span>
+        <span className="block truncate text-xs text-ink-muted">{hint}</span>
       </span>
     </button>
   );
@@ -172,7 +180,12 @@ export function AdminView() {
     <>
       <PageHeader title="Admin" description="Every action here is recorded in the audit log." art={shieldArt} />
       <Overview onJump={open} />
-      <div role="tablist" aria-label="Admin sections" onKeyDown={onKeyDown} className="mb-5 flex gap-1 overflow-x-auto border-b border-line">
+      <div
+        role="tablist"
+        aria-label="Admin sections"
+        onKeyDown={onKeyDown}
+        className="mb-5 flex gap-1 overflow-x-auto border-b border-line"
+      >
         {TABS.map((tab, index) => (
           <button
             key={tab.id}
@@ -187,7 +200,7 @@ export function AdminView() {
             tabIndex={index === active ? 0 : -1}
             onClick={() => open({ tab: tab.id })}
             className={cn(
-              "-mb-px border-b-2 px-3.5 py-2.5 text-[0.93rem] font-semibold whitespace-nowrap transition-colors",
+              "-mb-px border-b-2 px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors",
               index === active ? "border-ink text-ink" : "border-transparent text-ink-muted hover:text-ink",
             )}
           >

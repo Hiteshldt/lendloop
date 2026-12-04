@@ -70,11 +70,7 @@ export function LoanDetailView() {
   if (loan === undefined) return <LoanDetailSkeleton />;
   if (loan === null) {
     return (
-      <EmptyState
-        art="signpost"
-        title="We couldn't find that loan"
-        action={<ButtonLink href="/requests">Go to my requests</ButtonLink>}
-      >
+      <EmptyState art="signpost" title="We couldn't find that loan" action={<ButtonLink href="/requests">Go to my requests</ButtonLink>}>
         It may not exist, or it belongs to other members. You can only see loans you&apos;re part of.
       </EmptyState>
     );
@@ -83,10 +79,8 @@ export function LoanDetailView() {
   const toolName = loan.tool?.name ?? "Removed tool";
   const otherName = loan.perspective === "lender" ? loan.borrowerName : loan.lenderName;
   const days = dayCount(loan.startDate, loan.endDate);
-  const backHref =
-    loan.perspective === "lender" ? "/incoming" : loan.perspective === "borrower" ? "/requests" : "/admin";
-  const backLabel =
-    loan.perspective === "lender" ? "Incoming requests" : loan.perspective === "borrower" ? "My requests" : "Admin";
+  const backHref = loan.perspective === "lender" ? "/incoming" : loan.perspective === "borrower" ? "/requests" : "/admin";
+  const backLabel = loan.perspective === "lender" ? "Incoming requests" : loan.perspective === "borrower" ? "My requests" : "Admin";
 
   return (
     <div className="animate-fade-in space-y-4">
@@ -111,7 +105,7 @@ export function LoanDetailView() {
             className="h-20 w-28 shrink-0 rounded-xl ring-1 ring-line sm:h-[5.5rem] sm:w-32"
           />
           <div className="min-w-0">
-            <h1 className="text-[1.35rem] leading-tight">
+            <h1 className="text-xl leading-tight">
               {loan.tool && !loan.tool.isRemoved ? (
                 <Link href={`/tools/${loan.tool._id}`} className="hover:underline">
                   {toolName}
@@ -123,7 +117,7 @@ export function LoanDetailView() {
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
               <PhaseBadge phase={loan.phase} />
               {loan.tool?.area && (
-                <span className="inline-flex items-center gap-1 text-[0.85rem] text-ink-muted">
+                <span className="inline-flex items-center gap-1 text-sm text-ink-muted">
                   <MapPin aria-hidden className="size-3.5" />
                   Pickup around {loan.tool.area}
                 </span>
@@ -133,17 +127,17 @@ export function LoanDetailView() {
         </div>
         <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-1 border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
           <div>
-            <dt className="eyebrow text-ink-muted">Dates</dt>
-            <dd className="mt-0.5 text-[0.92rem] font-semibold">
+            <dt className="text-sm font-semibold text-ink-muted">Dates</dt>
+            <dd className="mt-0.5 text-sm font-semibold">
               {formatRange(loan.startDate, loan.endDate)}
-              <span className="block text-[0.8rem] font-normal text-ink-muted">
+              <span className="block text-sm font-normal text-ink-muted">
                 {days} {days === 1 ? "day" : "days"}
               </span>
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-ink-muted">Lender</dt>
-            <dd className="mt-0.5 text-[0.92rem] font-semibold">
+            <dt className="text-sm font-semibold text-ink-muted">Lender</dt>
+            <dd className="mt-0.5 text-sm font-semibold">
               {loan.perspective === "lender" ? "You" : loan.lenderName}
               {loan.lenderIsTrusted && (
                 <span className="mt-0.5 block">
@@ -153,8 +147,8 @@ export function LoanDetailView() {
             </dd>
           </div>
           <div>
-            <dt className="eyebrow text-ink-muted">Borrower</dt>
-            <dd className="mt-0.5 text-[0.92rem] font-semibold">{loan.perspective === "borrower" ? "You" : loan.borrowerName}</dd>
+            <dt className="text-sm font-semibold text-ink-muted">Borrower</dt>
+            <dd className="mt-0.5 text-sm font-semibold">{loan.perspective === "borrower" ? "You" : loan.borrowerName}</dd>
           </div>
         </dl>
       </header>
@@ -162,9 +156,9 @@ export function LoanDetailView() {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-4">
           {loan.perspective && (
-            <section aria-labelledby="next-heading" className="card flex gap-4 p-5">
+            <section aria-labelledby="next-heading" className="card flex gap-4 p-4 sm:p-5">
               <div className="min-w-0 flex-1">
-                <h2 id="next-heading" className="text-[1.05rem]">
+                <h2 id="next-heading" className="text-lg">
                   What happens next
                 </h2>
                 <p className="mt-1 leading-relaxed">
@@ -205,7 +199,7 @@ export function LoanDetailView() {
           )}
 
           {loan.pickupNote && (
-            <section aria-label="Pickup instructions" className="card flex gap-3 px-5 py-4">
+            <section aria-label="Pickup instructions" className="card flex gap-3 p-4 sm:p-5">
               <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
               <div className="min-w-0">
                 <h2 className="text-base">Pickup instructions</h2>
@@ -215,10 +209,10 @@ export function LoanDetailView() {
           )}
 
           {loan.note && (
-            <section aria-label="Message from the borrower" className="card flex gap-3 px-5 py-4">
+            <section aria-label="Message from the borrower" className="card flex gap-3 p-4 sm:p-5">
               <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-brand-700" />
               <div>
-                <p className="text-[0.85rem] text-ink-muted">
+                <p className="text-sm text-ink-muted">
                   {loan.perspective === "borrower" ? "Your message" : `Message from ${loan.borrowerName}`}
                 </p>
                 <p className="mt-0.5 whitespace-pre-line">{loan.note}</p>
@@ -227,8 +221,8 @@ export function LoanDetailView() {
           )}
         </div>
 
-        <section aria-labelledby="activity-heading" className="card p-5">
-          <h2 id="activity-heading" className="text-[1.05rem]">
+        <section aria-labelledby="activity-heading" className="card p-4 sm:p-5">
+          <h2 id="activity-heading" className="text-lg">
             Activity
           </h2>
           <ol className="mt-4">
@@ -237,9 +231,7 @@ export function LoanDetailView() {
               const failed = entry.kind.endsWith(".failed");
               return (
                 <li key={entry._id} className="relative flex gap-3 pb-4 last:pb-0">
-                  {index < loan.timeline.length - 1 && (
-                    <span aria-hidden className="absolute top-7 bottom-0 left-[0.8rem] w-px bg-line" />
-                  )}
+                  {index < loan.timeline.length - 1 && <span aria-hidden className="absolute top-7 bottom-0 left-[0.8rem] w-px bg-line" />}
                   <span
                     className={cn(
                       "grid size-[1.65rem] shrink-0 place-items-center rounded-full",
@@ -249,10 +241,10 @@ export function LoanDetailView() {
                     <Icon aria-hidden className="size-3.5" />
                   </span>
                   <div className="min-w-0 pt-0.5">
-                    <p className="text-[0.9rem] leading-snug">
+                    <p className="text-sm leading-snug">
                       {timelineSentence(entry, { lender: loan.lenderName, borrower: loan.borrowerName }, loan.perspective)}
                     </p>
-                    <p className="text-[0.8rem] text-ink-muted">
+                    <p className="text-sm text-ink-muted">
                       <time dateTime={new Date(entry.at).toISOString()} title={formatTimestamp(entry.at)}>
                         {formatRelative(entry.at)}
                       </time>

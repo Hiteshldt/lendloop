@@ -13,15 +13,7 @@ type FieldProps = {
   className?: string;
 };
 
-function FieldShell({
-  id,
-  label,
-  hint,
-  error,
-  optional,
-  className,
-  children,
-}: FieldProps & { id: string; children: ReactNode }) {
+function FieldShell({ id, label, hint, error, optional, className, children }: FieldProps & { id: string; children: ReactNode }) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-sm font-semibold text-ink">
@@ -30,12 +22,12 @@ function FieldShell({
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-[0.85rem] text-ink-muted">
+        <p id={`${id}-hint`} className="text-sm text-ink-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-[0.85rem] font-semibold text-red-ink">
+        <p id={`${id}-error`} role="alert" className="text-sm font-semibold text-red-ink">
           {error}
         </p>
       )}
@@ -77,15 +69,7 @@ export function TextArea({ label, hint, error, optional, className, ...props }: 
   );
 }
 
-export function SelectField({
-  label,
-  hint,
-  error,
-  optional,
-  className,
-  children,
-  ...props
-}: FieldProps & ComponentProps<"select">) {
+export function SelectField({ label, hint, error, optional, className, children, ...props }: FieldProps & ComponentProps<"select">) {
   const id = useId();
   return (
     <FieldShell id={id} label={label} hint={hint} error={error} optional={optional} className={className}>

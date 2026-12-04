@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
 import { ArrowRight, BellRing, CalendarCheck, ChevronDown, Search, ShieldCheck } from "lucide-react";
 import { CATEGORY_ART } from "@/components/brand/art";
 import { heroArt } from "@/components/brand/hero-art";
@@ -13,7 +12,6 @@ import { SiteFooter } from "@/components/landing/site-footer";
 import { SiteHeader } from "@/components/landing/site-header";
 import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
-import { Skeleton } from "@/components/ui/states";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import neighborhoodMap from "@/public/art/scenes/neighborhood-map.webp";
 import stepAsk from "@/public/art/steps/ask.webp";
@@ -45,8 +43,8 @@ const LENDER_POINTS = [
 
 function SearchField({ id, className }: { id: string; className?: string }) {
   return (
-    // A plain GET form opens the public results on this page.
-    <form action="/#tool-results" role="search" className={className}>
+    // A plain GET form: Browse reads ?q= and ?category= (visitors sign in first, then land on the results).
+    <form action="/browse" role="search" className={className}>
       <div
         className={
           // One round bar with one soft shadow; everything inside it is round too.
@@ -74,7 +72,7 @@ function SearchField({ id, className }: { id: string; className?: string }) {
             id={`${id}-category`}
             name="category"
             defaultValue=""
-            className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-4 text-[0.95rem] font-semibold text-navy-800 outline-none hover:bg-sunken focus-visible:bg-sunken"
+            className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-4 text-base font-semibold text-navy-800 outline-none hover:bg-sunken focus-visible:bg-sunken"
           >
             <option value="">All categories</option>
             {CATEGORIES.map((category) => (
@@ -96,7 +94,7 @@ function SearchField({ id, className }: { id: string; className?: string }) {
 function SectionTitle({ id, title, link }: { id: string; title: string; link?: { href: string; label: string } }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 id={id} className="text-[1.25rem] leading-tight sm:text-[1.375rem]">
+      <h2 id={id} className="text-xl leading-tight sm:text-title">
         {title}
       </h2>
       {link && (
@@ -141,7 +139,7 @@ export default async function LandingPage() {
             <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
               Your street&apos;s shared toolshed
             </h1>
-            <p className="mx-auto mt-2.5 max-w-xl text-[0.95rem] text-navy-800 sm:text-[1.05rem]">
+            <p className="mx-auto mt-2.5 max-w-xl text-base text-navy-800 sm:text-lg">
               Borrow tools from neighbors for free. Lend yours while they gather dust.
             </p>
             <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
@@ -176,11 +174,7 @@ export default async function LandingPage() {
               <CategoryTiles />
             </section>
 
-            <div id="tool-results" className="scroll-mt-20">
-              <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
-                <HomeListings />
-              </Suspense>
-            </div>
+            <HomeListings />
 
             <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
               <SectionTitle id="how-heading" title="How LendLoop works" />
@@ -252,13 +246,13 @@ export default async function LandingPage() {
                 <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
                   <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
                     <p className="text-sm font-semibold text-brand-700">For lenders</p>
-                    <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
+                    <h2 id="lend-heading" className="mt-1 text-2xl leading-tight sm:text-3xl">
                       Got a ladder gathering dust?
                     </h2>
                     <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
                     <ul className="mt-5 space-y-2.5">
                       {LENDER_POINTS.map(({ icon: Icon, text }) => (
-                        <li key={text} className="flex items-center gap-3 text-[0.95rem]">
+                        <li key={text} className="flex items-center gap-3 text-base">
                           <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
                             <Icon aria-hidden className="size-4" />
                           </span>

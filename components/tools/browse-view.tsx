@@ -67,7 +67,7 @@ function FilterGroup({ title, children }: { title: string; children: ReactNode }
 
 function Check({ checked, onChange, children, count }: { checked: boolean; onChange: () => void; children: ReactNode; count?: number }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 rounded-md py-1 text-[0.9rem] hover:text-brand-700">
+    <label className="flex cursor-pointer items-center gap-2.5 rounded-md py-1 text-sm hover:text-brand-700">
       <input type="checkbox" checked={checked} onChange={onChange} className="size-4 shrink-0 accent-brand-700" />
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {count !== undefined && <span className="text-xs text-ink-muted">{count}</span>}
@@ -174,7 +174,7 @@ function BrowseLayout({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="What do you need? Try “ladder”"
-            className="h-11 w-full rounded-full border border-line-strong bg-surface pr-4 pl-11 text-[0.95rem] hover:border-ink-muted focus-visible:border-brand-700"
+            className="h-11 w-full rounded-full border border-line-strong bg-surface pr-4 pl-11 text-base hover:border-ink-muted focus-visible:border-brand-700"
           />
         </div>
         <ButtonLink href="/listings/new" className="shrink-0 md:ml-auto">
@@ -201,7 +201,7 @@ function BrowseLayout({
                 aria-pressed={filters.category === null}
                 onClick={() => set({ category: null })}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1 text-left text-[0.9rem]",
+                  "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1 text-left text-sm",
                   filters.category === null ? "bg-brand-50 font-semibold text-brand-800" : "hover:bg-sunken",
                 )}
               >
@@ -217,7 +217,7 @@ function BrowseLayout({
                     aria-pressed={active}
                     onClick={() => set({ category: active ? null : c })}
                     className={cn(
-                      "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1 text-left text-[0.9rem]",
+                      "flex w-full items-center gap-2.5 rounded-lg px-1.5 py-1 text-left text-sm",
                       active ? "bg-brand-50 font-semibold text-brand-800" : "hover:bg-sunken",
                     )}
                   >
@@ -273,7 +273,7 @@ function BrowseLayout({
 
         <section aria-label="Results" className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2.5">
-            <p className="text-[0.95rem]" aria-live="polite">
+            <p className="text-base" aria-live="polite">
               {tools === undefined ? (
                 "Loading tools…"
               ) : (
@@ -295,7 +295,7 @@ function BrowseLayout({
                 key={chip.label}
                 type="button"
                 onClick={chip.clear}
-                className="inline-flex h-7 items-center gap-1 rounded-full border border-line bg-surface pr-2 pl-3 text-[0.8rem] font-semibold hover:border-line-strong"
+                className="inline-flex h-7 items-center gap-1 rounded-full border border-line bg-surface pr-2 pl-3 text-sm font-semibold hover:border-line-strong"
               >
                 {chip.label}
                 <X aria-hidden className="size-3.5" />
@@ -303,7 +303,7 @@ function BrowseLayout({
               </button>
             ))}
             {filtered && (
-              <button type="button" onClick={clearAll} className="text-[0.85rem] font-semibold text-brand-700 hover:underline">
+              <button type="button" onClick={clearAll} className="text-sm font-semibold text-brand-700 hover:underline">
                 Clear all
               </button>
             )}
@@ -319,14 +319,14 @@ function BrowseLayout({
                 <SlidersHorizontal aria-hidden className="size-4" />
                 Filters
               </Button>
-              <label htmlFor="browse-sort" className="sr-only sm:not-sr-only sm:text-[0.85rem] sm:text-ink-muted">
+              <label htmlFor="browse-sort" className="sr-only sm:not-sr-only sm:text-sm sm:text-ink-muted">
                 Sort by
               </label>
               <select
                 id="browse-sort"
                 value={sort}
                 onChange={(e) => setSort(e.target.value as Sort)}
-                className="h-9 rounded-lg border border-line-strong bg-surface px-2.5 text-[0.85rem] font-semibold hover:border-ink-muted"
+                className="h-9 rounded-lg border border-line-strong bg-surface px-2.5 text-sm font-semibold hover:border-ink-muted"
               >
                 <option value="relevance">{term ? "Best match" : "Newest first"}</option>
                 <option value="available">Available first</option>
@@ -384,7 +384,7 @@ export function BrowseSkeleton() {
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading tools…</span>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 className="shrink-0 text-[1.5rem] leading-none">Browse tools</h1>
+        <h1 className="shrink-0 text-2xl leading-none">Browse tools</h1>
         <Skeleton className="order-last h-11 w-full rounded-full md:order-none md:w-auto md:max-w-xl md:flex-1" />
         <Skeleton className="ml-auto h-11 w-32 rounded-lg" />
       </div>

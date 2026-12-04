@@ -17,7 +17,7 @@ export async function AuthFrame({ title, children }: { title: string; children: 
           <Link href="/" aria-label="LendLoop home" className="inline-block">
             <Wordmark />
           </Link>
-          <p className="mt-12 max-w-md text-[2rem] leading-tight font-bold tracking-[-0.02em]">
+          <p className="mt-12 max-w-md text-3xl leading-tight font-bold tracking-[-0.02em]">
             Borrow what you need.
             <br />
             Lend what you don&apos;t.
@@ -43,7 +43,7 @@ export async function AuthFrame({ title, children }: { title: string; children: 
         <Link href="/" aria-label="LendLoop home" className="lg:hidden">
           <Wordmark />
         </Link>
-        <h1 className="text-center text-[1.5rem] leading-tight">{title}</h1>
+        <h1 className="text-center text-2xl leading-tight">{title}</h1>
         {children}
       </main>
     </div>

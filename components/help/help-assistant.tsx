@@ -168,7 +168,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
               <p id={titleId} className="font-semibold">
                 LendLoop help
               </p>
-              <p className="text-[0.8rem] text-ink-muted">Quick answers to common questions</p>
+              <p className="text-sm text-ink-muted">Quick answers to common questions</p>
             </div>
             {entries.length > 0 && (
               <button
@@ -205,7 +205,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
                             key={link.href}
                             href={link.href}
                             onClick={() => setOpen(false)}
-                            className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[0.8rem] font-semibold text-brand-700 ring-1 ring-brand-200 hover:ring-brand-700"
+                            className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:ring-brand-700"
                           >
                             {link.label} <ArrowRight aria-hidden className="size-3.5" />
                           </Link>
@@ -223,9 +223,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           <div className="max-h-[45%] shrink-0 overflow-y-auto overscroll-contain border-t border-line bg-canvas px-4 py-3">
             {remaining.length > 0 ? (
               <>
-                <p className="mb-2 text-[0.8rem] font-semibold text-ink-muted">
-                  {entries.length ? "Ask something else" : "Common questions"}
-                </p>
+                <p className="mb-2 text-sm font-semibold text-ink-muted">{entries.length ? "Ask something else" : "Common questions"}</p>
                 {/* After the first answer the questions fold into one sideways-scrolling row, leaving the thread room. */}
                 <ul className={cn("flex gap-2", entries.length ? "-mx-4 overflow-x-auto overscroll-x-contain px-4 pb-1" : "flex-wrap")}>
                   {remaining.map((topic) => (
@@ -235,7 +233,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
                         data-chip
                         onClick={() => ask(topic)}
                         className={cn(
-                          "rounded-full border border-brand-200 bg-surface px-3 py-1.5 text-left text-[0.85rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50",
+                          "rounded-full border border-brand-200 bg-surface px-3 py-1.5 text-left text-sm font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50",
                           entries.length > 0 && "whitespace-nowrap",
                         )}
                       >
@@ -246,7 +244,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
                 </ul>
               </>
             ) : (
-              <p className="text-[0.85rem] text-ink-muted">
+              <p className="text-sm text-ink-muted">
                 That&apos;s everything I know.{" "}
                 <Link href="/#how-it-works" onClick={() => setOpen(false)} className="font-semibold text-brand-700 hover:underline">
                   See how it works
@@ -289,7 +287,7 @@ function Bubble({ from, children }: { from: "bot" | "you"; children: React.React
       {from === "bot" && <Image src={helper} alt="" sizes="28px" className="mb-0.5 size-6 shrink-0 object-contain" />}
       <p
         className={cn(
-          "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.9rem] leading-relaxed",
+          "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed",
           from === "bot" ? "rounded-bl-md bg-sunken text-ink" : "rounded-br-md bg-brand-700 text-white",
         )}
       >

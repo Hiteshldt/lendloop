@@ -44,8 +44,8 @@ export function EmptyState({
           </span>
         )
       )}
-      <h3 className="text-[1.125rem] leading-tight">{title}</h3>
-      {children && <div className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink-muted">{children}</div>}
+      <h3 className="text-lg leading-tight">{title}</h3>
+      {children && <div className="mt-2 max-w-md text-base leading-relaxed text-ink-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -96,7 +96,7 @@ export function Notice({
   };
   const iconTones = { info: "text-blue-ink", warning: "", danger: "", success: "" };
   return (
-    <div className={cn("flex gap-3 rounded-xl border px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
+    <div className={cn("flex gap-3 rounded-xl border px-4 py-3 text-sm leading-relaxed", tones[tone], className)}>
       {Icon && <Icon aria-hidden className={cn("mt-0.5 size-4.5 shrink-0", iconTones[tone])} />}
       <div>
         {title && <p className="font-semibold">{title}</p>}
@@ -133,11 +133,11 @@ export function PageHeader({
           />
         )}
         <div>
-          <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
+          <h1 className="text-2xl leading-tight sm:text-page">
             {title}
             {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
           </h1>
-          {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
+          {description && <p className="mt-1 max-w-2xl text-base text-ink-muted">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
@@ -149,10 +149,10 @@ export function PageHeader({
 export function SectionHeading({ title, count, children }: { title: string; count?: number; children?: ReactNode }) {
   return (
     <div className="mb-3 flex items-baseline justify-between gap-4">
-      <h2 className="text-[1.125rem]">
+      <h2 className="text-lg">
         {title}
         {typeof count === "number" && (
-          <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand-100 px-1.5 py-0.5 align-[0.1em] text-[0.75rem] font-semibold tracking-normal text-brand-700">
+          <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand-100 px-1.5 py-0.5 align-[0.1em] text-xs font-semibold tracking-normal text-brand-700">
             {count}
           </span>
         )}

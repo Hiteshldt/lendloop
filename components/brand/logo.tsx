@@ -4,16 +4,26 @@ import loop from "@/public/art/brand/loop.webp";
 
 /**
  * "LendLoop" set in type, with the clay loop standing in for the "oo". The
- * letters stay sharp at any size; size it with a text-* class. Screen readers
- * hear the name once.
+ * letters stay sharp at any size. Screen readers hear the name once.
+ * `header` is a touch smaller on phones. Its size is an option, not a class,
+ * so it can't clash with the default (see lib/cn.ts).
  */
-export function Wordmark({ className, tone = "dark" }: { className?: string; tone?: "dark" | "light" }) {
+export function Wordmark({
+  className,
+  tone = "dark",
+  size = "default",
+}: {
+  className?: string;
+  tone?: "dark" | "light";
+  size?: "default" | "header";
+}) {
   return (
     <span
       role="img"
       aria-label="LendLoop"
       className={cn(
-        "inline-flex items-baseline text-[1.6rem] leading-none font-extrabold tracking-[-0.045em] select-none",
+        "inline-flex items-baseline leading-none font-extrabold tracking-[-0.045em] select-none",
+        size === "header" ? "text-[1.45rem] sm:text-[1.6rem]" : "text-[1.6rem]",
         tone === "dark" ? "text-navy-900" : "text-white",
         className,
       )}

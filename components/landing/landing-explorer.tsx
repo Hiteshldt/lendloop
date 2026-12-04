@@ -22,12 +22,13 @@ const TILE =
   "hover:shadow-[0_12px_24px_-14px_rgb(23_23_56/0.35)]";
 
 /** The object leans in a little on hover, like picking it up. */
-const LIFT = "transition duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none";
+const LIFT =
+  "transition duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none";
 
 /** Tile labels have little room; the full name stays in Browse. */
 const SHORT_LABELS: Partial<Record<ToolCategory, string>> = { camping: "Camping" };
 
-/** Category links open the public preview filtered to that category. */
+/** Each tile opens Browse filtered to its category (visitors sign in first). */
 export function CategoryTiles() {
   const tools = useQuery(api.tools.listPublic, {});
   const counts = useMemo(() => {
@@ -43,7 +44,7 @@ export function CategoryTiles() {
         return (
           <li key={value}>
             {/* Side by side on small screens; stacked in one row of eight on wide ones, so labels never cut. */}
-            <Link href={`/?category=${value}#tool-results`} className={cn(TILE, "lg:flex-col lg:gap-2 lg:p-2 lg:pb-2.5 lg:text-center")}>
+            <Link href={`/browse?category=${value}`} className={cn(TILE, "lg:flex-col lg:gap-2 lg:p-2 lg:pb-2.5 lg:text-center")}>
               <CategoryArt
                 category={value}
                 sizes="(min-width: 1024px) 180px, 56px"
@@ -51,7 +52,7 @@ export function CategoryTiles() {
                 imageClassName={cn(LIFT, "p-[12%] lg:p-[10%]")}
               />
               <span className="min-w-0 lg:w-full">
-                <span className="block truncate text-[0.9rem] font-semibold">{SHORT_LABELS[value] ?? CATEGORY_LABELS[value]}</span>
+                <span className="block truncate text-sm font-semibold">{SHORT_LABELS[value] ?? CATEGORY_LABELS[value]}</span>
                 <span className="block h-4 text-xs text-ink-muted">
                   {tools === undefined ? null : count === 0 ? "None yet" : `${count} listed`}
                 </span>

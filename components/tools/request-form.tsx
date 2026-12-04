@@ -36,8 +36,8 @@ function validate({ start, end }: Selection, booked: Range[]): string | null {
 function DateBox({ label, value, active }: { label: string; value: string; active: boolean }) {
   return (
     <div className={cn("rounded-lg border px-3 py-1.5", active ? "border-brand-700 ring-1 ring-brand-700" : "border-line-strong/60")}>
-      <p className="text-[0.72rem] font-semibold text-ink-muted">{label}</p>
-      <p className={cn("text-[0.92rem] font-semibold", !value && "font-normal text-ink-muted")}>{value ? formatDay(value) : "Choose a day"}</p>
+      <p className="text-xs font-semibold text-ink-muted">{label}</p>
+      <p className={cn("text-sm font-semibold", !value && "font-normal text-ink-muted")}>{value ? formatDay(value) : "Choose a day"}</p>
     </div>
   );
 }
@@ -108,7 +108,7 @@ export function RequestForm({
             setServerError(null);
           }}
         />
-        <div className="mt-2 flex min-h-6 items-center justify-between gap-3 text-[0.85rem]" aria-live="polite">
+        <div className="mt-2 flex min-h-6 items-center justify-between gap-3 text-sm" aria-live="polite">
           {shownProblem ? (
             <p role="alert" className="font-semibold text-red-ink">
               {shownProblem}
@@ -119,7 +119,9 @@ export function RequestForm({
             </p>
           ) : (
             <p className="text-ink-muted">
-              {dates.start ? "Now pick the return day." : `Up to ${LIMITS.maxLoanDays} days, starting within ${LIMITS.maxAdvanceDays} days.`}
+              {dates.start
+                ? "Now pick the return day."
+                : `Up to ${LIMITS.maxLoanDays} days, starting within ${LIMITS.maxAdvanceDays} days.`}
             </p>
           )}
           {dates.start && (
@@ -148,7 +150,7 @@ export function RequestForm({
         <Send aria-hidden className="size-4" />
         Send request
       </Button>
-      <p className="text-center text-[0.8rem] text-ink-muted">Nothing is booked until {ownerName} approves.</p>
+      <p className="text-center text-sm text-ink-muted">Nothing is booked until {ownerName} approves.</p>
     </form>
   );
 }

@@ -18,7 +18,13 @@ export function ToolGallery({ name, category, photos }: { name: string; category
   const current = photos[Math.min(index, photos.length - 1)];
 
   if (!current) {
-    return <ToolVisual category={category} sizes="(min-width: 1024px) 55vw, 100vw" className="aspect-[16/10] max-h-[30rem] w-full rounded-xl border border-line" />;
+    return (
+      <ToolVisual
+        category={category}
+        sizes="(min-width: 1024px) 55vw, 100vw"
+        className="aspect-[16/10] max-h-[30rem] w-full rounded-xl border border-line"
+      />
+    );
   }
 
   const many = photos.length > 1;
@@ -53,7 +59,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
             >
               <ChevronRight aria-hidden className="size-5" />
             </button>
-            <span className="absolute right-3 bottom-3 rounded-full bg-navy-900/80 px-2 py-0.5 text-[0.75rem] font-semibold text-white">
+            <span className="absolute right-3 bottom-3 rounded-full bg-navy-900/80 px-2 py-0.5 text-xs font-semibold text-white">
               {index + 1} / {photos.length}
             </span>
           </>

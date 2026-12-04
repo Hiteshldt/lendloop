@@ -16,6 +16,8 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/status-badge";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
 import helperArt from "@/public/art/spots/helper.webp";
+import { LIST, LIST_META, LIST_ROW, LIST_THUMB, LIST_TITLE } from "@/components/ui/list";
+import { cn } from "@/lib/cn";
 import { ToolVisual } from "./tool-visual";
 
 export function MyListingsView() {
@@ -54,7 +56,7 @@ export function MyListingsView() {
       ) : (
         // One row per listing, the full width of the page: the tool, then where it stands, then its buttons.
         // Phones stack the three; tablets put the buttons beside the tool and the status underneath.
-        <ul className="grid gap-3">
+        <ul className={LIST}>
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
@@ -62,16 +64,16 @@ export function MyListingsView() {
             return (
               <li
                 key={tool._id}
-                className={
-                  "card grid items-center gap-x-6 gap-y-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-4 " +
-                  "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto]"
-                }
+                className={cn(
+                  LIST_ROW,
+                  "grid items-center gap-x-6 gap-y-3 sm:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto]",
+                )}
               >
-                <Link href={`/tools/${tool._id}`} className="group flex min-w-0 items-center gap-4 rounded-xl">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="size-16 shrink-0 rounded-xl sm:size-20" />
+                <Link href={`/tools/${tool._id}`} className="group flex min-w-0 items-center gap-3 rounded-lg">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} sizes="48px" className={LIST_THUMB} />
                   <div className="min-w-0">
-                    <p className="truncate font-semibold group-hover:underline">{tool.name}</p>
-                    <p className="mt-0.5 truncate text-sm text-ink-muted">
+                    <p className={cn(LIST_TITLE, "truncate group-hover:underline")}>{tool.name}</p>
+                    <p className={cn(LIST_META, "truncate")}>
                       {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
                       {tool.area && ` · ${tool.area}`}
                     </p>
@@ -114,14 +116,14 @@ export function MyListingsView() {
                   {!tool.area && (
                     <Link
                       href={`/listings/${tool._id}/edit`}
-                      className="flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
+                      className="flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-sm font-semibold text-amber-ink hover:underline"
                     >
                       <MapPin aria-hidden className="size-3.5" />
                       Add a pickup area so neighbors know where it is
                     </Link>
                   )}
                   {blocked && (
-                    <p id={`blocked-${tool._id}`} className="flex items-start gap-1.5 text-[0.82rem] text-ink-muted">
+                    <p id={`blocked-${tool._id}`} className="flex items-start gap-1.5 text-sm text-ink-muted">
                       <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
                       {lentOut ? "You can remove it once it's marked as returned." : "Cancel the upcoming loan before removing it."}
                     </p>
@@ -160,9 +162,9 @@ export function MyListingsView() {
           <h2 id="removed-heading" className="sr-only">
             Removed listings
           </h2>
-          <ul className="card divide-y divide-line overflow-hidden">
+          <ul className={LIST}>
             {data.removed.map((tool) => (
-              <li key={tool._id} className="px-4 py-3 sm:px-5">
+              <li key={tool._id} className={LIST_ROW}>
                 <span className="font-medium">{tool.name}</span>
                 <span className="ml-2 text-sm text-ink-muted">
                   {tool.removedBy === "admin"

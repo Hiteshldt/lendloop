@@ -71,14 +71,13 @@ export function AutomationPanel() {
         <SectionHeading title="Configuration" />
         {!connected && (
           <Notice title="n8n isn't connected to this deployment" className="mb-3">
-            Loans still work, but no emails or reminders go out, and each event waits here as &ldquo;Gave up&rdquo; until n8n is
-            connected and you press Retry. To see the automation working, run LendLoop locally with n8n (README, &ldquo;Run it
-            locally&rdquo;).
+            Loans still work, but no emails or reminders go out, and each event waits here as &ldquo;Gave up&rdquo; until n8n is connected
+            and you press Retry. To see the automation working, run LendLoop locally with n8n (README, &ldquo;Run it locally&rdquo;).
           </Notice>
         )}
         <ul className="grid gap-2 sm:grid-cols-2">
           {config.map((item) => (
-            <li key={item.label} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-[0.9rem]">
+            <li key={item.label} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-sm">
               {item.ok ? (
                 <CircleCheck aria-hidden className="size-4 text-green-ink" />
               ) : (
@@ -99,11 +98,11 @@ export function AutomationPanel() {
             Run reminders now
           </Button>
         </SectionHeading>
-        <p className="mb-3 max-w-3xl text-[0.92rem] text-ink-muted">
+        <p className="mb-3 max-w-3xl text-sm text-ink-muted">
           Daily at 09:00. At most one reminder per loan per day, so running it again is safe. n8n errors show up here too.
         </p>
         {overview.runs.length === 0 ? (
-          <p className="card px-4 py-4 text-ink-muted">No runs recorded yet.</p>
+          <p className="card px-4 py-3 text-sm text-ink-muted sm:px-5">No runs recorded yet.</p>
         ) : (
           <Table caption="Workflow runs" head={["Started", "Workflow", "Trigger", "Status", "Eligible", "Sent", "Failed", "Skipped"]}>
             {overview.runs.map((run) => (
@@ -135,17 +134,17 @@ export function AutomationPanel() {
 
       <section aria-label="Loan events">
         <SectionHeading title="Loan events sent to n8n" />
-        <p className="mb-3 max-w-3xl text-[0.92rem] text-ink-muted">
+        <p className="mb-3 max-w-3xl text-sm text-ink-muted">
           Saved first, then sent with retries (30s, 2m, 10m, 30m, 2h). Events that still fail stay here to retry.
         </p>
         {overview.events.length === 0 ? (
-          <p className="card px-4 py-4 text-ink-muted">No events yet.</p>
+          <p className="card px-4 py-3 text-sm text-ink-muted sm:px-5">No events yet.</p>
         ) : (
           <Table caption="Loan events" head={["When", "Event", "Tool", "Status", "Attempts", "Details", ""]}>
             {overview.events.map((event) => (
               <tr key={event._id}>
                 <Td className="whitespace-nowrap">{formatRelative(event._creationTime)}</Td>
-                <Td className="font-mono text-[0.82rem]">{event.type}</Td>
+                <Td className="font-mono text-sm">{event.type}</Td>
                 <Td>
                   <Link href={`/loans/${event.loanId}`} className="text-brand-700 hover:underline">
                     {event.toolName}
@@ -155,7 +154,7 @@ export function AutomationPanel() {
                   <Badge tone={eventStatus[event.status].tone}>{eventStatus[event.status].label}</Badge>
                 </Td>
                 <Td>{event.attempts}</Td>
-                <Td className="max-w-xs text-[0.85rem] text-ink-muted">
+                <Td className="max-w-xs text-sm text-ink-muted">
                   {event.lastError ?? (event.deliveredAt ? `HTTP ${event.lastHttpStatus}` : "—")}
                   {event.status === "pending" && event.nextAttemptAt && event.attempts > 0 && (
                     <span className="block">Next attempt {formatRelative(event.nextAttemptAt)}</span>

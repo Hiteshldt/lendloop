@@ -26,19 +26,6 @@ describe("public data", () => {
     expect(Object.keys(tools[0]).sort()).toEqual(["category", "name"]);
   });
 
-  it("searches public listings by name and category without exposing hidden listings", async () => {
-    const t = setup();
-    const owner = await createUser(t, "owner");
-    await createTool(t, owner.id, { name: "Cordless drill" });
-    await createTool(t, owner.id, { name: "Drill bit set", category: "hand_tools" });
-    const hidden = await createTool(t, owner.id, { name: "Hammer drill" });
-    await t.run((ctx) => ctx.db.patch(hidden, { status: "in_review" }));
-
-    expect(await t.query(api.tools.listPublic, { search: "drill", category: "power_tools" })).toEqual([
-      { name: "Cordless drill", category: "power_tools" },
-    ]);
-  });
-
   it("shows visitors only the name and category of hand-picked listings that are live", async () => {
     const t = setup();
     const admin = await createUser(t, "admin", { role: "admin" });
@@ -71,10 +58,7 @@ describe("public data", () => {
     await expectAppError(t.query(api.tools.browse, {}), "UNAUTHENTICATED");
     await expectAppError(t.query(api.loans.myRequests, {}), "UNAUTHENTICATED");
     await expectAppError(t.mutation(api.tools.create, listing), "UNAUTHENTICATED");
-    await expectAppError(
-      t.mutation(api.loans.request, { toolId, startDate: TODAY, endDate: TODAY }),
-      "UNAUTHENTICATED",
-    );
+    await expectAppError(t.mutation(api.loans.request, { toolId, startDate: TODAY, endDate: TODAY }), "UNAUTHENTICATED");
   });
 });
 
@@ -197,7 +181,9 @@ describe("roles", () => {
 
     const paginationOpts = { cursor: null, numItems: 10 };
     expect((await admin.as.query(api.admin.listLoans, { status: "active", paginationOpts })).page.map((row) => row._id)).toEqual([active]);
-    expect((await admin.as.query(api.admin.listLoans, { status: "overdue", paginationOpts })).page.map((row) => row._id)).toEqual([overdue]);
+    expect((await admin.as.query(api.admin.listLoans, { status: "overdue", paginationOpts })).page.map((row) => row._id)).toEqual([
+      overdue,
+    ]);
   });
 
   it("doesn't let a user pass a role or trust flag when creating their profile", async () => {
@@ -219,10 +205,7 @@ describe("roles", () => {
     const toolId = await createTool(t, other.id);
     await expectAppError(user.as.mutation(api.admin.removeListing, { toolId, reason: "spam" }), "FORBIDDEN");
     await expectAppError(user.as.mutation(api.admin.setTrustedLender, { userId: user.id, trusted: true }), "FORBIDDEN");
-    await expectAppError(
-      user.as.query(api.admin.listLoans, { paginationOpts: { numItems: 10, cursor: null } }),
-      "FORBIDDEN",
-    );
+    await expectAppError(user.as.query(api.admin.listLoans, { paginationOpts: { numItems: 10, cursor: null } }), "FORBIDDEN");
     await expectAppError(user.as.query(api.admin.automationOverview, {}), "FORBIDDEN");
     await expectAppError(user.as.action(api.admin.triggerReminderRun, {}), "FORBIDDEN");
   });
@@ -244,7 +227,10 @@ describe("roles", () => {
     await createUser(t, "future-admin");
     await t.mutation(internal.users.setRole, { email: "future-admin@example.com", role: "admin" });
     const user = await t.run((ctx) =>
-      ctx.db.query("users").withIndex("by_email", (q) => q.eq("email", "future-admin@example.com")).unique(),
+      ctx.db
+        .query("users")
+        .withIndex("by_email", (q) => q.eq("email", "future-admin@example.com"))
+        .unique(),
     );
     expect(user?.role).toBe("admin");
   });
@@ -258,13 +244,28 @@ describe("admin moderation", () => {
     const borrower = await createUser(t, "borrower");
     const toolId = await createTool(t, owner.id);
     const active = await insertLoan(t, {
-      toolId, lenderId: owner.id, borrowerId: borrower.id, startDate: "2026-06-14", endDate: "2026-06-16", status: "approved",
+      toolId,
+      lenderId: owner.id,
+      borrowerId: borrower.id,
+      startDate: "2026-06-14",
+      endDate: "2026-06-16",
+      status: "approved",
     });
     const upcoming = await insertLoan(t, {
-      toolId, lenderId: owner.id, borrowerId: borrower.id, startDate: "2026-06-20", endDate: "2026-06-21", status: "approved",
+      toolId,
+      lenderId: owner.id,
+      borrowerId: borrower.id,
+      startDate: "2026-06-20",
+      endDate: "2026-06-21",
+      status: "approved",
     });
     const pending = await insertLoan(t, {
-      toolId, lenderId: owner.id, borrowerId: borrower.id, startDate: "2026-06-25", endDate: "2026-06-26", status: "pending",
+      toolId,
+      lenderId: owner.id,
+      borrowerId: borrower.id,
+      startDate: "2026-06-25",
+      endDate: "2026-06-26",
+      status: "pending",
     });
 
     await expectAppError(admin.as.mutation(api.admin.removeListing, { toolId, reason: "" }), "INVALID_INPUT");
@@ -290,7 +291,12 @@ describe("admin moderation", () => {
     const borrower = await createUser(t, "borrower");
     const toolId = await createTool(t, owner.id);
     await insertLoan(t, {
-      toolId, lenderId: owner.id, borrowerId: borrower.id, startDate: "2026-06-14", endDate: "2026-06-16", status: "approved",
+      toolId,
+      lenderId: owner.id,
+      borrowerId: borrower.id,
+      startDate: "2026-06-14",
+      endDate: "2026-06-16",
+      status: "approved",
     });
     await expectAppError(owner.as.mutation(api.tools.remove, { toolId }), "CONFLICT");
   });

@@ -59,6 +59,16 @@
   --color-gray-ink: #4a4c63;
   --color-gray-line: #cdd1df;
 
+  /*
+   * Type scale. Pages use Tailwind's text-xs (labels), text-sm (secondary
+   * text), text-base (main text) and text-lg (card titles), plus these two
+   * for headings. Only the hero and the wordmark have sizes of their own.
+   */
+  --text-title: 1.375rem; /* section titles on wider screens (text-xl on phones) */
+  --text-title--line-height: 1.2;
+  --text-page: 1.75rem; /* page titles on wider screens (text-2xl on phones) */
+  --text-page--line-height: 1.15;
+
   /* A slow bob for the clay objects. Turned off with the OS "reduce motion" setting (see the end of this file). */
   --animate-float: float 7s ease-in-out infinite;
   @keyframes float {
@@ -144,11 +154,6 @@
     animation: fade-in 180ms ease-out both;
   }
   /* Small field label, e.g. "Dates" above a loan's dates. Sentence case like the rest of the site. */
-  .eyebrow {
-    font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 600;
-  }
 }
 
 @keyframes fade-in {

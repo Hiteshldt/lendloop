@@ -92,14 +92,14 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex h-16 flex-col items-center justify-center gap-1 text-[0.72rem] font-semibold",
+                    "relative flex h-16 flex-col items-center justify-center gap-1 text-xs font-semibold",
                     active ? "text-brand-700" : "text-ink-muted",
                   )}
                 >
                   {active && <span aria-hidden className="absolute inset-x-4 top-0 h-[3px] rounded-b bg-brand-700" />}
                   <Icon aria-hidden className="size-5" strokeWidth={1.8} />
                   {link.short}
-                  {badge(link, "absolute top-1.5 left-1/2 ml-2.5 min-w-[1.1rem] text-[0.65rem] leading-[1.1rem]")}
+                  {badge(link, "absolute top-1.5 left-1/2 ml-2.5 min-w-[1.1rem] text-xs leading-[1.1rem]")}
                 </Link>
               </li>
             );
@@ -120,7 +120,7 @@ function NavLinks({ pathname, variant }: { pathname: string | null; variant: Var
                 href={link.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative inline-flex h-16 items-center gap-2 px-3 text-[0.95rem] font-semibold whitespace-nowrap transition-colors",
+                  "relative inline-flex h-16 items-center gap-2 px-3 text-base font-semibold whitespace-nowrap transition-colors",
                   "after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t after:bg-brand-700 after:transition-opacity",
                   active ? "text-ink after:opacity-100" : "text-ink-muted after:opacity-0 hover:text-ink",
                 )}
@@ -149,7 +149,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
           <div className="page flex h-14 items-center gap-6 sm:h-16">
             <Link href="/" aria-label="LendLoop home" className="shrink-0">
-              <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
+              <Wordmark size="header" />
             </Link>
             <div className="min-w-0 flex-1">
               <Suspense fallback={<NavLinks pathname={null} variant="top" />}>

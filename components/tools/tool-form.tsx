@@ -83,8 +83,8 @@ function Section({ n, title, aside, children }: { n: number; title: string; asid
   return (
     <section aria-labelledby={`section-${n}`} className="card p-4 sm:p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
-        <h2 id={`section-${n}`} className="flex items-center gap-2 text-[1rem]">
-          <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-[0.75rem] font-bold text-white">{n}</span>
+        <h2 id={`section-${n}`} className="flex items-center gap-2 text-base">
+          <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white">{n}</span>
           {title}
         </h2>
         {aside}
@@ -104,7 +104,7 @@ const notChosen = "border-line hover:border-line-strong";
 function FieldError({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 text-[0.85rem] font-semibold text-red-ink">
+    <p id={id} role="alert" className="mt-1.5 text-sm font-semibold text-red-ink">
       {children}
     </p>
   );
@@ -335,7 +335,7 @@ export function ToolForm({
               n={1}
               title="Photos"
               aside={
-                <span className="text-[0.8rem] text-ink-muted">
+                <span className="text-sm text-ink-muted">
                   Optional · {photos.length}/{maxPhotos}
                 </span>
               }
@@ -371,7 +371,7 @@ export function ToolForm({
                       <span className="block font-semibold">
                         {preparing ? "Preparing your photos…" : dragging ? "Drop them here" : `Add up to ${maxPhotos} photos`}
                       </span>
-                      <span id={`${ids}-photo-hint`} className="block text-[0.85rem] text-ink-muted">
+                      <span id={`${ids}-photo-hint`} className="block text-sm text-ink-muted">
                         Drag them here or click. The first one is the cover.
                       </span>
                     </span>
@@ -387,7 +387,7 @@ export function ToolForm({
                           className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-line"
                         />
                         {index === 0 ? (
-                          <span className="absolute bottom-1 left-1 rounded-full bg-navy-900/85 px-1.5 py-px text-[0.7rem] font-semibold text-white">
+                          <span className="absolute bottom-1 left-1 rounded-full bg-navy-900/85 px-1.5 py-px text-xs font-semibold text-white">
                             Cover
                           </span>
                         ) : (
@@ -418,7 +418,7 @@ export function ToolForm({
                           type="button"
                           onClick={() => fileInput.current?.click()}
                           disabled={preparing}
-                          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong/60 bg-sunken text-[0.8rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50"
+                          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong/60 bg-sunken text-sm font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50"
                         >
                           <ImagePlus aria-hidden className={cn("size-4.5", preparing && "animate-pulse")} />
                           {preparing ? "Preparing…" : "Add"}
@@ -428,13 +428,13 @@ export function ToolForm({
                   </ul>
                 )}
               </div>
-              <p className="mt-2 text-[0.8rem] text-ink-muted">
+              <p className="mt-2 text-sm text-ink-muted">
                 {photos.length === 0
                   ? "No photo? Members see the clay picture for its category."
                   : "Resized and compressed on your device. Location data is removed."}
               </p>
               {photoError && (
-                <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
+                <p role="alert" className="mt-1 text-sm font-semibold text-red-ink">
                   {photoError}
                 </p>
               )}
@@ -468,7 +468,7 @@ export function ToolForm({
                           className="sr-only"
                         />
                         <CategoryArt category={c} sizes="32px" className="size-7 shrink-0 rounded-full" imageClassName="p-[12%]" />
-                        <span className="text-[0.84rem] font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
+                        <span className="text-sm font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
                       </label>
                     ))}
                   </div>
@@ -497,8 +497,8 @@ export function ToolForm({
                           {values.condition === c && <span className="size-2 rounded-full bg-brand-700" />}
                         </span>
                         <span className="min-w-0">
-                          <span className="block text-[0.9rem] leading-snug font-semibold">{CONDITION_LABELS[c]}</span>
-                          <span className="block text-[0.8rem] leading-snug text-ink-muted">{CONDITION_HINTS[c]}</span>
+                          <span className="block text-sm leading-snug font-semibold">{CONDITION_LABELS[c]}</span>
+                          <span className="block text-sm leading-snug text-ink-muted">{CONDITION_HINTS[c]}</span>
                         </span>
                       </label>
                     ))}
@@ -542,11 +542,11 @@ export function ToolForm({
                   >
                     <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
                   </div>
-                  <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.8rem] text-ink-muted">
+                  <p id={`${ids}-map-hint`} className="mt-1.5 text-sm text-ink-muted">
                     Click near you, or focus the map, pan with the arrow keys, and select its center. Only an approximate area is saved.
                   </p>
                   {(errors.point || locateError) && (
-                    <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
+                    <p role="alert" className="mt-1 text-sm font-semibold text-red-ink">
                       {errors.point ?? locateError}
                     </p>
                   )}
@@ -591,7 +591,7 @@ export function ToolForm({
 
           <div className="card space-y-3 p-4">
             <div>
-              <p className="flex items-baseline justify-between text-[0.9rem] font-semibold">
+              <p className="flex items-baseline justify-between text-sm font-semibold">
                 {doneCount === checklist.length
                   ? toolId
                     ? "Ready to save"
@@ -599,13 +599,13 @@ export function ToolForm({
                   : toolId
                     ? "Before you save"
                     : "Before you publish"}
-                <span className="text-[0.8rem] font-normal text-ink-muted">
+                <span className="text-sm font-normal text-ink-muted">
                   {doneCount}/{checklist.length}
                 </span>
               </p>
               <ul className="mt-2 space-y-1.5">
                 {checklist.map((item) => (
-                  <li key={item.label} className="flex items-center gap-2 text-[0.85rem]">
+                  <li key={item.label} className="flex items-center gap-2 text-sm">
                     <span
                       className={cn(
                         "grid size-4.5 shrink-0 place-items-center rounded-full",
@@ -624,7 +624,7 @@ export function ToolForm({
             </div>
 
             {manualReview && contentChanged && (
-              <p className="rounded-lg bg-amber-tint px-3 py-2 text-[0.8rem] leading-snug text-amber-ink">
+              <p className="rounded-lg bg-amber-tint px-3 py-2 text-sm leading-snug text-amber-ink">
                 {toolId
                   ? "Saving these changes sends the listing back for an admin's review."
                   : "An admin checks new listings before they appear in Browse."}
@@ -640,7 +640,7 @@ export function ToolForm({
               </ButtonLink>
             </div>
 
-            <p className="flex items-start gap-2 border-t border-line pt-3 text-[0.8rem] leading-snug text-ink-muted">
+            <p className="flex items-start gap-2 border-t border-line pt-3 text-sm leading-snug text-ink-muted">
               <ShieldCheck aria-hidden className="mt-px size-4 shrink-0 text-brand-700" />
               Members see your first name and last initial, never your email.
             </p>

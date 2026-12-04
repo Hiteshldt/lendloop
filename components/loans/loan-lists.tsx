@@ -4,7 +4,9 @@ import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
 import type { LoanPhase, Perspective } from "@/convex/lib/lifecycle";
 import { ButtonLink } from "@/components/ui/button";
+import { LIST, LIST_ROW } from "@/components/ui/list";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
+import { cn } from "@/lib/cn";
 import { LoanRow, type LoanRowData } from "./loan-row";
 import calendarArt from "@/public/art/spots/calendar.webp";
 import handoffArt from "@/public/art/spots/handoff.webp";
@@ -21,9 +23,9 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
           <section key={group.title} aria-label={group.title}>
             <SectionHeading title={group.title} count={items.length} />
             {items.length === 0 ? (
-              <p className="card px-4 py-3 text-[0.92rem] text-ink-muted">{group.emptyHint}</p>
+              <p className={cn("card text-sm text-ink-muted", LIST_ROW)}>{group.emptyHint}</p>
             ) : (
-              <ul className="grid gap-3">
+              <ul className={LIST}>
                 {items.map((loan) => (
                   <LoanRow key={loan._id} loan={loan} perspective={perspective} />
                 ))}

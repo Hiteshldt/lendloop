@@ -91,8 +91,8 @@ export function ToolCard({
           </span>
         )}
       </div>
-      <div className="mt-2.5 min-w-0 px-0.5 text-[0.875rem] leading-snug">
-        <p className="truncate text-[0.95rem] font-semibold text-ink group-hover:underline group-hover:underline-offset-2">{tool.name}</p>
+      <div className="mt-2.5 min-w-0 px-0.5 text-sm leading-snug">
+        <p className="truncate text-base font-semibold text-ink group-hover:underline group-hover:underline-offset-2">{tool.name}</p>
         <p className="mt-0.5 truncate text-ink-muted">
           {kind}
           {tool.area && (
@@ -103,7 +103,7 @@ export function ToolCard({
             </>
           )}
         </p>
-        {tool.availability && <AvailabilityLabel availability={tool.availability} className="mt-1 max-w-full text-[0.85rem]" />}
+        {tool.availability && <AvailabilityLabel availability={tool.availability} className="mt-1 max-w-full text-sm" />}
       </div>
     </>
   );

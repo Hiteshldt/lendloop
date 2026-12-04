@@ -118,7 +118,7 @@ export function AvailabilityCalendar({
     <div>
       {/* The month and its arrows on one line; the key to the colors sits under the days, where there's room. */}
       <div className="mb-2 flex items-center justify-between gap-3">
-        <p id={`month-${month}`} className="text-[0.95rem] font-semibold" aria-live="polite">
+        <p id={`month-${month}`} className="text-base font-semibold" aria-live="polite">
           {formatMonth(month)}
         </p>
         <div className="flex gap-1">
@@ -150,7 +150,7 @@ export function AvailabilityCalendar({
         onMouseLeave={() => setHovered(null)}
         className="text-center"
       >
-        <div role={picking ? "row" : undefined} className="grid grid-cols-7 pb-1 text-[0.7rem] font-semibold text-ink-muted">
+        <div role={picking ? "row" : undefined} className="grid grid-cols-7 pb-1 text-xs font-semibold text-ink-muted">
           {WEEKDAYS.map((name) => (
             <span key={name} role={picking ? "columnheader" : undefined} aria-label={name}>
               {name.slice(0, 2)}
@@ -218,7 +218,7 @@ export function AvailabilityCalendar({
         ))}
       </div>
 
-      <div aria-hidden className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-ink-muted">
+      <div aria-hidden className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="size-3 rounded bg-sunken ring-1 ring-line" /> Booked
         </span>

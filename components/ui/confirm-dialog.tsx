@@ -64,11 +64,11 @@ export function ConfirmDialog({
       className="m-auto max-h-[calc(100dvh-2rem)] w-[min(92vw,30rem)] overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(23_23_56/0.35)]"
     >
       <div className="px-6 pt-6 pb-5">
-        <h2 id={titleId} className="text-[1.25rem] leading-tight">
+        <h2 id={titleId} className="text-xl leading-tight">
           {title}
         </h2>
         {description && (
-          <div id={descriptionId} className="mt-2 text-[0.95rem] leading-relaxed text-ink-muted">
+          <div id={descriptionId} className="mt-2 text-base leading-relaxed text-ink-muted">
             {description}
           </div>
         )}
@@ -78,12 +78,7 @@ export function ConfirmDialog({
         <Button variant="secondary" onClick={onClose} disabled={pending}>
           Go back
         </Button>
-        <Button
-          variant={tone === "danger" ? "danger" : "primary"}
-          onClick={confirm}
-          pending={pending}
-          disabled={confirmDisabled}
-        >
+        <Button variant={tone === "danger" ? "danger" : "primary"} onClick={confirm} pending={pending} disabled={confirmDisabled}>
           {confirmLabel}
         </Button>
       </div>

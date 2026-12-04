@@ -1,26 +1,16 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { ChevronDown, Search } from "lucide-react";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
-import type { ToolCategory } from "@/convex/lib/validators";
 
 /**
  * The small search bar the home page's header shows once the big one in the
- * hero has scrolled away, like Airbnb's. It sends the same GET request as the
- * hero's, and starts filled with the current search, so after searching it
- * shows what you looked for. Phones leave out the category picker, as the
- * hero does. Wrap it in Suspense: it reads the URL's query.
+ * hero has scrolled away, like Airbnb's. Like the hero's, it opens Browse with
+ * the search. Phones leave out the category picker, as the hero does.
  */
 export function HeaderSearch({ id, phone = false }: { id: string; phone?: boolean }) {
-  const params = useSearchParams();
-  const q = params.get("q") ?? "";
-  const picked = params.get("category") as ToolCategory | null;
-  const category = picked && CATEGORIES.includes(picked) ? picked : "";
-
   return (
-    // Keyed by the query, so the fields refill after a new search.
-    <form key={`${q}|${category}`} action="/#tool-results" role="search" aria-label="Search tools" className="w-full">
+    <form action="/browse" role="search" aria-label="Search tools" className="w-full">
       <div
         className={
           "flex h-11 items-center rounded-full border border-line bg-white pr-1 pl-4 text-ink transition-shadow " +
@@ -36,9 +26,8 @@ export function HeaderSearch({ id, phone = false }: { id: string; phone?: boolea
           name="q"
           type="search"
           maxLength={60}
-          defaultValue={q}
           placeholder="Search tools"
-          className="min-w-0 flex-1 bg-transparent text-[0.95rem] outline-none placeholder:text-ink-muted/80"
+          className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-muted/80"
         />
         {!phone && (
           <>
@@ -49,7 +38,7 @@ export function HeaderSearch({ id, phone = false }: { id: string; phone?: boolea
               <select
                 id={`${id}-category`}
                 name="category"
-                defaultValue={category}
+                defaultValue=""
                 className="h-full max-w-40 cursor-pointer appearance-none truncate bg-transparent pr-7 pl-3 text-sm font-semibold text-navy-800 outline-none hover:bg-sunken focus-visible:bg-sunken"
               >
                 <option value="">All categories</option>

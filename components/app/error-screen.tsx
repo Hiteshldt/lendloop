@@ -45,12 +45,17 @@ export function ErrorScreen({ error, retry, className }: { error: unknown; retry
 
   return (
     <div role="alert" className={cn("flex flex-col items-center gap-5 px-4 py-12 text-center", className)}>
-      <Image src={signpost} alt="" sizes="224px" className="h-44 w-auto drop-shadow-[0_10px_14px_rgb(23_23_56/0.12)] motion-safe:animate-float sm:h-56" />
+      <Image
+        src={signpost}
+        alt=""
+        sizes="224px"
+        className="h-44 w-auto drop-shadow-[0_10px_14px_rgb(23_23_56/0.12)] motion-safe:animate-float sm:h-56"
+      />
       <div className="max-w-md">
-        <h1 className="text-[1.5rem]">{title}</h1>
+        <h1 className="text-2xl">{title}</h1>
         <p className="mt-2 text-ink-muted">{body}</p>
         {error instanceof Error && "digest" in error && typeof error.digest === "string" && (
-          <p className="mt-3 text-[0.8rem] text-ink-muted">Reference: {error.digest}</p>
+          <p className="mt-3 text-sm text-ink-muted">Reference: {error.digest}</p>
         )}
       </div>
       <div className="flex flex-wrap justify-center gap-3">
