@@ -11,7 +11,7 @@ import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue, useStableMemberQuery } from "@/lib/hooks";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/states";
+import { EmptyState, Skeleton } from "@/components/ui/states";
 import { CategoryFilter } from "./category-filter";
 import { TOOL_GRID_BESIDE_FILTERS, ToolCard, ToolGridSkeleton } from "./tool-card";
 
@@ -355,5 +355,30 @@ export function BrowseLayout({
         </section>
       </div>
     </>
+  );
+}
+
+/**
+ * Browse's first paint, before the URL's filters are read: the same title
+ * row, filter column and grid as the real page, so nothing jumps when it
+ * arrives.
+ */
+export function BrowseSkeleton() {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Loading tools…</span>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <h1 className="shrink-0 text-[1.5rem] leading-none">Browse tools</h1>
+        <Skeleton className="order-last h-11 w-full rounded-full md:order-none md:w-auto md:max-w-xl md:flex-1" />
+        <Skeleton className="ml-auto h-11 w-32 rounded-lg" />
+      </div>
+      <div className="mt-5 grid gap-6 lg:mt-7 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8">
+        <div aria-hidden className="card hidden h-[28rem] lg:block" />
+        <div>
+          <Skeleton className="mb-4 h-9 w-48" />
+          <ToolGridSkeleton grid={TOOL_GRID_BESIDE_FILTERS} count={10} />
+        </div>
+      </div>
+    </div>
   );
 }

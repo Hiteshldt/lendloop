@@ -1,5 +1,6 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
@@ -17,9 +18,12 @@ import { errorMessage } from "@/lib/errors";
 import { prepareListingPhoto, uploadPhoto } from "@/lib/photo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { TextArea, TextField } from "@/components/ui/field";
-import { Notice, PageHeader } from "@/components/ui/states";
+import { Notice } from "@/components/ui/states";
 import { LocationPicker, type Point } from "@/components/maps";
 import { ToolCard } from "./tool-card";
+import handoffArt from "@/public/art/spots/handoff.webp";
+import pickupArt from "@/public/art/spots/pickup.webp";
+import shieldArt from "@/public/art/spots/shield.webp";
 
 type Values = {
   name: string;
@@ -78,17 +82,64 @@ function celebrate() {
 /** The photo as the form sees it: unchanged, newly chosen, or removed. */
 type PhotoState = { kind: "current"; url: string | null } | { kind: "new"; blob: Blob; url: string } | { kind: "removed" };
 
-/** A numbered card around one part of the form. */
-function Step({ n, title, optional, children }: { n: number; title: string; optional?: boolean; children: ReactNode }) {
+const STEP_NAMES = ["Photo", "What is it?", "Pickup area", "Describe it"];
+
+/** A numbered card around one part of the form, with an optional clay picture beside its title. */
+function Step({
+  n,
+  title,
+  optional,
+  art,
+  children,
+}: {
+  n: number;
+  title: string;
+  optional?: boolean;
+  art?: StaticImageData;
+  children: ReactNode;
+}) {
   return (
     <section className="card p-5 sm:p-6">
-      <h2 className="mb-4 flex items-center gap-2.5 text-base">
-        <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white">{n}</span>
-        {title}
-        {optional && <span className="text-sm font-normal text-ink-muted">(optional)</span>}
-      </h2>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <h2 className="flex items-center gap-2.5 text-[1.05rem]">
+          <span className="grid size-7 place-items-center rounded-full bg-navy-900 text-[0.8rem] font-bold text-white">{n}</span>
+          {title}
+          {optional && <span className="text-sm font-normal text-ink-muted">(optional)</span>}
+        </h2>
+        {art && <Image src={art} alt="" sizes="64px" className="-my-3 h-14 w-auto drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]" />}
+      </div>
       {children}
     </section>
+  );
+}
+
+/** The page's title on a peach band, with the hand-off picture leaning in from the right. */
+function FormBanner({ title, editing }: { title: string; editing: boolean }) {
+  return (
+    <div className="relative mb-6 overflow-hidden rounded-3xl bg-peach">
+      <div className="relative z-10 p-6 sm:max-w-[62%] sm:p-8">
+        <h1 className="text-[1.75rem] leading-tight sm:text-[2rem]">{title}</h1>
+        <p className="mt-1.5 text-ink-muted">
+          {editing ? "Changes show in Browse as soon as you save." : "Takes about a minute. It's free, and you approve every request."}
+        </p>
+        <ol className="mt-4 flex flex-wrap gap-2">
+          {STEP_NAMES.map((name, i) => (
+            <li key={name} className="inline-flex items-center gap-1.5 rounded-full bg-white/80 py-1 pr-3 pl-1 text-[0.8rem] font-semibold shadow-[0_1px_2px_rgb(23_23_56/0.06)]">
+              <span className="grid size-5 place-items-center rounded-full bg-navy-900 text-[0.7rem] text-white">{i + 1}</span>
+              {name}
+            </li>
+          ))}
+        </ol>
+      </div>
+      {/* The sleeves run off the picture's edges: the right one leaves the band, the left one fades out. */}
+      <Image
+        src={handoffArt}
+        alt=""
+        sizes="320px"
+        preload
+        className="pointer-events-none absolute -right-1 -bottom-4 hidden h-[118%] w-auto [mask-image:linear-gradient(to_right,transparent,#000_22%)] sm:block"
+      />
+    </div>
   );
 }
 
@@ -242,7 +293,7 @@ export function ToolForm({
 
   return (
     <div className="mx-auto max-w-[68rem]">
-      <PageHeader title={title} description={toolId ? undefined : "Takes about a minute. You approve every request."} />
+      <FormBanner title={title} editing={Boolean(toolId)} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] xl:gap-10">
         <form onSubmit={submit} noValidate className="space-y-5">
@@ -403,7 +454,7 @@ export function ToolForm({
             </div>
           </Step>
 
-          <Step n={3} title="Where can it be picked up?">
+          <Step n={3} title="Where can it be picked up?" art={pickupArt}>
             <div className="space-y-4">
               <TextField
                 label="Neighborhood"
@@ -479,6 +530,8 @@ export function ToolForm({
               tool={{
                 name: values.name.trim() || "Your tool",
                 category: values.category || "household",
+                // Until a category is picked, the card shows a neutral placeholder rather than some category's picture.
+                placeholder: !values.category,
                 condition: values.condition || "good",
                 photoUrl: shownPhoto,
                 area: values.area.trim() || null,
@@ -497,7 +550,8 @@ export function ToolForm({
                 </li>
               ))}
             </ul>
-            <p className="mt-3 border-t border-navy-900/10 pt-3 text-[0.85rem] text-ink-muted">
+            <p className="mt-3 flex items-center gap-3 border-t border-navy-900/10 pt-3 text-[0.85rem] text-ink-muted">
+              <Image src={shieldArt} alt="" sizes="40px" className="h-10 w-auto shrink-0" />
               Members see your first name and last initial, never your email.
             </p>
           </div>

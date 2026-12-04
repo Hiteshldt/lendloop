@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { ShieldAlert } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberQuery } from "@/lib/hooks";
 import { cn } from "@/lib/cn";
@@ -9,6 +8,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { EmptyState, ListSkeleton, PageHeader } from "@/components/ui/states";
 import { AuditPanel, LendersPanel, ListingsPanel, LoansPanel } from "./moderation-panels";
 import { AutomationPanel } from "./automation-panel";
+import shieldArt from "@/public/art/spots/shield.webp";
 
 const tabs = [
   { id: "loans", label: "All loans", Panel: LoansPanel },
@@ -28,7 +28,7 @@ export function AdminView() {
   // The page is a convenience; every admin query and mutation checks the role on the server too.
   if (me?.role !== "admin") {
     return (
-      <EmptyState icon={ShieldAlert} title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
+      <EmptyState art="shield" title="Administrators only" action={<ButtonLink href="/browse">Back to browsing</ButtonLink>}>
         This area is for the LendLoop team. If you need something moderated, contact an administrator.
       </EmptyState>
     );
@@ -47,7 +47,7 @@ export function AdminView() {
 
   return (
     <>
-      <PageHeader title="Admin" description="Every action here is recorded in the audit log." />
+      <PageHeader title="Admin" description="Every action here is recorded in the audit log." art={shieldArt} />
       <div role="tablist" aria-label="Admin sections" onKeyDown={onKeyDown} className="mb-6 flex gap-1 overflow-x-auto border-b border-line">
         {tabs.map((tab, index) => (
           <button

@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowRight, MessageCircleQuestion, RotateCcw, X } from "lucide-react";
+import { ArrowRight, RotateCcw, X } from "lucide-react";
 import { cn } from "@/lib/cn";
-import loop from "@/public/art/brand/loop.webp";
+import helper from "@/public/art/spots/helper.webp";
 
 /**
  * A small help panel with written answers to the questions people ask most.
@@ -74,7 +74,7 @@ const TOPICS: Topic[] = [
   },
 ];
 
-type Entry = { topic: Topic; ready: boolean };
+type Entry = { key: number; topic: Topic; ready: boolean };
 
 /** How long the "typing" dots show before an answer, unless the OS asks for less motion. */
 const TYPING_MS = 550;
@@ -88,13 +88,19 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
   const panelRef = useRef<HTMLDivElement>(null);
   const threadRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
+  const nextKey = useRef(0);
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), []);
+
+  function close() {
+    setOpen(false);
+    buttonRef.current?.focus();
+  }
 
   // Opening moves focus into the panel; Escape closes it and gives focus back to the button.
   useEffect(() => {
     if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    panelRef.current?.querySelector<HTMLElement>("[data-chip]")?.focus();
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setOpen(false);
@@ -106,32 +112,34 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
   }, [open]);
 
   // Bring the newest question to the top of the thread, so its answer reads from the start.
-  const newest = entries.at(-1)?.topic.id;
+  const newest = entries.at(-1)?.key;
   useEffect(() => {
     const thread = threadRef.current;
     const last = thread?.lastElementChild as HTMLElement | null | undefined;
-    if (thread && last && newest) thread.scrollTo({ top: last.offsetTop - 12, behavior: "smooth" });
+    if (thread && last && newest !== undefined) thread.scrollTo({ top: last.offsetTop - 12, behavior: "smooth" });
   }, [newest]);
 
   function ask(topic: Topic) {
+    const key = nextKey.current++;
     const instant = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setEntries((current) => [...current, { topic, ready: instant }]);
+    setEntries((current) => [...current, { key, topic, ready: instant }]);
+    // The chip just pressed goes away; keep focus in the panel instead of dropping it on the page.
+    panelRef.current?.focus();
     if (instant) return;
     timers.current.push(
       window.setTimeout(() => {
-        setEntries((current) => current.map((entry) => (entry.topic.id === topic.id ? { ...entry, ready: true } : entry)));
+        setEntries((current) => current.map((entry) => (entry.key === key ? { ...entry, ready: true } : entry)));
       }, TYPING_MS),
     );
   }
 
   const asked = new Set(entries.map((entry) => entry.topic.id));
   const remaining = TOPICS.filter((topic) => !asked.has(topic.id));
-  const waiting = entries.some((entry) => !entry.ready);
 
   return (
     <div
       className={cn(
-        "fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6",
+        "pointer-events-none fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6",
         aboveTabBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-4",
       )}
     >
@@ -141,12 +149,15 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           id={panelId}
           role="dialog"
           aria-labelledby={titleId}
-          className="animate-fade-in flex max-h-[min(36rem,calc(100dvh-7rem))] w-[min(calc(100vw-2rem),23rem)] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-16px_rgb(23_23_56/0.4)]"
+          tabIndex={-1}
+          className={cn(
+            // A fixed height, so the panel doesn't grow and jump as answers arrive.
+            "animate-fade-in pointer-events-auto flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-16px_rgb(23_23_56/0.4)] outline-none",
+            aboveTabBar ? "h-[min(34rem,calc(100dvh-11rem))] sm:h-[min(34rem,calc(100dvh-7rem))]" : "h-[min(34rem,calc(100dvh-6.5rem))] sm:h-[min(34rem,calc(100dvh-7rem))]",
+          )}
         >
           <div className="flex items-center gap-3 border-b border-line bg-clay px-4 py-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-white shadow-[0_2px_0_rgb(52_35_166/0.12)]">
-              <Image src={loop} alt="" sizes="32px" className="h-3.5 w-auto" />
-            </span>
+            <Image src={helper} alt="" sizes="48px" className="size-11 shrink-0 object-contain drop-shadow-[0_3px_3px_rgb(23_23_56/0.15)]" />
             <div className="min-w-0 flex-1">
               <p id={titleId} className="font-semibold">
                 LendLoop help
@@ -165,10 +176,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             )}
             <button
               type="button"
-              onClick={() => {
-                setOpen(false);
-                buttonRef.current?.focus();
-              }}
+              onClick={close}
               className="grid size-9 place-items-center rounded-full text-ink-muted hover:bg-white/70 hover:text-ink"
             >
               <X aria-hidden className="size-5" />
@@ -176,10 +184,10 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             </button>
           </div>
 
-          <div ref={threadRef} aria-live="polite" className="relative min-h-32 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+          <div ref={threadRef} aria-live="polite" className="relative flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4">
             <Bubble from="bot">Hi! I can answer the usual questions about borrowing and lending. Pick one below.</Bubble>
-            {entries.map(({ topic, ready }) => (
-              <div key={topic.id} className="space-y-3">
+            {entries.map(({ key, topic, ready }) => (
+              <div key={key} className="space-y-3">
                 <Bubble from="you">{topic.question}</Bubble>
                 {ready ? (
                   <Bubble from="bot">
@@ -206,19 +214,22 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             ))}
           </div>
 
-          <div className="max-h-40 overflow-y-auto border-t border-line bg-canvas px-4 py-3">
+          <div className="max-h-[45%] shrink-0 overflow-y-auto overscroll-contain border-t border-line bg-canvas px-4 py-3">
             {remaining.length > 0 ? (
               <>
                 <p className="mb-2 text-[0.8rem] font-semibold text-ink-muted">{entries.length ? "Ask something else" : "Common questions"}</p>
-                <ul className="flex flex-wrap gap-2">
-                  {remaining.map((topic, index) => (
-                    <li key={topic.id}>
+                {/* After the first answer the questions fold into one sideways-scrolling row, leaving the thread room. */}
+                <ul className={cn("flex gap-2", entries.length ? "-mx-4 overflow-x-auto overscroll-x-contain px-4 pb-1" : "flex-wrap")}>
+                  {remaining.map((topic) => (
+                    <li key={topic.id} className="shrink-0">
                       <button
                         type="button"
-                        data-autofocus={index === 0 ? true : undefined}
-                        disabled={waiting}
+                        data-chip
                         onClick={() => ask(topic)}
-                        className="rounded-full border border-brand-200 bg-surface px-3 py-1.5 text-left text-[0.85rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50 disabled:opacity-60"
+                        className={cn(
+                          "rounded-full border border-brand-200 bg-surface px-3 py-1.5 text-left text-[0.85rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50",
+                          entries.length > 0 && "whitespace-nowrap",
+                        )}
                       >
                         {topic.question}
                       </button>
@@ -243,14 +254,20 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (open ? close() : setOpen(true))}
         className={cn(
-          "group inline-flex h-12 items-center gap-2 rounded-full bg-navy-900 pr-4 pl-3 font-semibold text-white transition",
-          "shadow-[0_4px_0_rgb(16_16_42/0.35),0_16px_28px_-12px_rgb(23_23_56/0.6)] hover:bg-navy-800 active:translate-y-0.5 active:shadow-[0_2px_0_rgb(16_16_42/0.35)]",
-          "on-dark",
+          // Indigo with a white ring, so it stands out on light pages and on the navy footer alike.
+          "on-dark pointer-events-auto inline-flex h-12 items-center gap-2 rounded-full bg-brand-700 pr-4 pl-1.5 font-semibold text-white ring-2 ring-white transition",
+          "shadow-[0_4px_0_rgb(41_27_138/0.45),0_16px_28px_-12px_rgb(23_23_56/0.6)] hover:bg-brand-800 active:translate-y-0.5 active:shadow-[0_2px_0_rgb(41_27_138/0.45)]",
         )}
       >
-        {open ? <X aria-hidden className="size-5" /> : <MessageCircleQuestion aria-hidden className="size-5" />}
+        <span className="grid size-9 place-items-center rounded-full bg-white">
+          {open ? (
+            <X aria-hidden className="size-4.5 text-brand-700" />
+          ) : (
+            <Image src={helper} alt="" sizes="32px" className="size-7 object-contain" />
+          )}
+        </span>
         <span>{open ? "Close" : "Help"}</span>
       </button>
     </div>
@@ -259,7 +276,8 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
 
 function Bubble({ from, children }: { from: "bot" | "you"; children: React.ReactNode }) {
   return (
-    <div className={cn("flex", from === "you" && "justify-end")}>
+    <div className={cn("flex items-end gap-2", from === "you" && "justify-end")}>
+      {from === "bot" && <Image src={helper} alt="" sizes="28px" className="mb-0.5 size-6 shrink-0 object-contain" />}
       <p
         className={cn(
           "max-w-[85%] rounded-2xl px-3.5 py-2.5 text-[0.9rem] leading-relaxed",
@@ -275,7 +293,8 @@ function Bubble({ from, children }: { from: "bot" | "you"; children: React.React
 
 function Typing() {
   return (
-    <div className="flex">
+    <div className="flex items-end gap-2">
+      <Image src={helper} alt="" sizes="28px" className="mb-0.5 size-6 shrink-0 object-contain" />
       <span role="status" className="inline-flex items-center gap-1 rounded-2xl rounded-bl-md bg-sunken px-3.5 py-3">
         <span className="sr-only">Typing…</span>
         {[0, 150, 300].map((delay) => (

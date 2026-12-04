@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronRight, Info, MapPin, Pencil } from "lucide-react";
@@ -17,24 +18,30 @@ import { AvailabilityCalendar } from "./availability-calendar";
 import { RequestForm } from "./request-form";
 import { TOOL_GRID, ToolCard, rowFill } from "./tool-card";
 import { ToolVisual } from "./tool-visual";
+import calendarArt from "@/public/art/spots/calendar.webp";
+import handoffArt from "@/public/art/spots/handoff.webp";
+import pickupArt from "@/public/art/spots/pickup.webp";
+
+/** Used both while the page's code loads and while its data does, so there's one placeholder, not two. */
+export function ToolDetailSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="grid gap-10 lg:grid-cols-[1fr_24rem]">
+      <span className="sr-only">Loading tool…</span>
+      <div className="space-y-4">
+        <Skeleton className="aspect-[16/10] max-h-[34rem] w-full rounded-2xl" />
+        <Skeleton className="h-9 w-72" />
+        <Skeleton className="h-4 w-96 max-w-full" />
+      </div>
+      <Skeleton className="h-96 rounded-2xl" />
+    </div>
+  );
+}
 
 export function ToolDetailView() {
   const { toolId } = useParams<{ toolId: string }>();
   const tool = useMemberQuery(api.tools.get, { toolId });
 
-  if (tool === undefined) {
-    return (
-      <div role="status" className="grid gap-10 lg:grid-cols-[1fr_24rem]">
-        <span className="sr-only">Loading tool…</span>
-        <div className="space-y-4">
-          <Skeleton className="aspect-[16/10] w-full" />
-          <Skeleton className="h-9 w-72" />
-          <Skeleton className="h-4 w-96" />
-        </div>
-        <Skeleton className="h-96" />
-      </div>
-    );
-  }
+  if (tool === undefined) return <ToolDetailSkeleton />;
 
   if (tool === null) {
     return (
@@ -120,15 +127,20 @@ export function ToolDetailView() {
 
           {tool.location && (
             <section aria-labelledby="area-heading" className="scroll-mt-24 border-b border-line py-7">
-              <h2 id="area-heading" className="text-[1.125rem]">
-                Pickup area
-              </h2>
-              <p className="mt-1 text-[0.95rem] text-ink-muted">
-                Around {tool.location.area}.{" "}
-                {tool.isOwner
-                  ? "Members see this circle, never your address."
-                  : `You arrange the exact spot with ${tool.owner.name} once they approve your request.`}
-              </p>
+              <div className="flex items-center gap-4">
+                <Image src={pickupArt} alt="" sizes="56px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]" />
+                <div>
+                  <h2 id="area-heading" className="text-[1.125rem]">
+                    Pickup area
+                  </h2>
+                  <p className="mt-0.5 text-[0.95rem] text-ink-muted">
+                    Around {tool.location.area}.{" "}
+                    {tool.isOwner
+                      ? "Members see this circle, never your address."
+                      : `You arrange the exact spot with ${tool.owner.name} once they approve your request.`}
+                  </p>
+                </div>
+              </div>
               <div className="isolate mt-4 h-64 overflow-hidden rounded-2xl border border-line sm:h-72">
                 <AreaMap
                   lat={tool.location.lat}
@@ -141,9 +153,15 @@ export function ToolDetailView() {
           )}
 
           <section aria-labelledby="booked-heading" className="py-7">
-            <h2 id="booked-heading" className="mb-4 text-[1.125rem]">
-              Availability
-            </h2>
+            <div className="mb-4 flex items-center gap-4">
+              <Image src={calendarArt} alt="" sizes="56px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]" />
+              <div>
+                <h2 id="booked-heading" className="text-[1.125rem]">
+                  Availability
+                </h2>
+                <p className="mt-0.5 text-[0.95rem] text-ink-muted">The next two months at a glance.</p>
+              </div>
+            </div>
             <AvailabilityCalendar
               booked={tool.booked}
               today={tool.today}
@@ -174,7 +192,10 @@ export function ToolDetailView() {
               <p className="text-ink-muted">This tool can&apos;t be requested any more.</p>
             ) : (
               <>
-                <h2 className="mb-4 text-[1.125rem]">Request to borrow</h2>
+                <div className="mb-4 flex items-center justify-between gap-3">
+                  <h2 className="text-[1.125rem]">Request to borrow</h2>
+                  <Image src={handoffArt} alt="" sizes="96px" className="-my-2 h-12 w-auto [mask-image:linear-gradient(to_right,transparent,#000_25%,#000_75%,transparent)]" />
+                </div>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-4">
                     <p>You already have:</p>

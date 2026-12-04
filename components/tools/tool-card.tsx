@@ -21,6 +21,8 @@ export type ToolCardData = {
   owner?: { name: string; isTrustedLender: boolean };
   availability?: Availability;
   isOwn?: boolean;
+  /** The listing form's preview before a category is chosen. */
+  placeholder?: boolean;
 };
 
 /** The grid for full-width rows of tool cards (similar tools, my listings). */
@@ -74,6 +76,7 @@ export function ToolCard({
         <ToolVisual
           category={tool.category}
           photoUrl={tool.photoUrl}
+          placeholder={tool.placeholder}
           sizes="(min-width: 768px) 240px, 50vw"
           className="aspect-[4/3] w-full"
         />
@@ -122,14 +125,14 @@ export function ToolCard({
     </>
   );
 
-  const shell = "card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,translate] duration-200";
+  const shell = "card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-200";
 
   return href ? (
     <Link
       href={href}
       className={cn(
         shell,
-        "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_14px_28px_-16px_rgb(23_23_56/0.4)] focus-visible:outline-offset-2 motion-reduce:hover:translate-y-0",
+        "hover:border-brand-300 hover:shadow-[0_14px_28px_-16px_rgb(23_23_56/0.4)] focus-visible:outline-offset-2",
         className,
       )}
     >

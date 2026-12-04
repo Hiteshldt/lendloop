@@ -1,5 +1,6 @@
 "use client";
 
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -25,6 +26,18 @@ import { EmptyState, Notice, Skeleton } from "@/components/ui/states";
 import { TrustedLenderBadge } from "@/components/tools/availability";
 import { ToolVisual } from "@/components/tools/tool-visual";
 import { LoanActions } from "./loan-actions";
+import type { LoanPhase } from "@/convex/lib/lifecycle";
+import calendarArt from "@/public/art/spots/calendar.webp";
+import handoffArt from "@/public/art/spots/handoff.webp";
+import reminderArt from "@/public/art/spots/reminder.webp";
+
+/** A clay picture for the stages where something is still to happen. */
+const PHASE_ART: Partial<Record<LoanPhase, StaticImageData>> = {
+  awaiting_decision: calendarArt,
+  upcoming: handoffArt,
+  active: handoffArt,
+  overdue: reminderArt,
+};
 
 const timelineIcons: Partial<Record<ActivityKind, LucideIcon>> = {
   "notification.sent": Mail,
@@ -35,19 +48,22 @@ const timelineIcons: Partial<Record<ActivityKind, LucideIcon>> = {
   "loan.returned": CircleCheck,
 };
 
+/** Used both while the page's code loads and while its data does, so there's one placeholder, not two. */
+export function LoanDetailSkeleton() {
+  return (
+    <div role="status" aria-live="polite" className="space-y-4">
+      <span className="sr-only">Loading loan…</span>
+      <Skeleton className="h-9 w-80 max-w-full" />
+      <Skeleton className="h-40 max-w-3xl rounded-2xl" />
+    </div>
+  );
+}
+
 export function LoanDetailView() {
   const { loanId } = useParams<{ loanId: string }>();
   const loan = useMemberQuery(api.loans.get, { loanId });
 
-  if (loan === undefined) {
-    return (
-      <div role="status" className="space-y-4">
-        <span className="sr-only">Loading loan…</span>
-        <Skeleton className="h-9 w-80" />
-        <Skeleton className="h-40 max-w-3xl" />
-      </div>
-    );
-  }
+  if (loan === undefined) return <LoanDetailSkeleton />;
   if (loan === null) {
     return (
       <EmptyState
@@ -147,9 +163,19 @@ export function LoanDetailView() {
               aria-labelledby="next-heading"
               className="rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
             >
-              <h2 id="next-heading" className="text-[1.125rem]">
-                What happens next
-              </h2>
+              <div className="flex items-start justify-between gap-4">
+                <h2 id="next-heading" className="text-[1.125rem]">
+                  What happens next
+                </h2>
+                {PHASE_ART[loan.phase] && (
+                  <Image
+                    src={PHASE_ART[loan.phase]!}
+                    alt=""
+                    sizes="96px"
+                    className="-mt-2 -mb-4 h-16 w-auto shrink-0 drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)]"
+                  />
+                )}
+              </div>
               <p className="mt-1.5 leading-relaxed">
                 {nextStep({
                   phase: loan.phase,

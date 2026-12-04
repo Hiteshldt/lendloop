@@ -62,9 +62,12 @@ export function SiteFooter({ members = false, className }: { members?: boolean; 
         ))}
       </div>
       <div className="border-t border-white/10">
-        <div className="page flex flex-col gap-1 py-4 text-xs text-white/60 sm:flex-row sm:justify-between">
-          <p>© 2026 LendLoop · An independent demo project · Built with Next.js, Clerk, Convex and n8n</p>
-          <p>Be kind, return things on time, and report anything unsafe.</p>
+        {/* Room on the right (and below on phones) for the floating Help button. */}
+        <div className="page pt-4 pb-20 text-xs text-white/60 sm:pb-4">
+          <div className="flex flex-col gap-1 sm:mr-36 sm:flex-row sm:justify-between sm:gap-4">
+            <p>© 2026 LendLoop · An independent demo project · Built with Next.js, Clerk, Convex and n8n</p>
+            <p>Be kind, return things on time, and report anything unsafe.</p>
+          </div>
         </div>
       </div>
     </footer>

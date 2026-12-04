@@ -1,16 +1,19 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import emptyShed from "@/public/art/scenes/empty-shed.webp";
 import signpost from "@/public/art/scenes/signpost.webp";
+import calendar from "@/public/art/spots/calendar.webp";
+import handoff from "@/public/art/spots/handoff.webp";
+import shield from "@/public/art/spots/shield.webp";
 
 /**
  * Clay scenes for the empty states members meet most: an empty shed (nothing
  * yet) and a signpost (not found). Both are cut out, so they sit straight on
  * the card.
  */
-const EMPTY_ART = { shed: emptyShed, signpost };
+const EMPTY_ART = { shed: emptyShed, signpost, handoff, calendar, shield };
 
 export function EmptyState({
   icon: Icon,
@@ -112,20 +115,28 @@ export function PageHeader({
   count,
   description,
   actions,
+  art,
 }: {
   title: string;
   count?: number;
   description?: ReactNode;
   actions?: ReactNode;
+  /** A small clay picture before the title. */
+  art?: StaticImageData;
 }) {
   return (
     <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
-      <div>
+      <div className="flex items-center gap-4">
+        {art && (
+          <Image src={art} alt="" sizes="64px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:size-14" />
+        )}
+        <div>
         <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>
         {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
+        </div>
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}
     </div>

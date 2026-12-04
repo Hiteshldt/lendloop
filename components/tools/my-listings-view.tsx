@@ -15,6 +15,7 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Badge } from "@/components/ui/status-badge";
 import { EmptyState, ListSkeleton, PageHeader, SectionHeading } from "@/components/ui/states";
+import helperArt from "@/public/art/spots/helper.webp";
 import { ToolVisual } from "./tool-visual";
 
 export function MyListingsView() {
@@ -31,6 +32,7 @@ export function MyListingsView() {
       <PageHeader
         title="My listings"
         count={data?.listed.length}
+        art={helperArt}
         actions={
           <ButtonLink href="/listings/new">
             <Plus aria-hidden className="size-4" />
