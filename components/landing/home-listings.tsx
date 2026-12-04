@@ -14,9 +14,8 @@ import { TOOL_GRID, ToolCard, ToolCardSkeleton, type ToolCardData } from "@/comp
 import { Skeleton } from "@/components/ui/states";
 
 /**
- * The listings on the home page, as rows that scroll sideways (newest, free
- * today, by pickup area, by kind of job), or as a grid of results after a
- * search or a category tile.
+ * The listings on the home page: one row of the newest tools that scrolls
+ * sideways, or a grid of results after a search or a category tile.
  *
  * Members get the same data as Browse, photos included. Visitors get only
  * the public query's name and category (the brief allows nothing else), so
@@ -24,57 +23,8 @@ import { Skeleton } from "@/components/ui/states";
  */
 
 type Item = ToolCardData & { key: string; href: string };
-type Row = { id: string; title: string; description?: string; href?: string; items: Item[] };
 
-/** Rows by kind of job mix a few categories, so each row has enough cards and varied pictures. */
-const GROUPS: { id: string; title: string; categories: ToolCategory[] }[] = [
-  { id: "fix", title: "Fix and build", categories: ["power_tools", "hand_tools", "automotive"] },
-  { id: "outdoors", title: "Garden and outdoors", categories: ["garden", "camping"] },
-  { id: "house", title: "Around the house", categories: ["household", "cleaning", "kitchen"] },
-];
-
-/** A row with fewer cards looks like an empty shelf, so it's left out. */
-const MIN_ROW = 3;
-const MAX_ROW = 14;
-const MAX_AREA_ROWS = 3;
-
-const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-
-function buildRows(items: Item[], member: boolean): Row[] {
-  const rows: Row[] = [
-    {
-      id: "row-newest",
-      title: "Just listed near you",
-      description: member ? "The newest tools from your neighbors" : "Sign in to see photos, free dates and pickup areas",
-      href: "/browse",
-      items: items.slice(0, MAX_ROW),
-    },
-  ];
-  if (member) {
-    const freeToday = items.filter((item) => item.availability?.state !== "on_loan");
-    if (freeToday.length >= MIN_ROW && freeToday.length < items.length) {
-      rows.push({ id: "row-free", title: "Free to borrow today", description: "Not lent out right now", items: freeToday.slice(0, MAX_ROW) });
-    }
-    const byArea = new Map<string, Item[]>();
-    for (const item of items) {
-      if (item.area) byArea.set(item.area, [...(byArea.get(item.area) ?? []), item]);
-    }
-    [...byArea]
-      .filter(([, list]) => list.length >= MIN_ROW)
-      .sort((a, b) => b[1].length - a[1].length)
-      .slice(0, MAX_AREA_ROWS)
-      .forEach(([area, list]) =>
-        rows.push({ id: `row-area-${slug(area)}`, title: `Pickup around ${area}`, items: list.slice(0, MAX_ROW) }),
-      );
-  }
-  for (const group of GROUPS) {
-    const list = items.filter((item) => group.categories.includes(item.category));
-    if (list.length >= MIN_ROW && list.length < items.length) {
-      rows.push({ id: `row-${group.id}`, title: group.title, items: list.slice(0, MAX_ROW) });
-    }
-  }
-  return rows;
-}
+const ROW_LENGTH = 16;
 
 // Render the loading state on the server and in the first client pass, so hydration always matches.
 const subscribe = () => () => {};
@@ -121,17 +71,18 @@ export function HomeListings() {
   }
 
   return (
-    <div className="space-y-10 sm:space-y-12">
-      {buildRows(items, member).map((row) => (
-        <CardRow key={row.id} id={row.id} title={row.title} description={row.description} href={row.href}>
-          {row.items.map((item) => (
-            <li key={item.key} className={ROW_ITEM}>
-              <ToolCard tool={item} href={item.href} />
-            </li>
-          ))}
-        </CardRow>
+    <CardRow
+      id="newest-heading"
+      title="Just listed near you"
+      description={member ? "The newest tools from your neighbors" : "Sign in to see photos, free dates and pickup areas"}
+      href="/browse"
+    >
+      {items.slice(0, ROW_LENGTH).map((item) => (
+        <li key={item.key} className={ROW_ITEM}>
+          <ToolCard tool={item} href={item.href} />
+        </li>
       ))}
-    </div>
+    </CardRow>
   );
 }
 

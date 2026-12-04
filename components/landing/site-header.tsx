@@ -4,11 +4,11 @@ import { HeaderAuthAction } from "./auth-actions";
 
 const NAV = [
   { href: "/browse", label: "Browse tools" },
-  { href: "/how-it-works", label: "How it works" },
+  { href: "/#how-it-works", label: "How it works" },
   { href: "/listings/new", label: "Lend a tool" },
 ];
 
-/** The header of the public pages (home and How it works). */
+/** The home page's header. */
 export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">

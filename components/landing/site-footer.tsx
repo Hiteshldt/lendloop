@@ -22,12 +22,12 @@ function columns(members: boolean) {
       links: members
         ? [
             { href: "/requests", label: "My requests" },
-            { href: "/how-it-works", label: "How it works" },
+            { href: "/#how-it-works", label: "How it works" },
           ]
         : [
             { href: "/sign-in", label: "Sign in" },
             { href: "/sign-up", label: "Create an account" },
-            { href: "/how-it-works", label: "How it works" },
+            { href: "/#how-it-works", label: "How it works" },
           ],
     },
   ];

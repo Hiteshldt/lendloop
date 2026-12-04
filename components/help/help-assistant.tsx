@@ -240,7 +240,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             ) : (
               <p className="text-[0.85rem] text-ink-muted">
                 That&apos;s everything I know.{" "}
-                <Link href="/how-it-works" onClick={() => setOpen(false)} className="font-semibold text-brand-700 hover:underline">
+                <Link href="/#how-it-works" onClick={() => setOpen(false)} className="font-semibold text-brand-700 hover:underline">
                   See how it works
                 </Link>
               </p>
