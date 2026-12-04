@@ -17,7 +17,8 @@ import { AreaMap } from "@/components/maps";
 import { AvailabilityLabel, TrustedLenderBadge } from "./availability";
 import { AvailabilityCalendar } from "./availability-calendar";
 import { RequestForm } from "./request-form";
-import { TOOL_GRID, ToolCard, rowFill } from "./tool-card";
+import { ToolCard } from "./tool-card";
+import { CardRow, ROW_ITEM } from "./tool-row";
 import { ToolGallery } from "./tool-gallery";
 import pickupArt from "@/public/art/spots/pickup.webp";
 
@@ -224,31 +225,28 @@ function OwnerPanel({ tool }: { tool: ToolDetail }) {
   );
 }
 
-/** Other listed tools, same category first, like the "similar products" row on rental sites. */
+/** Other listed tools, same category first, in the same sideways row as the home page. */
 function SimilarTools({ toolId, category }: { toolId: Id<"tools">; category: ToolCategory }) {
   const tools = useMemberQuery(api.tools.browse, {});
   const others = (tools ?? [])
     .filter((t) => t._id !== toolId && !t.isOwn)
     .sort((a, b) => Number(b.category === category) - Number(a.category === category))
-    .slice(0, 6);
+    .slice(0, 12);
   if (others.length === 0) return null;
   return (
-    <section aria-labelledby="similar-heading" className="mt-8 border-t border-line pt-6">
-      <div className="mb-4 flex items-baseline justify-between gap-4">
-        <h2 id="similar-heading" className="text-[1.125rem]">
-          Similar tools
-        </h2>
-        <Link href={`/browse?category=${category}`} className="text-sm font-semibold text-brand-700 hover:underline">
-          More in {CATEGORY_LABELS[category]}
-        </Link>
-      </div>
-      <ul className={TOOL_GRID}>
-        {others.map((t, i) => (
-          <li key={t._id} className={rowFill(i, 1)}>
+    <div className="mt-8 border-t border-line pt-6">
+      <CardRow
+        id="similar-heading"
+        title="Similar tools"
+        description={`${CATEGORY_LABELS[category]} first, then other tools nearby`}
+        href={`/browse?category=${category}`}
+      >
+        {others.map((t) => (
+          <li key={t._id} className={ROW_ITEM}>
             <ToolCard tool={t} href={`/tools/${t._id}`} />
           </li>
         ))}
-      </ul>
-    </section>
+      </CardRow>
+    </div>
   );
 }

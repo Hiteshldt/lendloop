@@ -39,6 +39,23 @@ describe("public data", () => {
     ]);
   });
 
+  it("shows visitors only the name and category of hand-picked listings that are live", async () => {
+    const t = setup();
+    const admin = await createUser(t, "admin", { role: "admin" });
+    const owner = await createUser(t, "owner");
+    const drill = await createTool(t, owner.id, { name: "Cordless drill" });
+    const ladder = await createTool(t, owner.id, { name: "Folding ladder", category: "household" });
+    await createTool(t, owner.id, { name: "Camping tent", category: "camping" });
+    await admin.as.mutation(api.admin.setHandPicked, { toolId: drill, picked: true });
+    await admin.as.mutation(api.admin.setHandPicked, { toolId: ladder, picked: true });
+    await t.run((ctx) => ctx.db.patch(ladder, { status: "in_review" }));
+
+    const picked = await t.query(api.tools.listHandPickedPublic, {});
+    expect(picked).toEqual([{ name: "Cordless drill", category: "power_tools" }]);
+    expect(Object.keys(picked[0]).sort()).toEqual(["category", "name"]);
+    expect((await owner.as.query(api.tools.handPicked, {})).map((tool) => tool.name)).toEqual(["Cordless drill"]);
+  });
+
   it("hides removed listings from the public list", async () => {
     const t = setup();
     const owner = await createUser(t, "owner");
@@ -152,6 +169,21 @@ describe("private borrowing activity", () => {
 });
 
 describe("roles", () => {
+  it("lets only admins hand-pick listings, and only live ones", async () => {
+    const t = setup();
+    const admin = await createUser(t, "admin", { role: "admin" });
+    const owner = await createUser(t, "owner");
+    const toolId = await createTool(t, owner.id);
+
+    await expectAppError(owner.as.mutation(api.admin.setHandPicked, { toolId, picked: true }), "FORBIDDEN");
+    await expectAppError(t.mutation(api.admin.setHandPicked, { toolId, picked: true }), "UNAUTHENTICATED");
+    await t.run((ctx) => ctx.db.patch(toolId, { status: "in_review" }));
+    await expectAppError(admin.as.mutation(api.admin.setHandPicked, { toolId, picked: true }), "INVALID_TRANSITION");
+    await t.run((ctx) => ctx.db.patch(toolId, { status: "listed" }));
+    await admin.as.mutation(api.admin.setHandPicked, { toolId, picked: true });
+    expect(await t.query(api.tools.listHandPickedPublic, {})).toHaveLength(1);
+  });
+
   it("opens the exact loans represented by the active and overdue filters", async () => {
     const t = setup();
     const admin = await createUser(t, "admin", { role: "admin" });

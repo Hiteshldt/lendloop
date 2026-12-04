@@ -69,6 +69,61 @@ function availabilityFrom(loans: Doc<"loans">[], today: string): Availability {
   return upcoming ? { state: "booked_soon", from: upcoming } : { state: "available" };
 }
 
+/**
+ * What a member's tool card shows: no description, no exact location, and
+ * the owner only as "Maya C." with their Trusted Lender badge.
+ */
+async function memberCards(ctx: QueryCtx & { viewer: Doc<"users"> }, tools: Doc<"tools">[]) {
+  const today = todayUtc();
+  const owners = new Map<Id<"users">, Doc<"users"> | null>();
+  return await Promise.all(
+    tools.map(async (tool) => {
+      if (!owners.has(tool.ownerId)) owners.set(tool.ownerId, await ctx.db.get(tool.ownerId));
+      const owner = owners.get(tool.ownerId);
+      return {
+        _id: tool._id,
+        name: tool.name,
+        category: tool.category,
+        condition: tool.condition,
+        photoUrl: await photoUrl(ctx, tool.photoId),
+        area: tool.location?.area ?? null,
+        isOwn: tool.ownerId === ctx.viewer._id,
+        owner: {
+          name: owner ? publicName(owner) : "A neighbor",
+          isTrustedLender: owner?.isTrustedLender ?? false,
+        },
+        availability: availabilityFrom(await approvedLoansFor(ctx, tool._id), today),
+      };
+    }),
+  );
+}
+
+/** Live listings an admin hand-picked, most recently picked first. */
+async function handPickedTools(ctx: QueryCtx) {
+  const picked = await ctx.db
+    .query("tools")
+    .withIndex("by_hand_picked", (q) => q.gt("handPickedAt", 0))
+    .order("desc")
+    .take(LIMITS.maxHandPicked * 2);
+  return picked.filter((tool) => tool.status === "listed").slice(0, LIMITS.maxHandPicked);
+}
+
+/** The home page's "Hand-picked" row for visitors: name and category only, like listPublic. */
+export const listHandPickedPublic = query({
+  args: {},
+  returns: v.array(v.object({ name: v.string(), category: toolCategory })),
+  handler: async (ctx) => {
+    const tools = await handPickedTools(ctx);
+    return tools.map((tool) => ({ name: tool.name, category: tool.category }));
+  },
+});
+
+/** The same row for members, as Browse cards. */
+export const handPicked = userQuery({
+  args: {},
+  handler: async (ctx) => await memberCards(ctx, await handPickedTools(ctx)),
+});
+
 export const browse = userQuery({
   args: {
     category: v.optional(toolCategory),
@@ -99,28 +154,7 @@ export const browse = userQuery({
         .take(BROWSE_LIMIT);
     }
 
-    const today = todayUtc();
-    const owners = new Map<Id<"users">, Doc<"users"> | null>();
-    return await Promise.all(
-      tools.map(async (tool) => {
-        if (!owners.has(tool.ownerId)) owners.set(tool.ownerId, await ctx.db.get(tool.ownerId));
-        const owner = owners.get(tool.ownerId);
-        return {
-          _id: tool._id,
-          name: tool.name,
-          category: tool.category,
-          condition: tool.condition,
-          photoUrl: await photoUrl(ctx, tool.photoId),
-          area: tool.location?.area ?? null,
-          isOwn: tool.ownerId === ctx.viewer._id,
-          owner: {
-            name: owner ? publicName(owner) : "A neighbor",
-            isTrustedLender: owner?.isTrustedLender ?? false,
-          },
-          availability: availabilityFrom(await approvedLoansFor(ctx, tool._id), today),
-        };
-      }),
-    );
+    return await memberCards(ctx, tools);
   },
 });
 

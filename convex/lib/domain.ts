@@ -60,5 +60,7 @@ export const LIMITS = {
   maxAdvanceDays: 90,
   maxOpenRequestsPerBorrower: 10,
   maxActiveListingsPerOwner: 30,
+  /** The home page's "Hand-picked" row stays a short, curated list. */
+  maxHandPicked: 12,
   maxPhotosPerListing: 5,
 } as const;

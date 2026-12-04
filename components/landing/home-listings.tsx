@@ -15,7 +15,8 @@ import { Skeleton } from "@/components/ui/states";
 
 /**
  * The listings on the home page: one row of the newest tools that scrolls
- * sideways, or a grid of results after a search or a category tile.
+ * sideways (or a grid of results after a search or a category tile), and
+ * further down, the row an admin hand-picked.
  *
  * Members get the same data as Browse, photos included. Visitors get only
  * the public query's name and category (the brief allows nothing else), so
@@ -31,6 +32,17 @@ const subscribe = () => () => {};
 const onClient = () => true;
 const onServer = () => false;
 
+/** Whether we know yet who's looking, and whether it's a signed-in member. */
+function useAudience() {
+  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
+  const { isLoaded, isSignedIn } = useAuth();
+  const known = hydrated && isLoaded;
+  return { known, member: known && Boolean(isSignedIn) };
+}
+
+const publicHref = (tool: { name: string; category: ToolCategory }) =>
+  `/browse?${new URLSearchParams({ q: tool.name, category: tool.category })}`;
+
 export function HomeListings() {
   const params = useSearchParams();
   const search = (params.get("q") ?? "").trim().slice(0, 60);
@@ -38,10 +50,7 @@ export function HomeListings() {
   const category = picked && CATEGORIES.includes(picked) ? picked : undefined;
   const filtered = Boolean(search || category);
 
-  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
-  const { isLoaded, isSignedIn } = useAuth();
-  const known = hydrated && isLoaded;
-  const member = known && Boolean(isSignedIn);
+  const { known, member } = useAudience();
   const args = { search: search || undefined, category };
 
   const memberTools = useMemberQuery(api.tools.browse, member ? args : "skip");
@@ -49,11 +58,7 @@ export function HomeListings() {
 
   const items: Item[] | undefined = member
     ? memberTools?.map((tool) => ({ ...tool, key: tool._id, href: `/tools/${tool._id}` }))
-    : publicTools?.map((tool, index) => ({
-        ...tool,
-        key: `${tool.name}-${index}`,
-        href: `/browse?${new URLSearchParams({ q: tool.name, category: tool.category })}`,
-      }));
+    : publicTools?.map((tool, index) => ({ ...tool, key: `${tool.name}-${index}`, href: publicHref(tool) }));
 
   if (filtered) {
     return <Results search={search} category={category} items={items} member={member} />;
@@ -78,6 +83,34 @@ export function HomeListings() {
       href="/browse"
     >
       {items.slice(0, ROW_LENGTH).map((item) => (
+        <li key={item.key} className={ROW_ITEM}>
+          <ToolCard tool={item} href={item.href} />
+        </li>
+      ))}
+    </CardRow>
+  );
+}
+
+/**
+ * Listings an admin hand-picked (Admin → Listings). Hidden until there are
+ * some, and while loading, so an empty row never flashes.
+ */
+export function HandPickedRow() {
+  const { known, member } = useAudience();
+  const memberTools = useMemberQuery(api.tools.handPicked, member ? {} : "skip");
+  const publicTools = useQuery(api.tools.listHandPickedPublic, known && !member ? {} : "skip");
+  const items: Item[] | undefined = member
+    ? memberTools?.map((tool) => ({ ...tool, key: tool._id, href: `/tools/${tool._id}` }))
+    : publicTools?.map((tool, index) => ({ ...tool, key: `${tool.name}-${index}`, href: publicHref(tool) }));
+  if (!items || items.length === 0) return null;
+
+  return (
+    <CardRow
+      id="handpicked-heading"
+      title="Hand-picked by our team"
+      description={member ? "A few favorites from around the neighborhood" : "Sign in to see photos, free dates and pickup areas"}
+    >
+      {items.map((item) => (
         <li key={item.key} className={ROW_ITEM}>
           <ToolCard tool={item} href={item.href} />
         </li>

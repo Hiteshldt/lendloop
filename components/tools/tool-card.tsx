@@ -56,7 +56,7 @@ export function rowFill(index: number, rows: 1 | 2): string | undefined {
  * corners and no box around it, a small pill on the picture (Trusted Lender,
  * or your own listing), then the name, the category and pickup area, and
  * whether it's free. Condition and the owner's name are on the tool page.
- * Photos are shown whole on white (see ToolVisual).
+ * Photos fill the square; the tool page shows them whole (see ToolGallery).
  * `href` is omitted for the live preview while creating a listing.
  */
 export function ToolCard({

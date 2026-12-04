@@ -131,6 +131,8 @@ export const activityKind = v.union(
   v.literal("reminder.failed"),
   v.literal("listing.removed"),
   v.literal("listing.approved"),
+  v.literal("listing.hand_picked"),
+  v.literal("listing.hand_pick_removed"),
   v.literal("settings.listing_review"),
   v.literal("user.trusted"),
   v.literal("user.untrusted"),

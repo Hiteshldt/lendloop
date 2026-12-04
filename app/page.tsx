@@ -6,7 +6,7 @@ import { CATEGORY_ART } from "@/components/brand/art";
 import { heroArt } from "@/components/brand/hero-art";
 import { AccountProvider } from "@/components/app/account-gate";
 import { HelpAssistant } from "@/components/help/help-assistant";
-import { HomeListings } from "@/components/landing/home-listings";
+import { HandPickedRow, HomeListings } from "@/components/landing/home-listings";
 import { CategoryTiles } from "@/components/landing/landing-explorer";
 import { SeasonSnow } from "@/components/landing/season-snow";
 import { SiteFooter } from "@/components/landing/site-footer";
@@ -111,8 +111,8 @@ function SectionTitle({ id, title, link }: { id: string; title: string; link?: {
 
 /**
  * The home page: the street scene with search, the category tiles, one row
- * of the newest tools that scrolls sideways, then how it works, the safety
- * points and the banner for lenders.
+ * of the newest tools that scrolls sideways, how it works, a row the team
+ * hand-picked, the safety points and the banner for lenders.
  */
 export default async function LandingPage() {
   const { image, sky, winter } = await heroArt();
@@ -169,116 +169,138 @@ export default async function LandingPage() {
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-canvas" />
         </section>
 
-        <div className="page space-y-10 pt-6 sm:space-y-12">
-          <section aria-labelledby="categories-heading">
-            <SectionTitle id="categories-heading" title="Browse by category" link={{ href: "/browse", label: "See all tools" }} />
-            <CategoryTiles />
-          </section>
+        {/* Lets the listing rows show members their photos; visitors are never sent to sign in. */}
+        <AccountProvider requireSignIn={false}>
+          <div className="page space-y-10 pt-6 sm:space-y-12">
+            <section aria-labelledby="categories-heading">
+              <SectionTitle id="categories-heading" title="Browse by category" link={{ href: "/browse", label: "See all tools" }} />
+              <CategoryTiles />
+            </section>
 
-          <div id="tool-results" className="scroll-mt-20">
-            <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
-              <AccountProvider requireSignIn={false}>
+            <div id="tool-results" className="scroll-mt-20">
+              <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
                 <HomeListings />
-              </AccountProvider>
-            </Suspense>
-          </div>
+              </Suspense>
+            </div>
 
-          <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
-            <SectionTitle id="how-heading" title="How LendLoop works" />
-            <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-              {STEPS.map((step, i) => (
-                <li key={step.title}>
-                  <Reveal delay={i * 0.08} className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line">
-                    <Image src={step.art} alt="" sizes="(min-width: 640px) 33vw, 100vw" className="aspect-[3/2] w-full bg-peach object-cover" />
-                    <div className="flex gap-3 p-4">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">{i + 1}</span>
-                      <div>
-                        <h3 className="text-base">{step.title}</h3>
-                        <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
+            <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
+              <SectionTitle id="how-heading" title="How LendLoop works" />
+              {/* Phones swipe through the three steps, so they take one card's height instead of three. */}
+              <ol
+                className={
+                  "relative -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden " +
+                  "sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible sm:px-0 sm:pb-0"
+                }
+              >
+                {STEPS.map((step, i) => (
+                  <li key={step.title} className="w-[80%] shrink-0 snap-start sm:w-auto">
+                    <Reveal
+                      delay={i * 0.08}
+                      className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line"
+                    >
+                      <Image
+                        src={step.art}
+                        alt=""
+                        sizes="(min-width: 640px) 33vw, 100vw"
+                        className="aspect-[3/2] w-full bg-peach object-cover"
+                      />
+                      <div className="flex gap-3 p-4">
+                        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">
+                          {i + 1}
+                        </span>
+                        <div>
+                          <h3 className="text-base">{step.title}</h3>
+                          <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
+                        </div>
                       </div>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {/* The safety icons sit straight on the peach their pictures were drawn on. */}
-          <section aria-labelledby="safety-heading">
-            <SectionTitle id="safety-heading" title="Safe by design" />
-            <Reveal className="rounded-3xl bg-peach">
-              <ul className="grid divide-y divide-peach-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-                {SAFEGUARDS.map((item) => (
-                  <li key={item.title} className="flex items-center gap-4 px-5 py-4 sm:py-5 lg:px-6">
-                    <Image
-                      src={item.art}
-                      alt=""
-                      sizes="64px"
-                      className="size-14 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(120_60_20/0.12)] sm:size-16"
-                    />
-                    <div>
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="text-sm text-navy-800/75">{item.body}</p>
-                    </div>
+                    </Reveal>
                   </li>
                 ))}
-              </ul>
-            </Reveal>
-          </section>
+              </ol>
+            </section>
 
-          <Reveal>
-            <section aria-labelledby="lend-heading" className="relative isolate overflow-hidden rounded-3xl bg-clay">
-              {/* A soft light behind the map, so the clay board looks lit from above. */}
-              <div aria-hidden className="absolute top-1/2 -right-32 -z-10 size-[38rem] -translate-y-1/2 rounded-full bg-white/55 blur-3xl" />
-              <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
-                  <p className="text-sm font-semibold text-brand-700">For lenders</p>
-                  <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
-                    Got a ladder gathering dust?
-                  </h2>
-                  <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
-                  <ul className="mt-5 space-y-2.5">
-                    {LENDER_POINTS.map(({ icon: Icon, text }) => (
-                      <li key={text} className="flex items-center gap-3 text-[0.95rem]">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
-                          <Icon aria-hidden className="size-4" />
-                        </span>
-                        {text}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap items-center gap-4">
-                    <ButtonLink href="/listings/new">List a tool</ButtonLink>
-                    <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-                      Create a free account <ArrowRight aria-hidden className="size-4" />
-                    </Link>
+            <HandPickedRow />
+
+            {/* The safety icons sit straight on the peach their pictures were drawn on. */}
+            <section aria-labelledby="safety-heading">
+              <SectionTitle id="safety-heading" title="Safe by design" />
+              <Reveal className="rounded-3xl bg-peach">
+                <ul className="grid divide-y divide-peach-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+                  {SAFEGUARDS.map((item) => (
+                    <li key={item.title} className="flex items-center gap-4 px-5 py-4 sm:py-5 lg:px-6">
+                      <Image
+                        src={item.art}
+                        alt=""
+                        sizes="64px"
+                        className="size-14 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(120_60_20/0.12)] sm:size-16"
+                      />
+                      <div>
+                        <p className="font-semibold">{item.title}</p>
+                        <p className="text-sm text-navy-800/75">{item.body}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </section>
+
+            <Reveal>
+              <section aria-labelledby="lend-heading" className="relative isolate overflow-hidden rounded-3xl bg-clay">
+                {/* A soft light behind the map, so the clay board looks lit from above. */}
+                <div
+                  aria-hidden
+                  className="absolute top-1/2 -right-32 -z-10 size-[38rem] -translate-y-1/2 rounded-full bg-white/55 blur-3xl"
+                />
+                <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                  <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
+                    <p className="text-sm font-semibold text-brand-700">For lenders</p>
+                    <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
+                      Got a ladder gathering dust?
+                    </h2>
+                    <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
+                    <ul className="mt-5 space-y-2.5">
+                      {LENDER_POINTS.map(({ icon: Icon, text }) => (
+                        <li key={text} className="flex items-center gap-3 text-[0.95rem]">
+                          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
+                            <Icon aria-hidden className="size-4" />
+                          </span>
+                          {text}
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-6 flex flex-wrap items-center gap-4">
+                      <ButtonLink href="/listings/new">List a tool</ButtonLink>
+                      <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                        Create a free account <ArrowRight aria-hidden className="size-4" />
+                      </Link>
+                    </div>
+                  </div>
+                  {/* The map is cut out of its background, so it sits straight on the banner, with a drill and a tent beside it. */}
+                  <div className="relative px-6 pb-8 sm:px-10 md:py-8 md:pr-8 md:pl-0">
+                    <Image
+                      src={neighborhoodMap}
+                      alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
+                      sizes="(min-width: 768px) 45vw, 100vw"
+                      className="relative mx-auto w-full max-w-[36rem] drop-shadow-[0_22px_24px_rgb(23_23_56/0.2)] motion-safe:animate-float"
+                    />
+                    <Image
+                      src={CATEGORY_ART.power_tools}
+                      alt=""
+                      sizes="96px"
+                      className="absolute top-4 left-2 hidden w-20 -rotate-12 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-2.5s] md:block lg:-left-4 lg:w-24"
+                    />
+                    <Image
+                      src={CATEGORY_ART.camping}
+                      alt=""
+                      sizes="96px"
+                      className="absolute bottom-6 left-0 hidden w-20 rotate-6 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-5s] lg:block lg:-left-10 lg:w-24"
+                    />
                   </div>
                 </div>
-                {/* The map is cut out of its background, so it sits straight on the banner, with a drill and a tent beside it. */}
-                <div className="relative px-6 pb-8 sm:px-10 md:py-8 md:pr-8 md:pl-0">
-                  <Image
-                    src={neighborhoodMap}
-                    alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
-                    sizes="(min-width: 768px) 45vw, 100vw"
-                    className="relative mx-auto w-full max-w-[36rem] drop-shadow-[0_22px_24px_rgb(23_23_56/0.2)] motion-safe:animate-float"
-                  />
-                  <Image
-                    src={CATEGORY_ART.power_tools}
-                    alt=""
-                    sizes="96px"
-                    className="absolute top-4 left-2 hidden w-20 -rotate-12 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-2.5s] md:block lg:-left-4 lg:w-24"
-                  />
-                  <Image
-                    src={CATEGORY_ART.camping}
-                    alt=""
-                    sizes="96px"
-                    className="absolute bottom-6 left-0 hidden w-20 rotate-6 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-5s] lg:block lg:-left-10 lg:w-24"
-                  />
-                </div>
-              </div>
-            </section>
-          </Reveal>
-        </div>
+              </section>
+            </Reveal>
+          </div>
+        </AccountProvider>
       </main>
 
       <div className="page py-6 sm:py-0">

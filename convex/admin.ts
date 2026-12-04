@@ -95,6 +95,7 @@ export const listListings = adminQuery({
           updatedAt: tool.updatedAt,
           ownerName: owner?.name ?? "Unknown",
           ownerIsTrusted: owner?.isTrustedLender ?? false,
+          handPicked: tool.handPickedAt !== undefined,
           removedBy: tool.removedBy ?? null,
           removalReason: tool.removalReason ?? null,
         };
@@ -188,6 +189,40 @@ export const approveListing = adminMutation({
     await ctx.db.patch(toolId, { status: "listed", updatedAt: Date.now() });
     await logActivity(ctx, {
       kind: "listing.approved",
+      audience: "admin",
+      toolId,
+      subjectUserId: tool.ownerId,
+      actorId: ctx.viewer._id,
+    });
+    return null;
+  },
+});
+
+/**
+ * Adds a live listing to the home page's "Hand-picked" row, or takes it off.
+ * The row stays short (LIMITS.maxHandPicked), and every change is in the
+ * audit log.
+ */
+export const setHandPicked = adminMutation({
+  args: { toolId: v.id("tools"), picked: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { toolId, picked }) => {
+    const tool = await ctx.db.get(toolId);
+    if (!tool) fail("NOT_FOUND", "We couldn't find that listing.");
+    if ((tool.handPickedAt !== undefined) === picked) return null;
+    if (picked) {
+      if (tool.status !== "listed") fail("INVALID_TRANSITION", "Only live listings can be hand-picked.");
+      const current = await ctx.db
+        .query("tools")
+        .withIndex("by_hand_picked", (q) => q.gt("handPickedAt", 0))
+        .take(LIMITS.maxHandPicked * 2);
+      if (current.filter((t) => t.status === "listed").length >= LIMITS.maxHandPicked) {
+        fail("LIMIT_REACHED", `The row holds ${LIMITS.maxHandPicked} tools. Take one off first.`);
+      }
+    }
+    await ctx.db.patch(toolId, { handPickedAt: picked ? Date.now() : undefined });
+    await logActivity(ctx, {
+      kind: picked ? "listing.hand_picked" : "listing.hand_pick_removed",
       audience: "admin",
       toolId,
       subjectUserId: tool.ownerId,

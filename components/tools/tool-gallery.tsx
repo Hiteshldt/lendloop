@@ -8,9 +8,10 @@ import { ToolVisual } from "./tool-visual";
 
 /**
  * A listing's photos: the chosen one large, the rest as thumbnails under it.
- * Photos are shown whole (not cropped) on white, like a shop's product
- * pictures, since a missing corner can hide what a tool comes with. No photos:
- * the category's icon.
+ * Here each photo is shown whole (not cropped), since a missing corner can
+ * hide what a tool comes with. A blurred, enlarged copy of the same photo
+ * fills the frame behind it, so a tall photo doesn't float in an empty white
+ * box. No photos: the category's icon.
  */
 export function ToolGallery({ name, category, photos }: { name: string; category: ToolCategory; photos: { url: string }[] }) {
   const [index, setIndex] = useState(0);
@@ -25,12 +26,14 @@ export function ToolGallery({ name, category, photos }: { name: string; category
 
   return (
     <div>
-      <div className="relative overflow-hidden rounded-xl border border-line bg-white">
+      <div className="relative isolate overflow-hidden rounded-xl border border-line bg-sunken">
+        {/* eslint-disable-next-line @next/next/no-img-element -- the same file as the photo below, so it comes from the cache */}
+        <img src={current.url} alt="" aria-hidden className="absolute inset-0 -z-10 size-full scale-110 object-cover opacity-70 blur-2xl" />
         {/* eslint-disable-next-line @next/next/no-img-element -- photos come from Convex storage, already resized before upload */}
         <img
           src={current.url}
           alt={many ? `${name}, photo ${index + 1} of ${photos.length}` : name}
-          className="aspect-[16/10] max-h-[30rem] w-full object-contain"
+          className="aspect-[16/10] max-h-[30rem] w-full object-contain drop-shadow-[0_10px_24px_rgb(23_23_56/0.25)]"
         />
         {many && (
           <>
@@ -71,7 +74,7 @@ export function ToolGallery({ name, category, photos }: { name: string; category
                 )}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
-                <img src={photo.url} alt="" loading="lazy" className="aspect-[4/3] h-14 object-contain sm:h-16" />
+                <img src={photo.url} alt="" loading="lazy" className="aspect-[4/3] h-14 object-cover sm:h-16" />
               </button>
             </li>
           ))}

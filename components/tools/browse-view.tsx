@@ -149,8 +149,9 @@ export function BrowseLayout({
 
   return (
     <>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <div className="shrink-0">
+      {/* Phones: the title and "List a tool" share the first line, the search goes under them. */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-4 md:gap-x-6">
+        <div className="min-w-0 flex-1 md:flex-none">
           <h1 className="text-2xl leading-tight">Browse tools</h1>
           <p className="mt-1 text-sm text-ink-muted">Free to borrow from neighbors</p>
         </div>
@@ -168,7 +169,7 @@ export function BrowseLayout({
             className="h-11 w-full rounded-full border border-line-strong bg-surface pr-4 pl-11 text-[0.95rem] hover:border-ink-muted focus-visible:border-brand-700"
           />
         </div>
-        <ButtonLink href="/listings/new" className="ml-auto">
+        <ButtonLink href="/listings/new" className="shrink-0 md:ml-auto">
           <Plus aria-hidden className="size-4" />
           List a tool
         </ButtonLink>

@@ -54,9 +54,12 @@ export default defineSchema({
     removedAt: v.optional(v.number()),
     removedBy: v.optional(v.union(v.literal("owner"), v.literal("admin"))),
     removalReason: v.optional(v.string()),
+    /** Set when an admin hand-picks the listing for the home page's "Hand-picked" row. */
+    handPickedAt: v.optional(v.number()),
     updatedAt: v.number(),
   })
     .index("by_status", ["status"])
+    .index("by_hand_picked", ["handPickedAt"])
     .index("by_status_and_category", ["status", "category"])
     .index("by_owner_and_status", ["ownerId", "status"])
     .index("by_photo", ["photoId"])

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Check, ListChecks, ScrollText, ShieldCheck, ShieldOff, Trash2, X } from "lucide-react";
+import { Check, ListChecks, ScrollText, ShieldCheck, ShieldOff, Star, Trash2, X } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { useMemberPaginatedQuery, useMemberQuery } from "@/lib/hooks";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -162,6 +162,7 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
   const listings = useMemberQuery(api.admin.listListings, { status: view });
   const removeListing = useMutation(api.admin.removeListing);
   const approveListing = useMutation(api.admin.approveListing);
+  const setHandPicked = useMutation(api.admin.setHandPicked);
   const [target, setTarget] = useState<{
     _id: Id<"tools">;
     name: string;
@@ -183,6 +184,17 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
       setApproving(null);
     }
   };
+
+  /** The home page's "Hand-picked" row: on or off for one live listing. */
+  const togglePick = async (tool: { _id: Id<"tools">; name: string; handPicked: boolean }) => {
+    try {
+      await setHandPicked({ toolId: tool._id, picked: !tool.handPicked });
+      toast.success(tool.handPicked ? `${tool.name} is off the Hand-picked row` : `${tool.name} is on the home page's Hand-picked row`);
+    } catch (error) {
+      toast.error(errorMessage(error));
+    }
+  };
+  const pickedCount = view === "listed" ? listings?.filter((tool) => tool.handPicked).length : undefined;
 
   const views: { id: ListingView; label: string; count?: number }[] = [
     { id: "in_review", label: "Waiting for review", count: review?.waiting },
@@ -222,6 +234,11 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
         </div>
         <ReviewModeSwitch />
       </div>
+      {view === "listed" && pickedCount !== undefined && (
+        <p className="text-[0.85rem] text-ink-muted">
+          Star up to {LIMITS.maxHandPicked} tools for the home page&apos;s Hand-picked row ({pickedCount} picked).
+        </p>
+      )}
       {view === "in_review" && review && (
         <p className="text-[0.85rem] text-ink-muted">
           {review.mode === "manual"
@@ -279,7 +296,7 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
       ) : (
         <Table
           caption="Listings"
-          head={view === "listed" ? ["Tool", "Category", "Owner", "Listed", ""] : ["Tool", "Owner", "Removed by", "Reason"]}
+          head={view === "listed" ? ["Tool", "Category", "Owner", "Listed", "Hand-picked", ""] : ["Tool", "Owner", "Removed by", "Reason"]}
         >
           {listings.map((tool) => (
             <tr key={tool._id}>
@@ -299,6 +316,23 @@ export function ListingsPanel({ initialView }: { initialView?: ListingView }) {
                     {tool.ownerIsTrusted && <TrustedLenderBadge className="ml-2" />}
                   </Td>
                   <Td className="whitespace-nowrap text-ink-muted">{formatRelative(tool._creationTime)}</Td>
+                  <Td>
+                    <button
+                      type="button"
+                      aria-pressed={tool.handPicked}
+                      aria-label={`Hand-pick ${tool.name}`}
+                      onClick={() => togglePick(tool)}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.8rem] font-semibold transition-colors",
+                        tool.handPicked
+                          ? "border-amber-line bg-amber-tint text-amber-ink"
+                          : "border-line text-ink-muted hover:border-line-strong hover:text-ink",
+                      )}
+                    >
+                      <Star aria-hidden className={cn("size-3.5", tool.handPicked && "fill-current")} />
+                      {tool.handPicked ? "Picked" : "Pick"}
+                    </button>
+                  </Td>
                   <Td className="text-right">
                     <button
                       type="button"
@@ -461,6 +495,10 @@ export function AuditPanel() {
         return `${actor} removed “${entry.toolName}” (owner: ${entry.subjectName}). Reason: ${entry.detail}`;
       case "listing.approved":
         return `${actor} approved “${entry.toolName}” (owner: ${entry.subjectName})`;
+      case "listing.hand_picked":
+        return `${actor} hand-picked “${entry.toolName}” for the home page (owner: ${entry.subjectName})`;
+      case "listing.hand_pick_removed":
+        return `${actor} took “${entry.toolName}” off the Hand-picked row (owner: ${entry.subjectName})`;
       case "settings.listing_review":
         return `${actor} changed listing review. ${entry.detail}`;
       case "user.trusted":
