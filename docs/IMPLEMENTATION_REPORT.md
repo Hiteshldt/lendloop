@@ -44,7 +44,7 @@ Run on macOS, Node 24.15.0, on 3 December 2026.
 
 | Command | Result |
 | --- | --- |
-| `npx vitest run` | **8 files, 80 tests, all passed** |
+| `npx vitest run` | **8 files, 84 tests, all passed** |
 | `npx tsc --noEmit` (app) and `npx tsc --noEmit -p convex/tsconfig.json` | No errors |
 | `npx eslint .` | No errors, no warnings |
 | `npm run build` (Next.js 16.5, Cache Components) | Succeeded; all routes static or partially prerendered |

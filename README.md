@@ -373,7 +373,7 @@ npm run check        # typecheck (app + Convex) + lint + tests
 npm run build        # production build
 ```
 
-**80 tests** in `tests/`, run against the real Convex functions with `convex-test`:
+**84 tests** in `tests/`, run against the real Convex functions with `convex-test`:
 
 | File | Covers |
 | --- | --- |
