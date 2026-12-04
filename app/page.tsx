@@ -156,8 +156,8 @@ export default async function LandingPage() {
                 Borrow tools from neighbors for free. Lend yours while they gather dust.
               </p>
               <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
-              {/* A frosted pill, so the line stays readable wherever it lands on the rooftops. */}
-              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)] ring-1 ring-white backdrop-blur-sm">
+              {/* A solid white pill, so the line stays readable wherever it lands on the rooftops. */}
+              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)]">
                 Got something to share?
                 <Link
                   href="/listings/new"

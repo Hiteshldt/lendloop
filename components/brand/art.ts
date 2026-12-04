@@ -13,7 +13,7 @@ import powerTools from "@/public/art/categories/power_tools.webp";
  * One clay object per category, cut out on a transparent background. Used for
  * category navigation, on the public page (which only knows each tool's name
  * and category) and for listings without a photo. Show them with
- * <CategoryArt>, which adds the category's tint.
+ * <CategoryArt>, which adds the tint.
  */
 export const CATEGORY_ART: Record<ToolCategory, StaticImageData> = {
   power_tools: powerTools,
@@ -26,14 +26,9 @@ export const CATEGORY_ART: Record<ToolCategory, StaticImageData> = {
   household,
 };
 
-/** A soft tint per category, picked from the clay palette, behind its object. */
-export const CATEGORY_TINT: Record<ToolCategory, string> = {
-  power_tools: "bg-[#ebe9ff]",
-  hand_tools: "bg-[#e4eaff]",
-  garden: "bg-[#e7f0de]",
-  kitchen: "bg-[#fdebdf]",
-  camping: "bg-[#fbf0d3]",
-  automotive: "bg-[#ffe7da]",
-  cleaning: "bg-[#e0eef6]",
-  household: "bg-[#f3ebdf]",
-};
+/**
+ * One soft lavender behind every category object. The objects already differ
+ * in shape and carry the accent colours, so a single tint keeps rows of them
+ * calm. Lavender is for objects, peach (`bg-peach`) for scenes with people.
+ */
+export const CATEGORY_TINT = "bg-clay/60";

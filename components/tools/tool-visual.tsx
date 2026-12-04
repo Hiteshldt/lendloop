@@ -30,7 +30,7 @@ export function ToolVisual({
   return (
     <div
       aria-hidden
-      className={cn("relative overflow-hidden", photoUrl || placeholder ? "bg-sunken" : CATEGORY_TINT[category], className)}
+      className={cn("relative overflow-hidden", photoUrl || placeholder ? "bg-sunken" : CATEGORY_TINT, className)}
     >
       {photoUrl ? (
         // Plain <img>: photos come from Convex storage and are already resized in the browser before upload.

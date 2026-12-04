@@ -116,7 +116,6 @@ export function NewestTools() {
                     <span className="block truncate font-semibold group-hover:underline group-hover:underline-offset-2">{tool.name}</span>
                     <span className="block truncate text-[0.85rem] text-ink-muted">{CATEGORY_LABELS[tool.category]}</span>
                   </span>
-                  <span className="shrink-0 rounded-full bg-green-tint px-2.5 py-0.5 text-[0.75rem] font-semibold text-green-ink">Free</span>
                   <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </li>

@@ -63,10 +63,19 @@ export function AutomationPanel() {
     }
   };
 
+  const connected = config.every((item) => item.ok);
+
   return (
     <div className="space-y-10">
       <section aria-label="Configuration">
         <SectionHeading title="Configuration" />
+        {!connected && (
+          <Notice title="n8n isn't connected to this deployment" className="mb-3">
+            Loans still work, but no emails or reminders go out, and each event waits here as &ldquo;Gave up&rdquo; until n8n is
+            connected and you press Retry. To see the automation working, run LendLoop locally with n8n (README, &ldquo;Run it
+            locally&rdquo;).
+          </Notice>
+        )}
         <ul className="grid gap-2 sm:grid-cols-2">
           {config.map((item) => (
             <li key={item.label} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-[0.9rem]">

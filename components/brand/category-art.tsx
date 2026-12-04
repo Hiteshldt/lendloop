@@ -4,7 +4,7 @@ import { CATEGORY_ART, CATEGORY_TINT } from "@/components/brand/art";
 import { cn } from "@/lib/cn";
 
 /**
- * A category's clay object on its tint. Decorative: the category or tool name
+ * A category's clay object on the shared tint. Decorative: the category or tool name
  * is always written next to it. Size and round it with `className`; the object
  * keeps its proportions inside.
  */
@@ -21,7 +21,7 @@ export function CategoryArt({
   imageClassName?: string;
 }) {
   return (
-    <span aria-hidden className={cn("relative block shrink-0 overflow-hidden", CATEGORY_TINT[category], className)}>
+    <span aria-hidden className={cn("relative block shrink-0 overflow-hidden", CATEGORY_TINT, className)}>
       <Image
         src={CATEGORY_ART[category]}
         alt=""

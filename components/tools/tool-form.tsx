@@ -4,7 +4,6 @@ import Image, { type StaticImageData } from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import confetti from "canvas-confetti";
 import { toast } from "sonner";
 import { Check, CircleAlert, ImagePlus, LocateFixed, RefreshCw, Trash2 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -67,16 +66,19 @@ const TIPS = [
   "Mention when pickup suits you, not your address.",
 ];
 
-/** Fired once when a new listing goes live. canvas-confetti skips it for reduced motion. */
+/**
+ * Fired once when a new listing goes live. canvas-confetti skips it for reduced
+ * motion, and loads only then, so it stays out of the form's first download.
+ */
 function celebrate() {
-  void confetti({
+  void import("canvas-confetti").then(({ default: confetti }) => confetti({
     particleCount: 110,
     spread: 75,
     startVelocity: 38,
     origin: { y: 0.65 },
     colors: ["#3423a6", "#6a4fe0", "#b5c5ff", "#f6c445", "#8fbf6a", "#f4a28c"],
     disableForReducedMotion: true,
-  });
+  }));
 }
 
 /** The photo as the form sees it: unchanged, newly chosen, or removed. */
