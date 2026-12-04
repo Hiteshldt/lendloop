@@ -8,6 +8,7 @@ import { Suspense, type ReactNode } from "react";
 import { Handshake, Inbox, Package, Search, ShieldCheck, type LucideIcon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { Wordmark } from "@/components/brand/logo";
+import { HelpAssistant } from "@/components/help/help-assistant";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { cn } from "@/lib/cn";
 import { AccountProvider, useAccountReady } from "./account-gate";
@@ -166,6 +167,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
         {/* Phones keep room under the footer for the bottom tab bar. */}
         <SiteFooter members className="pb-16 sm:pb-0" />
+        <HelpAssistant aboveTabBar />
       </div>
     </AccountProvider>
   );

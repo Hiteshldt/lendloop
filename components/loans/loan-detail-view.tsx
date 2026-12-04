@@ -115,7 +115,7 @@ export function LoanDetailView() {
 
       <div className="mt-7 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
-          <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3 sm:p-6">
+          <dl className="card grid gap-4 p-5 sm:grid-cols-3 sm:p-6">
             <div>
               <dt className="eyebrow text-ink-muted">Dates</dt>
               <dd className="mt-0.5 font-medium">
@@ -145,7 +145,7 @@ export function LoanDetailView() {
           {loan.perspective && (
             <section
               aria-labelledby="next-heading"
-              className="rounded-xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
+              className="rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
             >
               <h2 id="next-heading" className="text-[1.125rem]">
                 What happens next
@@ -179,7 +179,7 @@ export function LoanDetailView() {
           )}
 
           {loan.note && (
-            <section aria-label="Message from the borrower" className="flex gap-3 rounded-xl bg-sunken px-5 py-4">
+            <section aria-label="Message from the borrower" className="flex gap-3 rounded-2xl bg-sunken px-5 py-4">
               <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-ink-muted" />
               <div>
                 <p className="text-sm text-ink-muted">
@@ -192,7 +192,7 @@ export function LoanDetailView() {
         </div>
 
         <section aria-labelledby="activity-heading" className="border-line lg:border-l lg:pl-8">
-          <h2 id="activity-heading" className="eyebrow text-ink-muted">
+          <h2 id="activity-heading" className="text-[1.125rem]">
             Activity
           </h2>
           <ol className="mt-5 space-y-0">

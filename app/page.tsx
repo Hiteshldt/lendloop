@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { ArrowRight, BellRing, CalendarCheck, ChevronDown, Search, ShieldCheck } from "lucide-react";
+import { CATEGORY_ART } from "@/components/brand/art";
 import { heroArt } from "@/components/brand/hero-art";
 import { Wordmark } from "@/components/brand/logo";
+import { HelpAssistant } from "@/components/help/help-assistant";
 import { HeaderAuthAction } from "@/components/landing/auth-actions";
 import { CategoryTiles, NewestTools } from "@/components/landing/landing-explorer";
 import { SeasonSnow } from "@/components/landing/season-snow";
@@ -30,6 +32,12 @@ const SAFEGUARDS = [
   { art: trustPrivate, title: "Private by default", body: "Members see “Maya C.”, never your email." },
   { art: trustTrusted, title: "Trusted Lenders", body: "A badge for lenders our team vouches for." },
   { art: trustReminders, title: "Reminders on time", body: "An email at each step, one a day if late." },
+];
+
+const LENDER_POINTS = [
+  { icon: CalendarCheck, text: "You approve every request and its dates." },
+  { icon: ShieldCheck, text: "Neighbors see your first name, never your email." },
+  { icon: BellRing, text: "We send the reminders, so you never chase." },
 ];
 
 const NAV = [
@@ -148,10 +156,14 @@ export default async function LandingPage() {
                 Borrow tools from neighbors for free. Lend yours while they gather dust.
               </p>
               <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
-              <p className="mt-3 text-sm text-navy-800">
-                Got something to share?{" "}
-                <Link href="/listings/new" className="font-semibold underline underline-offset-2 hover:text-brand-800">
-                  List a tool
+              {/* A frosted pill, so the line stays readable wherever it lands on the rooftops. */}
+              <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/80 px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)] ring-1 ring-white backdrop-blur-sm">
+                Got something to share?
+                <Link
+                  href="/listings/new"
+                  className="inline-flex items-center gap-0.5 font-semibold text-brand-700 hover:text-brand-800 hover:underline"
+                >
+                  List a tool <ArrowRight aria-hidden className="size-3.5" />
                 </Link>
               </p>
             </div>
@@ -192,7 +204,7 @@ export default async function LandingPage() {
                       src={step.art}
                       alt=""
                       sizes="(min-width: 640px) 33vw, 100vw"
-                      className="aspect-[16/9] w-full bg-peach object-cover object-top"
+                      className="aspect-[3/2] w-full bg-peach object-cover"
                     />
                     <div className="flex gap-3 p-4">
                       <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">
@@ -230,36 +242,66 @@ export default async function LandingPage() {
           </section>
 
           <Reveal>
-            <section
-              aria-labelledby="lend-heading"
-              className="grid items-center overflow-hidden rounded-3xl bg-peach md:grid-cols-[1fr_auto]"
-            >
-              <div className="p-6 sm:p-10">
-                <h2 id="lend-heading" className="text-[1.5rem] leading-tight sm:text-[1.75rem]">
-                  Got a ladder gathering dust?
-                </h2>
-                <p className="mt-2 max-w-md text-ink-muted">
-                  List it in a minute. Neighbors ask for dates, and you say yes or no to each request.
-                </p>
-                <div className="mt-5 flex flex-wrap items-center gap-4">
-                  <ButtonLink href="/listings/new">List a tool</ButtonLink>
-                  <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-                    Create a free account <ArrowRight aria-hidden className="size-4" />
-                  </Link>
+            <section aria-labelledby="lend-heading" className="relative isolate overflow-hidden rounded-3xl bg-clay">
+              {/* A soft light behind the map, so the clay board looks lit from above. */}
+              <div aria-hidden className="absolute top-1/2 -right-32 -z-10 size-[38rem] -translate-y-1/2 rounded-full bg-white/55 blur-3xl" />
+              <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+                <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
+                  <p className="text-sm font-semibold text-brand-700">For lenders</p>
+                  <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
+                    Got a ladder gathering dust?
+                  </h2>
+                  <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
+                  <ul className="mt-5 space-y-2.5">
+                    {LENDER_POINTS.map(({ icon: Icon, text }) => (
+                      <li key={text} className="flex items-center gap-3 text-[0.95rem]">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
+                          <Icon aria-hidden className="size-4" />
+                        </span>
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-6 flex flex-wrap items-center gap-4">
+                    <ButtonLink href="/listings/new">List a tool</ButtonLink>
+                    <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
+                      Create a free account <ArrowRight aria-hidden className="size-4" />
+                    </Link>
+                  </div>
+                </div>
+                {/*
+                  The map is cut out of its background, so it sits straight on the
+                  banner. A drill and a tent drift beside it, filling the gap
+                  between the text and the board.
+                */}
+                <div className="relative px-6 pb-8 sm:px-10 md:py-8 md:pr-8 md:pl-0">
+                  <Image
+                    src={neighborhoodMap}
+                    alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    className="relative mx-auto w-full max-w-[36rem] drop-shadow-[0_22px_24px_rgb(23_23_56/0.2)] motion-safe:animate-float"
+                  />
+                  <Image
+                    src={CATEGORY_ART.power_tools}
+                    alt=""
+                    sizes="96px"
+                    className="absolute top-4 left-2 hidden w-20 -rotate-12 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-2.5s] md:block lg:-left-4 lg:w-24"
+                  />
+                  <Image
+                    src={CATEGORY_ART.camping}
+                    alt=""
+                    sizes="96px"
+                    className="absolute bottom-6 left-0 hidden w-20 rotate-6 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-5s] lg:block lg:-left-10 lg:w-24"
+                  />
                 </div>
               </div>
-              <Image
-                src={neighborhoodMap}
-                alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
-                sizes="(min-width: 768px) 32rem, 100vw"
-                className="w-full md:h-[19rem] md:w-auto lg:h-[21rem]"
-              />
             </section>
           </Reveal>
         </div>
       </main>
 
       <SiteFooter />
+      <HelpAssistant />
     </div>
   );
 }

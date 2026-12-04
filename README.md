@@ -47,6 +47,7 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 **Public visitors**
 - A landing page that explains the product in one screen and shows a live list of listed tools, **name and category only**, from a dedicated public Convex query.
 - "Sign in to lend or borrow" through Clerk.
+- A small **Help** panel (bottom right, on every page) with written answers to the common questions: how to borrow and lend, cost, cancelling, late returns, privacy and Trusted Lenders. It's scripted, not AI: the brief rules out AI chatbots, and fixed answers can't invent a rule LendLoop doesn't have.
 
 **Members**
 - **Browse tools**: search, a **filter column** like a shopping site's (category, available now, neighborhood, condition, Trusted Lenders only, each with live counts), removable filter chips, sorting, and a photo grid with the owner's short name, a Trusted Lender badge, the neighborhood, and availability calculated from real approved loans ("On loan until Dec 6", "Available until Dec 7").
@@ -410,6 +411,8 @@ npx convex run loans:request '{"toolId":"<id>","startDate":"2026-12-20","endDate
 - **Auto-declining overlapping requests on approval.** Borrowers get a clear answer instead of a request that can never be approved.
 - **No component library.** A dozen small components (button, dialog, fields, badges) are easier to audit for accessibility than a dependency tree. The native `<dialog>` gives focus trapping and Escape handling for free.
 - **The admin role is stored in Convex, not in Clerk metadata.** One source of truth, checked where the data lives, and changeable only via an audited internal function.
+- **Error screens instead of a crash.** `app/error.tsx`, `app/(app)/error.tsx` and `app/global-error.tsx` catch anything thrown while rendering. A lapsed session offers "Sign in again"; a tab left open across a deploy (Convex functions or JavaScript chunks it no longer finds) offers "Reload"; anything else offers "Try again".
+- **Caching.** The landing page and member page shells are prerendered and served from Vercel's CDN; the hero picture is chosen in a `"use cache"` function that refreshes daily, so the winter scene appears on its own. JavaScript chunks and resized images are served `immutable` for a year. Live data never passes through these caches: it comes from Convex over a WebSocket.
 
 ## Known limitations
 

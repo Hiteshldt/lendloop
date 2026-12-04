@@ -81,7 +81,7 @@ type PhotoState = { kind: "current"; url: string | null } | { kind: "new"; blob:
 /** A numbered card around one part of the form. */
 function Step({ n, title, optional, children }: { n: number; title: string; optional?: boolean; children: ReactNode }) {
   return (
-    <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
+    <section className="card p-5 sm:p-6">
       <h2 className="mb-4 flex items-center gap-2.5 text-base">
         <span className="grid size-6 place-items-center rounded-full bg-navy-900 text-xs font-bold text-white">{n}</span>
         {title}

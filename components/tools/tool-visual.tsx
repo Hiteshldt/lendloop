@@ -3,6 +3,9 @@ import type { ToolCategory } from "@/convex/lib/validators";
 import { CATEGORY_ART, CATEGORY_TINT } from "@/components/brand/art";
 import { cn } from "@/lib/cn";
 
+/** Inside a card (`group`), the picture leans in a little on hover. */
+const ZOOM = "transition-transform duration-500 ease-out group-hover:scale-[1.05] motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+
 /**
  * The listing's photo, or its category's clay illustration when there's none
  * (and on the public page, which only knows name and category). Decorative:
@@ -25,14 +28,14 @@ export function ToolVisual({
       {photoUrl ? (
         // Plain <img>: photos come from Convex storage and are already resized in the browser before upload.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photoUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
+        <img src={photoUrl} alt="" loading="lazy" decoding="async" className={cn("size-full object-cover", ZOOM)} />
       ) : (
         <Image
           src={CATEGORY_ART[category]}
           alt=""
           fill
           sizes={sizes}
-          className="object-contain p-[16%] drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]"
+          className={cn("object-contain p-[16%] drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]", ZOOM)}
         />
       )}
     </div>

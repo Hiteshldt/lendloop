@@ -69,7 +69,7 @@ export function AutomationPanel() {
         <SectionHeading title="Configuration" />
         <ul className="grid gap-2 sm:grid-cols-2">
           {config.map((item) => (
-            <li key={item.label} className="flex items-center gap-2 rounded-lg border border-line bg-surface px-3 py-2.5 text-[0.9rem]">
+            <li key={item.label} className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 text-[0.9rem]">
               {item.ok ? (
                 <CircleCheck aria-hidden className="size-4 text-green-ink" />
               ) : (
@@ -94,7 +94,7 @@ export function AutomationPanel() {
           Daily at 09:00. At most one reminder per loan per day, so running it again is safe. n8n errors show up here too.
         </p>
         {overview.runs.length === 0 ? (
-          <p className="rounded-xl border border-line bg-sunken px-4 py-4 text-ink-muted">No runs recorded yet.</p>
+          <p className="card px-4 py-4 text-ink-muted">No runs recorded yet.</p>
         ) : (
           <Table caption="Workflow runs" head={["Started", "Workflow", "Trigger", "Status", "Eligible", "Sent", "Failed", "Skipped"]}>
             {overview.runs.map((run) => (
@@ -130,7 +130,7 @@ export function AutomationPanel() {
           Saved first, then sent with retries (30s, 2m, 10m, 30m, 2h). Events that still fail stay here to retry.
         </p>
         {overview.events.length === 0 ? (
-          <p className="rounded-xl border border-line bg-sunken px-4 py-4 text-ink-muted">No events yet.</p>
+          <p className="card px-4 py-4 text-ink-muted">No events yet.</p>
         ) : (
           <Table caption="Loan events" head={["When", "Event", "Tool", "Status", "Attempts", "Details", ""]}>
             {overview.events.map((event) => (

@@ -87,6 +87,8 @@ After the redesign, the whole member flow was repeated in the browser while sign
 - The React Compiler lint rule flagged a ref read during render in `useStableQuery`; replaced with the documented state-during-render pattern.
 - Rejecting an invalid photo upload tried to delete the file inside the failing mutation, which Convex rolls back with the error. Caught by a test; rejected uploads are now left to the daily orphan cleanup.
 - Turbopack couldn't compute fallback font metrics for the self-hosted Open Sauce Sans files; the fallback stack is now declared explicitly.
+- An error thrown in the browser (for example a tab left open across a deploy, still calling a Convex function that had changed) ended on the hosting provider's generic error page, because the app had no error boundary. Added `error.tsx` at the root and for member pages, plus `global-error.tsx`, with a LendLoop screen that offers sign in, reload or retry depending on the cause.
+- An overdue tool could be booked again for dates right after its due date while the borrower still had it. Approved loans now hold the tool until the lender marks it returned (`heldRange`), and approving a new loan is refused while an earlier one is still out. Covered by a test.
 
 ## Setup and demo
 

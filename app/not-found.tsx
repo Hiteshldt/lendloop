@@ -10,7 +10,12 @@ export default function NotFound() {
       <Link href="/" aria-label="LendLoop home">
         <Wordmark />
       </Link>
-      <Image src={signpost} alt="" sizes="240px" className="size-48 rounded-3xl sm:size-60" />
+      <Image
+        src={signpost}
+        alt=""
+        sizes="240px"
+        className="h-48 w-auto drop-shadow-[0_14px_16px_rgb(23_23_56/0.14)] motion-safe:animate-float sm:h-60"
+      />
       <div>
         <h1 className="text-[1.5rem]">This path doesn&apos;t lead anywhere</h1>
         <p className="mt-2 text-ink-muted">The link may be old, or the page may have moved.</p>

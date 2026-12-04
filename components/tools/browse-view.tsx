@@ -150,7 +150,7 @@ export function BrowseLayout({
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 className="shrink-0 text-[1.375rem] leading-none">Browse tools</h1>
+        <h1 className="shrink-0 text-[1.5rem] leading-none">Browse tools</h1>
         <div className="relative order-last w-full md:order-none md:w-auto md:max-w-xl md:flex-1">
           <label htmlFor="tool-search" className="sr-only">
             Search tools by name
@@ -182,7 +182,7 @@ export function BrowseLayout({
           aria-label="Filters"
           className={cn("lg:sticky lg:top-24 lg:block lg:self-start", showFilters ? "block" : "hidden")}
         >
-          <div className="space-y-4 rounded-2xl border border-line bg-surface p-4">
+          <div className="card space-y-4 p-4">
             <FilterGroup title="Category">
               <button
                 type="button"

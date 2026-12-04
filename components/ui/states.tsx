@@ -5,7 +5,11 @@ import { cn } from "@/lib/cn";
 import emptyShed from "@/public/art/scenes/empty-shed.webp";
 import signpost from "@/public/art/scenes/signpost.webp";
 
-/** Clay scenes for the empty states members meet most: an empty shed (nothing yet) and a signpost (not found). */
+/**
+ * Clay scenes for the empty states members meet most: an empty shed (nothing
+ * yet) and a signpost (not found). Both are cut out, so they sit straight on
+ * the card.
+ */
 const EMPTY_ART = { shed: emptyShed, signpost };
 
 export function EmptyState({
@@ -24,16 +28,21 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center rounded-xl border border-line bg-sunken px-6 text-center",
-        art ? "py-10" : "py-14",
+        "card flex flex-col items-center px-6 text-center",
+        art ? "py-10" : "py-12",
         className,
       )}
     >
       {art ? (
-        <Image src={EMPTY_ART[art]} alt="" sizes="144px" className="mb-4 size-36 rounded-2xl" />
+        <Image
+          src={EMPTY_ART[art]}
+          alt=""
+          sizes="160px"
+          className="mb-4 h-32 w-auto drop-shadow-[0_10px_12px_rgb(23_23_56/0.12)] motion-safe:animate-float sm:h-36"
+        />
       ) : (
         Icon && (
-          <span className="mb-4 grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
+          <span className="mb-4 grid size-12 place-items-center rounded-full bg-clay text-brand-700 shadow-[0_3px_0_rgb(52_35_166/0.12)]">
             <Icon aria-hidden className="size-5" />
           </span>
         )
@@ -51,7 +60,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function ListSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
   return (
-    <div role="status" aria-live="polite" className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div role="status" aria-live="polite" className="card overflow-hidden">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 border-b border-line px-5 py-5 last:border-0">
@@ -87,7 +96,7 @@ export function Notice({
   };
   const iconTones = { info: "text-blue-ink", warning: "", danger: "", success: "" };
   return (
-    <div className={cn("flex gap-3 rounded-lg border px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
+    <div className={cn("flex gap-3 rounded-xl border px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
       {Icon && <Icon aria-hidden className={cn("mt-0.5 size-4.5 shrink-0", iconTones[tone])} />}
       <div>
         {title && <p className="font-semibold">{title}</p>}
@@ -110,9 +119,9 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-8 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.375rem] leading-tight">
+        <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>
@@ -123,13 +132,14 @@ export function PageHeader({
   );
 }
 
+/** Same as the home page's section titles. */
 export function SectionHeading({ title, count, children }: { title: string; count?: number; children?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="eyebrow text-ink-muted">
+    <div className="mb-3 flex items-baseline justify-between gap-4">
+      <h2 className="text-[1.125rem]">
         {title}
         {typeof count === "number" && (
-          <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand-100 px-1.5 py-0.5 text-[0.72rem] tracking-normal text-brand-700">
+          <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand-100 px-1.5 py-0.5 align-[0.1em] text-[0.75rem] font-semibold tracking-normal text-brand-700">
             {count}
           </span>
         )}

@@ -122,15 +122,14 @@ export function ToolCard({
     </>
   );
 
-  const shell =
-    "group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface transition-[border-color,box-shadow]";
+  const shell = "card group flex h-full flex-col overflow-hidden transition-[border-color,box-shadow,translate] duration-200";
 
   return href ? (
     <Link
       href={href}
       className={cn(
         shell,
-        "hover:border-line-strong hover:shadow-[0_10px_24px_-14px_rgb(23_23_56/0.35)] focus-visible:outline-offset-2",
+        "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_14px_28px_-16px_rgb(23_23_56/0.4)] focus-visible:outline-offset-2 motion-reduce:hover:translate-y-0",
         className,
       )}
     >
@@ -147,6 +146,7 @@ export function ToolGridSkeleton({
   label = "Loading tools…",
   members = true,
   grid = TOOL_GRID,
+  rows = 2,
 }: {
   count?: number;
   label?: string;
@@ -154,6 +154,8 @@ export function ToolGridSkeleton({
   members?: boolean;
   /** Another grid, e.g. beside Browse's filters; all `count` cards are then shown. */
   grid?: string;
+  /** In TOOL_GRID, how many full rows to fill. */
+  rows?: 1 | 2;
 }) {
   return (
     <div role="status" aria-live="polite">
@@ -162,7 +164,7 @@ export function ToolGridSkeleton({
         {Array.from({ length: count }, (_, i) => (
           <div
             key={i}
-            className={cn("overflow-hidden rounded-xl border border-line bg-surface", grid === TOOL_GRID && rowFill(i, 2))}
+            className={cn("card overflow-hidden", grid === TOOL_GRID && rowFill(i, rows))}
           >
             <div aria-hidden className="aspect-[4/3] w-full animate-pulse bg-sunken" />
             <div className="space-y-2 px-3 pt-3 pb-3.5">
