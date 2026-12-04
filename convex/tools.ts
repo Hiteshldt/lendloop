@@ -5,7 +5,7 @@ import { userMutation, userQuery } from "./lib/functions";
 import { isAdmin, publicName } from "./lib/auth";
 import { fail } from "./lib/errors";
 import { LIMITS } from "./lib/domain";
-import { todayUtc } from "./lib/dates";
+import { heldRange, todayUtc } from "./lib/dates";
 import { loanPhase } from "./lib/lifecycle";
 import { cleanMultiline, cleanText } from "./lib/sanitize";
 import { closeLoan } from "./lib/loanOps";
@@ -129,12 +129,9 @@ export const get = userQuery({
     const owner = await ctx.db.get(tool.ownerId);
     const approved = await approvedLoansFor(ctx, tool._id);
     // Every approved loan is upcoming, ongoing or not yet returned, so all of them block dates.
+    // heldRange shows an overdue loan as ongoing through today, without saying it's overdue.
     const booked = approved
-      .map((loan) => ({
-        startDate: loan.startDate,
-        // Don't reveal that a current loan is overdue; just show it as ongoing.
-        endDate: loan.endDate < today ? today : loan.endDate,
-      }))
+      .map((loan) => heldRange(loan, today))
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
     const myRequests = (

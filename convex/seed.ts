@@ -51,6 +51,12 @@ const WRENCH = {
   location: { area: "Buckman", lat: 45.52, lng: -122.65 },
 };
 
+/** Descriptions linkAccount has given the wrench, so refreshDemoListings recognizes older copies too. */
+const WRENCH_DESCRIPTIONS = [
+  WRENCH.description,
+  "Metric and imperial sockets from 8 to 24 mm, with a ratchet and extension bar, in a case.",
+];
+
 type ToolSeed = {
   key: string;
   owner: NeighborKey;
@@ -362,10 +368,16 @@ export const refreshDemoListings = internalMutation({
         .query("tools")
         .withIndex("by_status", (q) => q.eq("status", "listed"))
         .take(500)
-    ).filter((tool) => tool.name === WRENCH.name && tool.description === WRENCH.description && !tool.location);
+    ).filter((tool) => tool.name === WRENCH.name && WRENCH_DESCRIPTIONS.includes(tool.description));
     for (const wrench of wrenches) {
-      await ctx.db.patch(wrench._id, { location: WRENCH.location });
-      located++;
+      if (wrench.description !== WRENCH.description) {
+        await ctx.db.patch(wrench._id, { description: WRENCH.description, updatedAt: Date.now() });
+        updated++;
+      }
+      if (!wrench.location) {
+        await ctx.db.patch(wrench._id, { location: WRENCH.location });
+        located++;
+      }
     }
     return { updated, located, removed };
   },

@@ -1,14 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import { heroArt } from "@/components/brand/hero-art";
 import { Wordmark } from "@/components/brand/logo";
 import { HeaderAuthAction } from "@/components/landing/auth-actions";
 import { CategoryTiles, NewestTools } from "@/components/landing/landing-explorer";
 import { SeasonSnow } from "@/components/landing/season-snow";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
+import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import neighborhoodMap from "@/public/art/scenes/neighborhood-map.webp";
 import stepAsk from "@/public/art/steps/ask.webp";
 import stepFind from "@/public/art/steps/find.webp";
@@ -41,19 +42,45 @@ function SearchField({ id, className }: { id: string; className?: string }) {
   return (
     // A plain GET form: it works before JavaScript loads and lands on Browse (sign-in first).
     <form action="/browse" role="search" className={className}>
-      <label htmlFor={id} className="sr-only">
-        Search tools
-      </label>
-      <div className="flex h-13 items-center rounded-full bg-white pr-1.5 pl-5 text-ink shadow-[0_10px_30px_-12px_rgb(23_23_56/0.45)] ring-1 ring-navy-900/10">
-        <Search aria-hidden className="size-5 shrink-0 text-ink-muted" />
+      <div
+        className={
+          "flex h-14 items-center gap-1 rounded-full bg-white p-1.5 pl-5 text-ink ring-1 ring-navy-900/10 " +
+          // A soft clay "base" under the bar, like the objects in the pictures.
+          "shadow-[0_4px_0_rgb(52_35_166/0.14),0_22px_40px_-18px_rgb(23_23_56/0.55)] " +
+          "focus-within:ring-2 focus-within:ring-brand-500"
+        }
+      >
+        <Search aria-hidden className="size-5 shrink-0 text-brand-700" />
+        <label htmlFor={id} className="sr-only">
+          Search tools
+        </label>
         <input
           id={id}
           name="q"
           type="search"
           placeholder="Search drills, ladders…"
-          className="min-w-0 flex-1 bg-transparent px-3 text-base outline-none placeholder:text-ink-muted/80"
+          className="min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-ink-muted/80"
         />
-        <button type="submit" className="h-10 rounded-full bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-800">
+        <label htmlFor={`${id}-category`} className="sr-only">
+          Category
+        </label>
+        <span className="relative hidden h-full items-center border-l border-line sm:flex">
+          <select
+            id={`${id}-category`}
+            name="category"
+            defaultValue=""
+            className="h-full cursor-pointer appearance-none rounded-full bg-transparent pr-8 pl-4 text-[0.95rem] font-semibold text-navy-800 outline-none hover:bg-sunken focus-visible:bg-sunken"
+          >
+            <option value="">All categories</option>
+            {CATEGORIES.map((category) => (
+              <option key={category} value={category}>
+                {CATEGORY_LABELS[category]}
+              </option>
+            ))}
+          </select>
+          <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-4 text-ink-muted" />
+        </span>
+        <button type="submit" className={buttonClasses("primary", "md", "h-full rounded-full px-6")}>
           Search
         </button>
       </div>
@@ -84,7 +111,7 @@ export default async function LandingPage() {
       <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
         <div className="page flex h-16 items-center gap-6">
           <Link href="/" aria-label="LendLoop home" className="shrink-0">
-            <Wordmark className="h-7 sm:h-8" />
+            <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {NAV.map((item) => (
@@ -105,13 +132,14 @@ export default async function LandingPage() {
 
       <main className="flex-1 pb-14">
         {/*
-          Hero: on wide screens the street scene fills the band and the tagline
-          sits in its sky; the band's height follows the window so the categories
-          below still show on a laptop screen. Smaller screens stack the text
-          above the picture.
+          Hero: on wide screens the tagline sits in the scene's sky. The picture
+          is pinned to the bottom of the band, so the neighbors and the snowy
+          ground always show in full; when the window is short, only sky is
+          trimmed from the top, and when it's tall the band's color continues
+          the sky. Smaller screens stack the text above the picture.
         */}
         <section aria-labelledby="hero-heading" className="relative overflow-hidden" style={{ backgroundColor: sky }}>
-          <div className="relative lg:h-[clamp(30rem,calc(100svh-17rem),44rem)]">
+          <div className="relative lg:h-[clamp(32rem,calc(100svh-13rem),46rem)]">
             <div className="page relative z-10 pt-8 pb-5 text-center sm:pt-10 lg:pt-[clamp(2rem,5.5vh,3.5rem)]">
               <h1 id="hero-heading" className="text-[1.75rem] leading-[1.1] sm:text-[2.25rem] xl:text-[2.75rem]">
                 Your street&apos;s shared toolshed
@@ -132,9 +160,11 @@ export default async function LandingPage() {
               alt="Neighbors on a street passing each other a drill, a ladder, a stand mixer and a plate of cookies"
               preload
               sizes="100vw"
-              className="w-full lg:absolute lg:inset-0 lg:h-full lg:object-cover lg:object-[50%_30%]"
+              className="w-full [mask-image:linear-gradient(to_bottom,transparent,#000_12%)] lg:absolute lg:inset-x-0 lg:bottom-0"
             />
             {winter && <SeasonSnow />}
+            {/* The snowy ground settles into the page instead of ending on a hard line. */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-canvas" />
           </div>
         </section>
 
@@ -154,7 +184,10 @@ export default async function LandingPage() {
             <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
               {STEPS.map((step, i) => (
                 <li key={step.title}>
-                  <Reveal delay={i * 0.08} className="h-full overflow-hidden rounded-2xl border border-line bg-surface">
+                  <Reveal
+                    delay={i * 0.08}
+                    className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line"
+                  >
                     <Image
                       src={step.art}
                       alt=""
@@ -174,15 +207,21 @@ export default async function LandingPage() {
                 </li>
               ))}
             </ol>
-            <Reveal className="mt-4 rounded-2xl border border-line bg-surface p-4 sm:mt-5 sm:p-5">
+            {/* The safety icons sit straight on the peach their pictures were drawn on. */}
+            <Reveal className="mt-4 rounded-3xl bg-peach sm:mt-5">
               <h3 className="sr-only">Safe by design</h3>
-              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <ul className="grid divide-y divide-peach-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
                 {SAFEGUARDS.map((item) => (
-                  <li key={item.title} className="flex items-center gap-3">
-                    <Image src={item.art} alt="" sizes="56px" className="size-14 shrink-0 rounded-xl bg-peach" />
+                  <li key={item.title} className="flex items-center gap-4 px-5 py-4 sm:py-5 lg:px-6">
+                    <Image
+                      src={item.art}
+                      alt=""
+                      sizes="64px"
+                      className="size-14 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(120_60_20/0.12)] sm:size-16"
+                    />
                     <div>
                       <p className="font-semibold">{item.title}</p>
-                      <p className="text-sm text-ink-muted">{item.body}</p>
+                      <p className="text-sm text-navy-800/75">{item.body}</p>
                     </div>
                   </li>
                 ))}

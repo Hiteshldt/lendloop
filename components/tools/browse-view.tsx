@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { Plus, Search, SlidersHorizontal, X } from "lucide-react";
@@ -8,7 +7,7 @@ import { api } from "@/convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory, ToolCondition } from "@/convex/lib/validators";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue, useStableMemberQuery } from "@/lib/hooks";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -210,9 +209,7 @@ export function BrowseLayout({
                       active ? "bg-brand-50 font-semibold text-brand-800" : "hover:bg-sunken",
                     )}
                   >
-                    <span aria-hidden className="relative size-7 shrink-0 overflow-hidden rounded-md bg-clay">
-                      <Image src={CATEGORY_ART[c]} alt="" fill sizes="28px" className="object-cover" />
-                    </span>
+                    <CategoryArt category={c} sizes="28px" className="size-7 rounded-md" imageClassName="p-[10%]" />
                     <span className="min-w-0 flex-1 truncate">{CATEGORY_LABELS[c]}</span>
                     <span className="text-xs text-ink-muted">{facets.categories.get(c) ?? 0}</span>
                   </button>

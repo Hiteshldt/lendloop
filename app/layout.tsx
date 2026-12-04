@@ -17,6 +17,8 @@ const openSauce = localFont({
     { path: "../node_modules/@fontsource/open-sauce-sans/files/open-sauce-sans-latin-500-normal.woff2", weight: "500" },
     { path: "../node_modules/@fontsource/open-sauce-sans/files/open-sauce-sans-latin-600-normal.woff2", weight: "600" },
     { path: "../node_modules/@fontsource/open-sauce-sans/files/open-sauce-sans-latin-700-normal.woff2", weight: "700" },
+    // Only the wordmark uses 800.
+    { path: "../node_modules/@fontsource/open-sauce-sans/files/open-sauce-sans-latin-800-normal.woff2", weight: "800" },
   ],
 });
 

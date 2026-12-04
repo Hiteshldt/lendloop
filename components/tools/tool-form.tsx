@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
@@ -12,7 +11,7 @@ import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORIES, CATEGORY_LABELS, CONDITIONS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
 import { roundCoordinate } from "@/convex/lib/location";
 import type { ToolCategory, ToolCondition, ToolLocation } from "@/convex/lib/validators";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { prepareListingPhoto, uploadPhoto } from "@/lib/photo";
@@ -352,9 +351,7 @@ export function ToolForm({
                         onChange={set("category")}
                         className="sr-only"
                       />
-                      <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-clay">
-                        <Image src={CATEGORY_ART[c]} alt="" fill sizes="40px" className="object-cover" />
-                      </span>
+                      <CategoryArt category={c} sizes="40px" className="size-10 rounded-lg" imageClassName="p-[10%]" />
                       <span className="text-[0.85rem] leading-tight font-semibold">{CATEGORY_LABELS[c]}</span>
                     </label>
                   ))}

@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory } from "@/convex/lib/validators";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 
 /**
@@ -46,9 +45,7 @@ export function CategoryFilter({
               onClick={() => onChange(active ? null : category)}
               className={cn(chip(active), "pr-4 pl-1")}
             >
-              <span aria-hidden className="relative size-8 overflow-hidden rounded-full bg-clay">
-                <Image src={CATEGORY_ART[category]} alt="" fill sizes="32px" className="object-cover" />
-              </span>
+              <CategoryArt category={category} sizes="32px" className="size-8 rounded-full" imageClassName="p-[12%]" />
               {CATEGORY_LABELS[category]}
             </button>
           );

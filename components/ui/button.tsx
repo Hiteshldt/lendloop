@@ -12,7 +12,9 @@ const base =
   "disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-700 text-white hover:bg-brand-800",
+  // A slightly darker bottom edge that flattens when pressed, like soft clay.
+  primary:
+    "bg-brand-700 text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] hover:bg-brand-800 active:translate-y-px active:shadow-none",
   secondary: "border border-line-strong bg-surface text-ink hover:border-brand-700 hover:bg-brand-50",
   ghost: "text-brand-700 hover:bg-brand-50",
   danger: "border border-red-line bg-surface text-red-ink hover:border-red-ink hover:bg-red-tint",

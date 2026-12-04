@@ -1,13 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useQuery } from "convex/react";
 import { useMemo } from "react";
 import { api } from "@/convex/_generated/api";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
 import type { ToolCategory } from "@/convex/lib/validators";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { CategoryArt } from "@/components/brand/category-art";
 import { cn } from "@/lib/cn";
 
 /**
@@ -17,16 +16,12 @@ import { cn } from "@/lib/cn";
  */
 
 const TILE =
-  "group flex items-center gap-2.5 rounded-2xl border border-line bg-surface p-2 pr-3 transition " +
-  "hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-[0_8px_20px_-12px_rgb(23_23_56/0.35)]";
+  "group flex items-center gap-3 rounded-2xl bg-surface p-2 pr-3 ring-1 ring-line transition " +
+  "shadow-[0_1px_2px_rgb(23_23_56/0.05)] hover:-translate-y-0.5 hover:ring-brand-300 " +
+  "hover:shadow-[0_12px_24px_-14px_rgb(23_23_56/0.35)]";
 
-function Thumb({ category, className }: { category: ToolCategory; className?: string }) {
-  return (
-    <span className={cn("relative shrink-0 overflow-hidden rounded-xl bg-clay", className)}>
-      <Image src={CATEGORY_ART[category]} alt="" fill sizes="64px" className="object-cover" />
-    </span>
-  );
-}
+/** The object leans in a little on hover, like picking it up. */
+const LIFT = "transition duration-300 ease-out group-hover:scale-110 group-hover:-rotate-3 motion-reduce:transition-none motion-reduce:group-hover:transform-none";
 
 /** Tile labels have little room; the full name stays in Browse. */
 const SHORT_LABELS: Partial<Record<ToolCategory, string>> = { camping: "Camping" };
@@ -47,8 +42,13 @@ export function CategoryTiles() {
         return (
           <li key={value}>
             {/* Side by side on small screens; stacked in one row of eight on wide ones, so labels never cut. */}
-            <Link href={`/browse?category=${value}`} className={cn(TILE, "lg:flex-col lg:gap-1.5 lg:p-2.5 lg:text-center")}>
-              <Thumb category={value} className="size-11 sm:size-12 lg:size-14" />
+            <Link href={`/browse?category=${value}`} className={cn(TILE, "lg:flex-col lg:gap-2 lg:p-2 lg:pb-2.5 lg:text-center")}>
+              <CategoryArt
+                category={value}
+                sizes="(min-width: 1024px) 180px, 56px"
+                className="size-12 rounded-xl sm:size-14 lg:h-[5.5rem] lg:w-full"
+                imageClassName={cn(LIFT, "p-[12%] lg:p-[10%]")}
+              />
               <span className="min-w-0 lg:w-full">
                 <span className="block truncate text-[0.9rem] font-semibold">{SHORT_LABELS[value] ?? CATEGORY_LABELS[value]}</span>
                 <span className="block h-4 text-xs text-ink-muted">
@@ -75,7 +75,7 @@ export function NewestTools() {
     return (
       <ul role="status" aria-label="Loading tools" className={NEWEST_GRID}>
         {Array.from({ length: 8 }, (_, i) => (
-          <li key={i} className={cn("flex items-center gap-3 rounded-2xl border border-line bg-surface p-2.5", shown(i))}>
+          <li key={i} className={cn("flex items-center gap-3 rounded-2xl bg-surface p-2.5 ring-1 ring-line", shown(i))}>
             <span className="size-16 shrink-0 animate-pulse rounded-xl bg-sunken" />
             <span className="flex-1 space-y-2">
               <span className="block h-3.5 w-2/3 animate-pulse rounded bg-sunken" />
@@ -101,7 +101,7 @@ export function NewestTools() {
       {tools.slice(0, 8).map((tool, index) => (
         <li key={`${tool.name}-${index}`} className={shown(index)}>
           <Link href={`/browse?q=${encodeURIComponent(tool.name)}`} className={cn(TILE, "p-2.5")}>
-            <Thumb category={tool.category} className="size-16" />
+            <CategoryArt category={tool.category} sizes="72px" className="size-[4.5rem] rounded-xl" imageClassName={LIFT} />
             <span className="min-w-0">
               <span className="block truncate font-semibold group-hover:underline">{tool.name}</span>
               <span className="block truncate text-sm text-ink-muted">{CATEGORY_LABELS[tool.category]}</span>

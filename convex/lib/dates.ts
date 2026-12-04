@@ -34,6 +34,14 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((b - a) / DAY_MS);
 }
 
+/**
+ * The days an approved loan keeps the tool. Until the lender marks it
+ * returned, an overdue loan still has the tool, so its hold runs through today.
+ */
+export function heldRange(loan: DateRange, today: string): DateRange {
+  return { startDate: loan.startDate, endDate: loan.endDate < today ? today : loan.endDate };
+}
+
 /** Inclusive overlap: a loan ending on the 12th conflicts with one starting on the 12th. */
 export function rangesOverlap(a: DateRange, b: DateRange): boolean {
   return a.startDate <= b.endDate && b.startDate <= a.endDate;

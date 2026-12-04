@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ToolCategory } from "@/convex/lib/validators";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { CATEGORY_ART, CATEGORY_TINT } from "@/components/brand/art";
 import { cn } from "@/lib/cn";
 
 /**
@@ -21,13 +21,19 @@ export function ToolVisual({
   sizes?: string;
 }) {
   return (
-    <div aria-hidden className={cn("relative overflow-hidden bg-clay", className)}>
+    <div aria-hidden className={cn("relative overflow-hidden", photoUrl ? "bg-sunken" : CATEGORY_TINT[category], className)}>
       {photoUrl ? (
         // Plain <img>: photos come from Convex storage and are already resized in the browser before upload.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photoUrl} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
       ) : (
-        <Image src={CATEGORY_ART[category]} alt="" fill sizes={sizes} className="object-contain" />
+        <Image
+          src={CATEGORY_ART[category]}
+          alt=""
+          fill
+          sizes={sizes}
+          className="object-contain p-[16%] drop-shadow-[0_4px_4px_rgb(23_23_56/0.14)]"
+        />
       )}
     </div>
   );

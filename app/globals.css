@@ -38,6 +38,7 @@
   /* Backgrounds sampled from the clay art, so each picture blends into its box. */
   --color-clay: #dae1fc; /* category objects */
   --color-peach: #fdeee3; /* scenes, steps and safety icons */
+  --color-peach-line: #f5dccb; /* dividers on peach */
 
   /* Loan states. */
   --color-amber-tint: #fff4de;

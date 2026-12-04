@@ -6,12 +6,12 @@ import { userMutation, userQuery } from "./lib/functions";
 import { isAdmin, publicName } from "./lib/auth";
 import { fail } from "./lib/errors";
 import { LIMITS } from "./lib/domain";
-import { addDays, daysBetween, isIsoDate, rangesOverlap, todayUtc, type DateRange } from "./lib/dates";
+import { addDays, daysBetween, heldRange, isIsoDate, rangesOverlap, todayUtc, type DateRange } from "./lib/dates";
 import { assertTransition, availableActions, loanPhase, type Perspective } from "./lib/lifecycle";
 import { logActivity } from "./lib/activity";
 import { closeLoan, enqueueLoanEvent } from "./lib/loanOps";
 import { cleanMultiline } from "./lib/sanitize";
-import { shortRange } from "./lib/format";
+import { shortDate, shortRange } from "./lib/format";
 
 const LIST_LIMIT = 100;
 
@@ -83,7 +83,10 @@ export const request = userMutation({
       fail("INVALID_INPUT", `Please keep your note under ${LIMITS.requestNote.max} characters.`);
     }
 
-    const clash = (await approvedLoansForTool(ctx, tool._id)).find((loan) => rangesOverlap(loan, range));
+    const clash = (await approvedLoansForTool(ctx, tool._id)).find((loan) => rangesOverlap(heldRange(loan, today), range));
+    if (clash && clash.endDate < today) {
+      fail("CONFLICT", "This tool hasn't come back from its last loan yet. Please choose dates from tomorrow on.");
+    }
     if (clash) {
       fail("CONFLICT", `This tool is already booked for ${shortRange(clash)}. Please choose different dates.`);
     }
@@ -144,7 +147,18 @@ export const approve = userMutation({
     if (!tool || tool.status !== "listed") {
       fail("CONFLICT", "This listing has been removed, so the request can't be approved.");
     }
-    const clash = (await approvedLoansForTool(ctx, loan.toolId)).find((other) => rangesOverlap(other, loan));
+    const approved = await approvedLoansForTool(ctx, loan.toolId);
+    // A loan past its return date that isn't marked returned means the tool may
+    // not be back, so the lender settles that first. This also keeps the record
+    // honest when the tool did come back and nobody marked it.
+    const notBack = approved.find((other) => other.endDate < today);
+    if (notBack) {
+      fail(
+        "CONFLICT",
+        `This tool is still out on a loan that was due back ${shortDate(notBack.endDate)}. Mark that loan returned first, then approve this one.`,
+      );
+    }
+    const clash = approved.find((other) => rangesOverlap(other, loan));
     if (clash) {
       fail("CONFLICT", `You've already approved a loan for ${shortRange(clash)}, which overlaps these dates.`);
     }

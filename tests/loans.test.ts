@@ -180,6 +180,28 @@ describe("loan lifecycle", () => {
     expect(detail?.phase).toBe("returned");
   });
 
+  it("keeps an overdue tool held until the lender marks it returned", async () => {
+    // Today is 2026-06-15; the first loan was due back on the 12th and isn't marked returned.
+    const { t, lender, borrower, neighbor, toolId } = await scenario();
+    const overdue = await insertLoan(t, {
+      toolId, lenderId: lender.id, borrowerId: borrower.id, startDate: "2026-06-10", endDate: "2026-06-12", status: "approved",
+    });
+
+    // Its dates have passed, but nobody can book the tool for today.
+    await expectAppError(
+      neighbor.as.mutation(api.loans.request, { toolId, startDate: "2026-06-15", endDate: "2026-06-16" }),
+      "CONFLICT",
+    );
+    // Later dates can be requested, but not approved while the tool may still be out.
+    const later = await neighbor.as.mutation(api.loans.request, { toolId, startDate: "2026-06-18", endDate: "2026-06-19" });
+    await expectAppError(lender.as.mutation(api.loans.approve, { loanId: later }), "CONFLICT");
+
+    await lender.as.mutation(api.loans.markReturned, { loanId: overdue });
+    await lender.as.mutation(api.loans.approve, { loanId: later });
+    const detail = await neighbor.as.query(api.loans.get, { loanId: later });
+    expect(detail?.phase).toBe("upcoming");
+  });
+
   it("records a timeline entry and queues an automation event for every change", async () => {
     const { t, lender, borrower, toolId } = await scenario();
     const loanId = await borrower.as.mutation(api.loans.request, { toolId, startDate: "2026-06-20", endDate: "2026-06-21" });

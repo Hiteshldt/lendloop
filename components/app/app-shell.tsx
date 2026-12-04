@@ -148,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
           <div className="page flex h-14 items-center gap-6 sm:h-16">
             <Link href="/" aria-label="LendLoop home" className="shrink-0">
-              <Wordmark className="h-7 sm:h-8" />
+              <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
             </Link>
             <div className="min-w-0 flex-1">
               <Suspense fallback={<NavLinks pathname={null} variant="top" />}>
