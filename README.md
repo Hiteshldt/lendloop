@@ -15,7 +15,7 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 | ![Landing page](docs/screenshots/01-landing.png) | ![Browse tools](docs/screenshots/02-browse.png) |
 | ![Tool page with availability calendar](docs/screenshots/03-tool.png) | ![Incoming requests](docs/screenshots/04-incoming.png) |
 | ![Approve dialog](docs/screenshots/05-approve-dialog.png) | ![Loan activity timeline](docs/screenshots/06-loan-timeline.png) |
-| ![Admin automation](docs/screenshots/08-admin-automation.png) | ![Mobile, with the bottom tab bar](docs/screenshots/12-mobile-browse.png) |
+| ![Admin automation](docs/screenshots/08-admin-automation.png) | ![Mobile landing page](docs/screenshots/14-mobile-landing.png) |
 
 <sub>Screenshots use the demo data, signed in through the real Clerk development instance, with emails delivered by the real n8n workflows. More in [`docs/screenshots`](docs/screenshots).</sub>
 
@@ -80,7 +80,7 @@ Emails go to **Mailpit**, a local inbox that runs in Docker, so reviewers can re
 | Validation | Convex validators + small hand-written rules | One validation layer at the trust boundary, with no schema library to keep in sync. |
 | Tests | Vitest, `convex-test` | Runs real Convex functions in-process, including HTTP actions and the scheduler. |
 
-**Design.** LendLoop has its own name and mark, but its visual language follows Fluence's: deep navy structure, one indigo action color, periwinkle surfaces, square controls, light serif headings (Newsreader, standing in for Fluence's commercial Larken) and Open Sauce Sans for text, the same body face Fluence uses (SIL Open Font License, self-hosted). Member pages follow the layout people know from US rental marketplaces such as Hygglo (formerly Fat Llama): a compact search bar, a category strip, photo cards, and a sticky booking panel next to an availability calendar. Phones get a bottom tab bar. Copy and dates are US English. All text and background color pairs meet WCAG AA (input borders 3:1), and status is never shown by color alone.
+**Design.** A practical marketplace look, modeled on what people already use to borrow and rent things: Peerby (a peer-to-peer lending service), Hygglo (formerly Fat Llama) and eBay. The landing page is a one-pager: a search-first hero with the tagline and real photos, category photo tiles with live counts, a one-row "how it works", and the live list of available tools, so most of it fits on one screen. Member pages use the same pattern: a compact search toolbar, a category strip, photo cards, and a sticky booking panel next to an availability calendar. Phones get a bottom tab bar. Navy and indigo give it a calm, trustworthy base that sits comfortably next to Fluence's products without copying them; text is Open Sauce Sans (SIL Open Font License, self-hosted). Copy and dates are US English. All text and background color pairs meet WCAG AA (input borders 3:1), and status is never shown by color alone.
 
 ## Architecture
 

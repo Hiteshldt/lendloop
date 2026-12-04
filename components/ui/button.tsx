@@ -3,15 +3,12 @@ import type { ComponentProps, ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-/**
- * `onDark` and `outlineOnDark` are for navy sections (landing hero, header):
- * the stone button is the main call to action there, the outline the secondary.
- */
+/** `onDark` and `outlineOnDark` are for the navy header and other dark surfaces. */
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "onDark" | "outlineOnDark";
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors " +
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold whitespace-nowrap transition-colors " +
   "disabled:cursor-not-allowed disabled:opacity-55 aria-disabled:cursor-not-allowed aria-disabled:opacity-55";
 
 const variants: Record<Variant, string> = {
@@ -19,7 +16,7 @@ const variants: Record<Variant, string> = {
   secondary: "border border-line-strong bg-surface text-ink hover:border-brand-700 hover:bg-brand-50",
   ghost: "text-brand-700 hover:bg-brand-50",
   danger: "border border-red-line bg-surface text-red-ink hover:border-red-ink hover:bg-red-tint",
-  onDark: "on-dark bg-stone text-ink hover:bg-stone-hover",
+  onDark: "on-dark bg-white text-ink hover:bg-brand-50",
   outlineOnDark: "on-dark border border-white/60 text-white hover:border-white hover:bg-white/10",
 };
 

@@ -41,7 +41,7 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
   return (
     <li
       className={cn(
-        "flex gap-4 border bg-surface p-3 sm:gap-5 sm:p-4",
+        "flex gap-4 rounded-xl border bg-surface p-3 sm:gap-5 sm:p-4",
         loan.phase === "overdue" ? "border-red-line border-l-[3px] border-l-red-ink" : "border-line",
         closed && "bg-surface/60",
       )}
@@ -50,7 +50,7 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
-          className={cn("size-20 sm:h-24 sm:w-32", closed && "opacity-70")}
+          className={cn("size-20 rounded-lg sm:h-24 sm:w-32", closed && "opacity-70")}
           iconClassName="size-8"
         />
       </Link>
@@ -82,7 +82,7 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
         </div>
 
         {loan.note && (
-          <blockquote className="mt-3 flex gap-2 bg-sunken px-3 py-2 text-[0.9rem]">
+          <blockquote className="mt-3 flex gap-2 rounded-lg bg-sunken px-3 py-2 text-[0.9rem]">
             <MessageSquareText aria-hidden className="mt-0.5 size-4 shrink-0 text-brand-700" />
             <span>
               <span className="sr-only">Message from {loan.otherPartyName}: </span>

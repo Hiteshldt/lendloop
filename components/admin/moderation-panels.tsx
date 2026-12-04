@@ -264,7 +264,7 @@ export function AuditPanel() {
   };
 
   return (
-    <ol className="divide-y divide-line overflow-hidden border border-line bg-surface">
+    <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
       {entries.map((entry) => (
         <li key={entry._id} className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
           <span className="text-[0.95rem]">

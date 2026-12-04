@@ -9,7 +9,7 @@ export default function SignInPage() {
   return (
     <AuthFrame title="Welcome back, neighbor">
       {/* Clerk reads the URL on this catch-all route, so it renders behind Suspense. */}
-      <Suspense fallback={<Skeleton className="h-[28rem] w-full max-w-[25rem] bg-white/10" />}>
+      <Suspense fallback={<Skeleton className="h-[28rem] w-full max-w-[25rem] rounded-xl" />}>
         <SignIn fallbackRedirectUrl="/browse" signUpUrl="/sign-up" />
       </Suspense>
     </AuthFrame>

@@ -55,7 +55,7 @@ export function MyListingsView() {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
             return (
-              <li key={tool._id} className="flex flex-col border border-line bg-surface">
+              <li key={tool._id} className="flex flex-col overflow-hidden rounded-xl border border-line bg-surface">
                 <Link href={`/tools/${tool._id}`} className="group block">
                   <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full" />
                   <div className="px-4 pt-4">
@@ -137,7 +137,7 @@ export function MyListingsView() {
           <h2 id="removed-heading" className="sr-only">
             Removed listings
           </h2>
-          <ul className="divide-y divide-line border border-line bg-surface/70">
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface/70">
             {data.removed.map((tool) => (
               <li key={tool._id} className="px-4 py-3 sm:px-5">
                 <span className="font-medium">{tool.name}</span>

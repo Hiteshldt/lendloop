@@ -12,12 +12,12 @@ export function HeaderAuthAction() {
         <ButtonLink href="/sign-in" variant="outlineOnDark" size="sm">
           Sign in
         </ButtonLink>
-        <ButtonLink href="/sign-up" size="sm" className="hidden sm:inline-flex">
-          Join LendLoop
+        <ButtonLink href="/sign-up" variant="onDark" size="sm" className="hidden sm:inline-flex">
+          Join free
         </ButtonLink>
       </Show>
       <Show when="signed-in">
-        <ButtonLink href="/browse" size="sm">
+        <ButtonLink href="/browse" variant="onDark" size="sm">
           Open LendLoop
         </ButtonLink>
       </Show>
@@ -25,17 +25,17 @@ export function HeaderAuthAction() {
   );
 }
 
-/** The main call to action. `onDark` for the hero, `primary` for light sections. */
-export function PrimaryAuthAction({ variant = "onDark" }: { variant?: "onDark" | "primary" }) {
+/** The main call to action. */
+export function PrimaryAuthAction({ variant = "primary" }: { variant?: "onDark" | "primary" }) {
   return (
     <>
       <Show when="signed-out">
-        <ButtonLink href="/sign-in" variant={variant} size="lg">
+        <ButtonLink href="/sign-in" variant={variant} size="md" className="h-12 px-6">
           Sign in to lend or borrow
         </ButtonLink>
       </Show>
       <Show when="signed-in">
-        <ButtonLink href="/browse" variant={variant} size="lg">
+        <ButtonLink href="/browse" variant={variant} size="md" className="h-12 px-6">
           Continue to LendLoop
           <ArrowRight aria-hidden className="size-5" />
         </ButtonLink>

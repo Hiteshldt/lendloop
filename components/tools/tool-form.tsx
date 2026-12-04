@@ -140,7 +140,7 @@ export function ToolForm({
             <ToolVisual
               category={values.category || "household"}
               photoUrl={shownPhoto}
-              className="aspect-[4/3] w-full shrink-0 sm:w-56"
+              className="aspect-[4/3] w-full shrink-0 rounded-xl sm:w-56"
             />
             <div className="space-y-3">
               <input

@@ -115,7 +115,7 @@ export function RequestForm({
         hint={`Only ${ownerName} sees this · ${note.length}/${LIMITS.requestNote.max}`}
       />
       {ready && (
-        <p className="bg-sunken px-3 py-2 text-sm font-medium" aria-live="polite">
+        <p className="rounded-lg bg-sunken px-3 py-2 text-sm font-medium" aria-live="polite">
           {dayCount(start, end)} {dayCount(start, end) === 1 ? "day" : "days"}: {formatRange(start, end)}
         </p>
       )}

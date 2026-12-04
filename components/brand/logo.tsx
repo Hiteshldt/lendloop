@@ -23,7 +23,7 @@ export function Wordmark({ className, tone = "dark" }: { className?: string; ton
       <LogoMark />
       <span
         className={cn(
-          "font-display text-[1.5rem] leading-none font-medium tracking-[-0.02em]",
+          "text-[1.3rem] leading-none font-bold tracking-[-0.03em]",
           tone === "light" ? "text-white" : "text-ink",
         )}
       >

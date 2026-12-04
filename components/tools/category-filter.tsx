@@ -13,15 +13,12 @@ import { CATEGORY_ICONS } from "./tool-visual";
 export function CategoryFilter({
   value,
   onChange,
-  only,
   label,
 }: {
   value: ToolCategory | null;
   onChange: (value: ToolCategory | null) => void;
-  only?: Set<ToolCategory>;
   label: string;
 }) {
-  const options = only ? CATEGORIES.filter((c) => only.has(c)) : CATEGORIES;
   const item = (key: string, text: string, Icon: LucideIcon, active: boolean, onClick: () => void) => (
     <button
       key={key}
@@ -42,7 +39,7 @@ export function CategoryFilter({
     <div role="group" aria-label={label} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <div className="flex gap-1 border-b border-line">
         {item("all", "All tools", LayoutGrid, value === null, () => onChange(null))}
-        {options.map((category) =>
+        {CATEGORIES.map((category) =>
           item(category, CATEGORY_LABELS[category], CATEGORY_ICONS[category], value === category, () =>
             onChange(value === category ? null : category),
           ),

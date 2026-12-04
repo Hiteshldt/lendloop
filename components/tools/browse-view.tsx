@@ -16,7 +16,7 @@ function GridSkeleton() {
       <span className="sr-only">Loading tools…</span>
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i}>
-          <Skeleton className="aspect-[4/3] w-full" />
+          <Skeleton className="aspect-[4/3] w-full rounded-xl" />
           <Skeleton className="mt-3 h-4 w-2/3" />
           <Skeleton className="mt-2 h-3.5 w-1/2" />
         </div>
@@ -38,7 +38,7 @@ export function BrowseView() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 className="shrink-0 text-[1.9rem] leading-none">Browse tools</h1>
+        <h1 className="shrink-0 text-[1.75rem] leading-none">Browse tools</h1>
         <div className="relative order-last w-full md:order-none md:w-auto md:max-w-xl md:flex-1">
           <label htmlFor="tool-search" className="sr-only">
             Search tools by name
@@ -50,7 +50,7 @@ export function BrowseView() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="What do you need? Try “ladder”"
-            className="h-12 w-full border border-line-strong bg-surface pr-4 pl-11 text-[0.98rem] hover:border-ink-muted focus-visible:border-brand-700"
+            className="h-12 w-full rounded-full border border-line-strong bg-surface pr-4 pl-11 text-[0.98rem] hover:border-ink-muted focus-visible:border-brand-700"
           />
         </div>
         <ButtonLink href="/listings/new" className="ml-auto h-10 px-4 md:h-11">

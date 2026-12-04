@@ -16,11 +16,11 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center border border-line bg-sunken px-6 py-14 text-center", className)}>
+    <div className={cn("flex flex-col items-center rounded-xl border border-line bg-sunken px-6 py-14 text-center", className)}>
       <span className="mb-4 grid size-12 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
         <Icon aria-hidden className="size-5" />
       </span>
-      <h3 className="text-[1.6rem] leading-tight">{title}</h3>
+      <h3 className="text-[1.35rem] leading-tight">{title}</h3>
       {children && <div className="mt-2 max-w-md text-[0.95rem] leading-relaxed text-ink-muted">{children}</div>}
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -28,12 +28,12 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse bg-brand-100", className)} />;
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-brand-100", className)} />;
 }
 
 export function ListSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
   return (
-    <div role="status" aria-live="polite" className="border border-line bg-surface">
+    <div role="status" aria-live="polite" className="overflow-hidden rounded-xl border border-line bg-surface">
       <span className="sr-only">{label}</span>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-4 border-b border-line px-5 py-5 last:border-0">
@@ -69,7 +69,7 @@ export function Notice({
   };
   const iconTones = { info: "text-blue-ink", warning: "", danger: "", success: "" };
   return (
-    <div className={cn("flex gap-3 border border-l-[3px] px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
+    <div className={cn("flex gap-3 rounded-lg border px-4 py-3 text-[0.92rem] leading-relaxed", tones[tone], className)}>
       {Icon && <Icon aria-hidden className={cn("mt-0.5 size-4.5 shrink-0", iconTones[tone])} />}
       <div>
         {title && <p className="font-semibold">{title}</p>}
@@ -94,7 +94,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.9rem] leading-tight">
+        <h1 className="text-[1.75rem] leading-tight">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>

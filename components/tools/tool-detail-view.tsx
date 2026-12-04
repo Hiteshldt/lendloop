@@ -62,17 +62,17 @@ export function ToolDetailView() {
 
       <div className="grid gap-10 lg:grid-cols-[1fr_25rem]">
         <div className="min-w-0">
-          <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[16/10] w-full" iconClassName="size-28" />
+          <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[16/10] w-full rounded-2xl" iconClassName="size-28" />
 
           <div className="mt-7 flex flex-col gap-3 border-b border-line pb-7 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h1 className="text-[2.3rem] leading-tight">{tool.name}</h1>
+              <h1 className="text-[2rem] leading-tight">{tool.name}</h1>
               <p className="mt-1.5 text-ink-muted">
                 {CATEGORY_LABELS[tool.category]} · Condition: {CONDITION_LABELS[tool.condition]}
               </p>
             </div>
             {tool.status === "listed" && (
-              <AvailabilityLabel availability={tool.availability} className="shrink-0 bg-sunken px-3 py-1.5" />
+              <AvailabilityLabel availability={tool.availability} className="shrink-0 rounded-full bg-sunken px-3 py-1.5" />
             )}
           </div>
 
@@ -97,14 +97,14 @@ export function ToolDetailView() {
           )}
 
           <section aria-labelledby="about-heading" className="border-b border-line py-7">
-            <h2 id="about-heading" className="text-[1.5rem]">
+            <h2 id="about-heading" className="text-[1.2rem]">
               About this tool
             </h2>
             <p className="mt-2 max-w-2xl leading-relaxed whitespace-pre-line">{tool.description}</p>
           </section>
 
           <section aria-labelledby="booked-heading" className="py-7">
-            <h2 id="booked-heading" className="mb-5 text-[1.5rem]">
+            <h2 id="booked-heading" className="mb-5 text-[1.2rem]">
               Availability
             </h2>
             <AvailabilityCalendar
@@ -116,10 +116,10 @@ export function ToolDetailView() {
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="border border-t-[3px] border-line border-t-brand-700 bg-surface p-5 sm:p-6">
+          <div className="rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_32px_-16px_rgb(23_23_56/0.25)] sm:p-6">
             {tool.isOwner ? (
               <div className="space-y-4">
-                <h2 className="text-[1.5rem]">This is your listing</h2>
+                <h2 className="text-[1.25rem]">This is your listing</h2>
                 <p className="text-[0.95rem] text-ink-muted">Requests for it appear under Incoming.</p>
                 <div className="flex flex-wrap gap-2">
                   {tool.status === "listed" && (
@@ -137,7 +137,7 @@ export function ToolDetailView() {
               <p className="text-ink-muted">This tool can&apos;t be requested any more.</p>
             ) : (
               <>
-                <h2 className="mb-4 text-[1.5rem]">Request to borrow</h2>
+                <h2 className="mb-4 text-[1.25rem]">Request to borrow</h2>
                 {tool.myRequests.length > 0 && (
                   <Notice tone="info" icon={Info} className="mb-4">
                     <p>You already have:</p>

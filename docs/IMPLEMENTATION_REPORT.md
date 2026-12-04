@@ -6,7 +6,7 @@ A short account of what was built, how it was verified, and what's left. For set
 
 | Area | Status |
 | --- | --- |
-| Public landing page with a live Convex list (name + category only) and Clerk sign-in | Done |
+| Public one-page landing with search, category photo tiles and a live Convex list (name + category only), and Clerk sign-in | Done |
 | Browse as a photo grid with search, category strip and availability from real loans; tool page with an availability calendar and a validated request form | Done |
 | My listings: create, edit, remove (blocked while lent out or booked; history kept), optional photo with EXIF stripped in the browser and validated on the server | Done |
 | My requests and Incoming: grouped by urgency, "what happens next", confirmed actions | Done |
@@ -19,7 +19,7 @@ A short account of what was built, how it was verified, and what's left. For set
 | Transactional outbox with backoff retries, dead-letter state, admin retry, cron sweep | Done |
 | Bonus: loan activity timeline including automation events | Done |
 | Docker Compose for n8n with automatic credential and workflow bootstrap, plus Mailpit | Done |
-| Visual design aligned with Fluence's (navy, indigo, periwinkle, light serif headings, Open Sauce Sans, square controls); marketplace layout; mobile tab bar; US English | Done |
+| Marketplace design researched against Peerby, Hygglo/Fat Llama and eBay: one-page landing (search, photo categories with live counts, live list), photo grid, mobile tab bar, US English | Done |
 | Live deployment | Done: <https://lendloop-flax.vercel.app> (Vercel + Convex cloud + Clerk dev instance; n8n stays local, see README → Deployment) |
 
 ## Architecture in one paragraph

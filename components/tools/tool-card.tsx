@@ -30,7 +30,7 @@ export function ToolCard({
 }) {
   const body = (
     <>
-      <div className="relative overflow-hidden">
+      <div className="relative overflow-hidden rounded-xl">
         <ToolVisual
           category={tool.category}
           photoUrl={tool.photoUrl}
@@ -38,10 +38,10 @@ export function ToolCard({
         />
         <AvailabilityLabel
           availability={tool.availability}
-          className="absolute top-3 left-3 bg-surface/95 px-2.5 py-1 text-[0.8rem] shadow-sm"
+          className="absolute top-3 left-3 rounded-full bg-surface/95 px-2.5 py-1 text-[0.8rem] shadow-sm"
         />
         {tool.isOwn && (
-          <span className="absolute top-3 right-3 bg-navy-900 px-2 py-1 text-[0.72rem] font-semibold text-white">
+          <span className="absolute right-3 bottom-3 rounded-full bg-navy-900 px-2.5 py-1 text-[0.72rem] font-semibold text-white">
             Your listing
           </span>
         )}

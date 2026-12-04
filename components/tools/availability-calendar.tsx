@@ -49,7 +49,7 @@ export function AvailabilityCalendar({ booked, today, maxDate }: { booked: Range
                   <span
                     key={d}
                     className={cn(
-                      "grid h-9 place-items-center text-[0.85rem] font-medium",
+                      "grid h-9 place-items-center rounded-md text-[0.85rem] font-medium",
                       past || outside
                         ? "text-ink-muted/40"
                         : blocked
@@ -68,13 +68,13 @@ export function AvailabilityCalendar({ booked, today, maxDate }: { booked: Range
       </div>
       <div aria-hidden className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.82rem] text-ink-muted">
         <span className="inline-flex items-center gap-2">
-          <span className="size-3.5 bg-brand-50 ring-1 ring-line" /> Free
+          <span className="size-3.5 rounded-sm bg-brand-50 ring-1 ring-line" /> Free
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-3.5 bg-navy-900" /> Booked
+          <span className="size-3.5 rounded-sm bg-navy-900" /> Booked
         </span>
         <span className="inline-flex items-center gap-2">
-          <span className="size-3.5 ring-2 ring-brand-700 ring-inset" /> Today
+          <span className="size-3.5 rounded-sm ring-2 ring-brand-700 ring-inset" /> Today
         </span>
       </div>
       <div className="sr-only">

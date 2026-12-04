@@ -20,7 +20,7 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
           <section key={group.title} aria-label={group.title}>
             <SectionHeading title={group.title} count={items.length} />
             {items.length === 0 ? (
-              <p className="border border-line bg-sunken px-4 py-4 text-[0.95rem] text-ink-muted">
+              <p className="rounded-xl border border-line bg-sunken px-4 py-4 text-[0.95rem] text-ink-muted">
                 {group.emptyHint}
               </p>
             ) : (

@@ -87,11 +87,11 @@ export function LoanDetailView() {
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
-          className="h-24 w-32 shrink-0 sm:h-28 sm:w-40"
+          className="h-24 w-32 shrink-0 rounded-xl sm:h-28 sm:w-40"
           iconClassName="size-10"
         />
         <div className="min-w-0">
-          <h1 className="text-[2rem] leading-tight">
+          <h1 className="text-[1.75rem] leading-tight">
             {loan.tool && !loan.tool.isRemoved ? (
               <Link href={`/tools/${loan.tool._id}`} className="hover:underline">
                 {toolName}
@@ -108,7 +108,7 @@ export function LoanDetailView() {
 
       <div className="mt-7 grid gap-10 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
-          <dl className="grid gap-4 border border-line bg-surface p-5 sm:grid-cols-3 sm:p-6">
+          <dl className="grid gap-4 rounded-xl border border-line bg-surface p-5 sm:grid-cols-3 sm:p-6">
             <div>
               <dt className="eyebrow text-ink-muted">Dates</dt>
               <dd className="mt-0.5 font-medium">
@@ -138,9 +138,9 @@ export function LoanDetailView() {
           {loan.perspective && (
             <section
               aria-labelledby="next-heading"
-              className="border border-t-[3px] border-line border-t-brand-700 bg-surface p-5 sm:p-6"
+              className="rounded-xl border border-line bg-surface p-5 shadow-[0_12px_32px_-18px_rgb(23_23_56/0.25)] sm:p-6"
             >
-              <h2 id="next-heading" className="text-[1.4rem]">
+              <h2 id="next-heading" className="text-[1.2rem]">
                 What happens next
               </h2>
               <p className="mt-1.5 leading-relaxed">
@@ -172,7 +172,7 @@ export function LoanDetailView() {
           )}
 
           {loan.note && (
-            <section aria-label="Message from the borrower" className="flex gap-3 bg-sunken px-5 py-4">
+            <section aria-label="Message from the borrower" className="flex gap-3 rounded-xl bg-sunken px-5 py-4">
               <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-ink-muted" />
               <div>
                 <p className="text-sm text-ink-muted">

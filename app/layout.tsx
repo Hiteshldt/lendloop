@@ -1,19 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader } from "next/font/google";
 import localFont from "next/font/local";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Toaster } from "sonner";
 import { ConvexClientProvider } from "@/components/providers/convex-client-provider";
 import "./globals.css";
 
-/** Headings: a light, contemporary serif. */
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  axes: ["opsz"],
-});
-
-/** Body text: Open Sauce Sans (SIL Open Font License), self-hosted from @fontsource. */
+/** Open Sauce Sans (SIL Open Font License), self-hosted from @fontsource. */
 const openSauce = localFont({
   variable: "--font-open-sauce",
   display: "swap",
@@ -43,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${newsreader.variable} ${openSauce.variable}`}>
+    <html lang="en" className={openSauce.variable}>
       <body className="min-h-dvh">
         <ClerkProvider
           localization={{
@@ -60,11 +52,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               colorRing: "#3423a6",
               colorModalBackdrop: "rgb(23 23 56 / 0.55)",
               fontFamily: "var(--font-open-sauce), system-ui, sans-serif",
-              borderRadius: "0px",
+              borderRadius: "0.5rem",
             },
             elements: {
-              cardBox: { borderRadius: 0, boxShadow: "0 1px 2px rgb(23 23 56 / 0.06), 0 12px 32px -12px rgb(23 23 56 / 0.25)" },
-              headerTitle: { fontFamily: "var(--font-newsreader), Georgia, serif", fontWeight: 400, fontSize: "1.6rem", letterSpacing: "-0.015em" },
+              cardBox: { boxShadow: "0 1px 2px rgb(23 23 56 / 0.06), 0 12px 32px -12px rgb(23 23 56 / 0.25)" },
+              headerTitle: { fontWeight: 700, fontSize: "1.35rem", letterSpacing: "-0.02em" },
               formButtonPrimary: { fontWeight: 600 },
             },
           }}
@@ -75,7 +67,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           position="top-center"
           richColors
           closeButton
-          toastOptions={{ duration: 5000, style: { borderRadius: 0, fontFamily: "var(--font-open-sauce)" } }}
+          toastOptions={{ duration: 5000, style: { fontFamily: "var(--font-open-sauce)" } }}
         />
       </body>
     </html>

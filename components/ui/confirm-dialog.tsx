@@ -61,10 +61,10 @@ export function ConfirmDialog({
       onCancel={(event) => {
         if (pending) event.preventDefault();
       }}
-      className="m-auto w-[min(92vw,30rem)] border border-t-[3px] border-line border-t-brand-700 bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(23_23_56/0.35)]"
+      className="m-auto w-[min(92vw,30rem)] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-ink shadow-[0_24px_48px_-16px_rgb(23_23_56/0.35)]"
     >
       <div className="px-6 pt-6 pb-5">
-        <h2 id={titleId} className="text-[1.65rem] leading-tight">
+        <h2 id={titleId} className="text-[1.3rem] leading-tight">
           {title}
         </h2>
         {description && (
