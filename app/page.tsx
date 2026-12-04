@@ -1,55 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, BellRing, CalendarCheck, ChevronDown, Search, ShieldCheck } from "lucide-react";
-import { CATEGORY_ART } from "@/components/brand/art";
+import { Suspense } from "react";
+import { ArrowRight, ChevronDown, Search } from "lucide-react";
 import { heroArt } from "@/components/brand/hero-art";
-import { Wordmark } from "@/components/brand/logo";
+import { AccountProvider } from "@/components/app/account-gate";
 import { HelpAssistant } from "@/components/help/help-assistant";
-import { HeaderAuthAction } from "@/components/landing/auth-actions";
-import { CategoryTiles, NewestTools } from "@/components/landing/landing-explorer";
+import { HomeListings } from "@/components/landing/home-listings";
+import { CategoryTiles } from "@/components/landing/landing-explorer";
 import { SeasonSnow } from "@/components/landing/season-snow";
 import { SiteFooter } from "@/components/landing/site-footer";
-import { ButtonLink, buttonClasses } from "@/components/ui/button";
-import { Reveal } from "@/components/ui/reveal";
+import { SiteHeader } from "@/components/landing/site-header";
+import { buttonClasses } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/states";
 import { CATEGORIES, CATEGORY_LABELS } from "@/convex/lib/domain";
-import neighborhoodMap from "@/public/art/scenes/neighborhood-map.webp";
-import stepAsk from "@/public/art/steps/ask.webp";
-import stepFind from "@/public/art/steps/find.webp";
-import stepReturn from "@/public/art/steps/return.webp";
-import trustOwners from "@/public/art/trust/owners.webp";
-import trustPrivate from "@/public/art/trust/private.webp";
-import trustReminders from "@/public/art/trust/reminders.webp";
-import trustTrusted from "@/public/art/trust/trusted.webp";
-
-const STEPS = [
-  { art: stepFind, title: "Find it nearby", body: "Search or pick a category, then check which dates are free." },
-  { art: stepAsk, title: "Ask the owner", body: "Send your dates and a short note. Nothing is booked until they say yes." },
-  { art: stepReturn, title: "Use it, bring it back", body: "You both get an email at each step, and a reminder if it runs late." },
-];
-
-const SAFEGUARDS = [
-  { art: trustOwners, title: "Owners decide", body: "Every loan needs the owner's yes." },
-  { art: trustPrivate, title: "Private by default", body: "Members see “Maya C.”, never your email." },
-  { art: trustTrusted, title: "Trusted Lenders", body: "A badge for lenders our team vouches for." },
-  { art: trustReminders, title: "Reminders on time", body: "An email at each step, one a day if late." },
-];
-
-const LENDER_POINTS = [
-  { icon: CalendarCheck, text: "You approve every request and its dates." },
-  { icon: ShieldCheck, text: "Neighbors see your first name, never your email." },
-  { icon: BellRing, text: "We send the reminders, so you never chase." },
-];
-
-const NAV = [
-  { href: "/browse", label: "Browse tools" },
-  { href: "#how-it-works", label: "How it works" },
-  { href: "/listings/new", label: "Lend a tool" },
-];
 
 function SearchField({ id, className }: { id: string; className?: string }) {
   return (
-    // A plain GET form: it works before JavaScript loads and lands on Browse (sign-in first).
-    <form action="/browse" role="search" className={className}>
+    // A plain GET form opens the public results on this page.
+    <form action="/#tool-results" role="search" className={className}>
       <div
         className={
           "flex h-14 items-center gap-1 rounded-full bg-white p-1.5 pl-5 text-ink ring-1 ring-navy-900/10 " +
@@ -65,6 +33,7 @@ function SearchField({ id, className }: { id: string; className?: string }) {
         <input
           id={id}
           name="q"
+          maxLength={60}
           type="search"
           placeholder="Search drills, ladders…"
           className="min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-ink-muted/80"
@@ -111,32 +80,17 @@ function SectionTitle({ id, title, link }: { id: string; title: string; link?: {
   );
 }
 
+/**
+ * The home page: the street scene with search, the category tiles, then the
+ * tools themselves in rows that scroll sideways. How it works has its own
+ * page (/how-it-works), so this one stays about what you can borrow.
+ */
 export default async function LandingPage() {
   const { image, sky, winter } = await heroArt();
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-30 border-b border-line bg-surface/95 backdrop-blur">
-        <div className="page flex h-16 items-center gap-6">
-          <Link href="/" aria-label="LendLoop home" className="shrink-0">
-            <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
-          </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-ink hover:bg-sunken"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="ml-auto shrink-0">
-            <HeaderAuthAction />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="flex-1 pb-14">
         {/*
@@ -192,122 +146,20 @@ export default async function LandingPage() {
             <CategoryTiles />
           </section>
 
-          <section aria-labelledby="newest-heading">
-            <SectionTitle id="newest-heading" title="Recently listed" link={{ href: "/browse", label: "See all tools" }} />
-            <NewestTools />
-          </section>
-
-          <section id="how-it-works" aria-labelledby="how-heading" className="scroll-mt-20">
-            <SectionTitle id="how-heading" title="How it works" />
-            <ol className="grid gap-4 sm:grid-cols-3 sm:gap-5">
-              {STEPS.map((step, i) => (
-                <li key={step.title}>
-                  <Reveal
-                    delay={i * 0.08}
-                    className="h-full overflow-hidden rounded-2xl bg-surface shadow-[0_1px_2px_rgb(23_23_56/0.05)] ring-1 ring-line"
-                  >
-                    <Image
-                      src={step.art}
-                      alt=""
-                      sizes="(min-width: 640px) 33vw, 100vw"
-                      className="aspect-[3/2] w-full bg-peach object-cover"
-                    />
-                    <div className="flex gap-3 p-4">
-                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-navy-900 text-sm font-bold text-white">
-                        {i + 1}
-                      </span>
-                      <div>
-                        <h3 className="text-base">{step.title}</h3>
-                        <p className="mt-0.5 text-sm text-ink-muted">{step.body}</p>
-                      </div>
-                    </div>
-                  </Reveal>
-                </li>
-              ))}
-            </ol>
-            {/* The safety icons sit straight on the peach their pictures were drawn on. */}
-            <Reveal className="mt-4 rounded-3xl bg-peach sm:mt-5">
-              <h3 className="sr-only">Safe by design</h3>
-              <ul className="grid divide-y divide-peach-line sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
-                {SAFEGUARDS.map((item) => (
-                  <li key={item.title} className="flex items-center gap-4 px-5 py-4 sm:py-5 lg:px-6">
-                    <Image
-                      src={item.art}
-                      alt=""
-                      sizes="64px"
-                      className="size-14 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(120_60_20/0.12)] sm:size-16"
-                    />
-                    <div>
-                      <p className="font-semibold">{item.title}</p>
-                      <p className="text-sm text-navy-800/75">{item.body}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </section>
-
-          <Reveal>
-            <section aria-labelledby="lend-heading" className="relative isolate overflow-hidden rounded-3xl bg-clay">
-              {/* A soft light behind the map, so the clay board looks lit from above. */}
-              <div aria-hidden className="absolute top-1/2 -right-32 -z-10 size-[38rem] -translate-y-1/2 rounded-full bg-white/55 blur-3xl" />
-              <div className="grid items-center md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-                <div className="p-6 sm:p-10 lg:py-12 lg:pl-12">
-                  <p className="text-sm font-semibold text-brand-700">For lenders</p>
-                  <h2 id="lend-heading" className="mt-1 text-[1.5rem] leading-tight sm:text-[1.875rem]">
-                    Got a ladder gathering dust?
-                  </h2>
-                  <p className="mt-2 max-w-md text-ink-muted">List it in a minute. Neighbors ask for dates, and you say yes or no.</p>
-                  <ul className="mt-5 space-y-2.5">
-                    {LENDER_POINTS.map(({ icon: Icon, text }) => (
-                      <li key={text} className="flex items-center gap-3 text-[0.95rem]">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-white text-brand-700 shadow-[0_2px_0_rgb(52_35_166/0.12)]">
-                          <Icon aria-hidden className="size-4" />
-                        </span>
-                        {text}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-6 flex flex-wrap items-center gap-4">
-                    <ButtonLink href="/listings/new">List a tool</ButtonLink>
-                    <Link href="/sign-up" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
-                      Create a free account <ArrowRight aria-hidden className="size-4" />
-                    </Link>
-                  </div>
-                </div>
-                {/*
-                  The map is cut out of its background, so it sits straight on the
-                  banner. A drill and a tent drift beside it, filling the gap
-                  between the text and the board.
-                */}
-                <div className="relative px-6 pb-8 sm:px-10 md:py-8 md:pr-8 md:pl-0">
-                  <Image
-                    src={neighborhoodMap}
-                    alt="A clay map of a few streets, with pins on the houses that lend a drill, a ladder, a tent and a mixer"
-                    sizes="(min-width: 768px) 45vw, 100vw"
-                    className="relative mx-auto w-full max-w-[36rem] drop-shadow-[0_22px_24px_rgb(23_23_56/0.2)] motion-safe:animate-float"
-                  />
-                  <Image
-                    src={CATEGORY_ART.power_tools}
-                    alt=""
-                    sizes="96px"
-                    className="absolute top-4 left-2 hidden w-20 -rotate-12 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-2.5s] md:block lg:-left-4 lg:w-24"
-                  />
-                  <Image
-                    src={CATEGORY_ART.camping}
-                    alt=""
-                    sizes="96px"
-                    className="absolute bottom-6 left-0 hidden w-20 rotate-6 drop-shadow-[0_12px_10px_rgb(23_23_56/0.18)] motion-safe:animate-float motion-safe:[animation-delay:-5s] lg:block lg:-left-10 lg:w-24"
-                  />
-                </div>
-              </div>
-            </section>
-          </Reveal>
+          <div id="tool-results" className="scroll-mt-20">
+            <Suspense fallback={<Skeleton className="h-72 w-full rounded-2xl" />}>
+              <AccountProvider requireSignIn={false}>
+                <HomeListings />
+              </AccountProvider>
+            </Suspense>
+          </div>
         </div>
       </main>
 
+      <div className="page py-6 sm:py-0">
+        <HelpAssistant />
+      </div>
       <SiteFooter />
-      <HelpAssistant />
     </div>
   );
 }

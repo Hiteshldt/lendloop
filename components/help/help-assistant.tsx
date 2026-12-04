@@ -139,8 +139,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
   return (
     <div
       className={cn(
-        "pointer-events-none fixed right-4 z-40 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6",
-        aboveTabBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-4",
+        "pointer-events-none flex flex-col items-end gap-3 sm:fixed sm:right-6 sm:bottom-6 sm:z-40",
       )}
     >
       {open && (
@@ -153,7 +152,8 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           className={cn(
             // A fixed height, so the panel doesn't grow and jump as answers arrive.
             "animate-fade-in pointer-events-auto flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-16px_rgb(23_23_56/0.4)] outline-none",
-            aboveTabBar ? "h-[min(34rem,calc(100dvh-11rem))] sm:h-[min(34rem,calc(100dvh-7rem))]" : "h-[min(34rem,calc(100dvh-6.5rem))] sm:h-[min(34rem,calc(100dvh-7rem))]",
+            "fixed right-4 z-40 h-[min(34rem,calc(100dvh-7rem))] sm:static",
+            aboveTabBar ? "bottom-[calc(5rem+env(safe-area-inset-bottom))]" : "bottom-4",
           )}
         >
           <div className="flex items-center gap-3 border-b border-line bg-clay px-4 py-3">
@@ -240,7 +240,7 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
             ) : (
               <p className="text-[0.85rem] text-ink-muted">
                 That&apos;s everything I know.{" "}
-                <Link href="/#how-it-works" onClick={() => setOpen(false)} className="font-semibold text-brand-700 hover:underline">
+                <Link href="/how-it-works" onClick={() => setOpen(false)} className="font-semibold text-brand-700 hover:underline">
                   See how it works
                 </Link>
               </p>

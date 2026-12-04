@@ -304,7 +304,7 @@ export function ToolForm({
   const canAddMore = photos.length < maxPhotos;
 
   return (
-    <div>
+    <div className="mx-auto max-w-5xl">
       <PageHeader
         title={title}
         art={handoffArt}
@@ -320,10 +320,10 @@ export function ToolForm({
       <form
         onSubmit={submit}
         noValidate
-        className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_19rem] xl:gap-5"
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8"
       >
         {serverError && (
-          <Notice tone="danger" icon={CircleAlert} className="lg:col-span-2 xl:col-span-3">
+          <Notice tone="danger" icon={CircleAlert} className="lg:col-span-2">
             <span role="alert">{serverError}</span>
           </Notice>
         )}
@@ -506,9 +506,7 @@ export function ToolForm({
               </fieldset>
             </div>
           </Section>
-        </div>
 
-        <div className="space-y-4 xl:space-y-5">
           <Section
             n={3}
             title="Pickup area"
@@ -543,7 +541,7 @@ export function ToolForm({
                   <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
                 </div>
                 <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.8rem] text-ink-muted">
-                  Click near you. Only a spot rounded to about 1 km is kept, never your address.
+                  Click near you, or focus the map, pan with the arrow keys, and select its center. Only an approximate area is saved.
                 </p>
                 {(errors.point || locateError) && (
                   <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
@@ -571,12 +569,12 @@ export function ToolForm({
         {/* Preview, checklist and the publish button: beside the form on wide screens, below it otherwise. */}
         <aside
           aria-label="Preview and publish"
-          className="grid gap-4 sm:grid-cols-[15rem_minmax(0,1fr)] lg:col-span-2 xl:sticky xl:top-20 xl:col-span-1 xl:block xl:space-y-4 xl:self-start"
+          className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start"
         >
           <div>
-            <p className="eyebrow mb-2 text-ink-muted">Preview in Browse</p>
+            <p className="mb-2 text-sm font-semibold text-ink-muted">Preview in Browse</p>
             <ToolCard
-              meta={`${values.category ? CATEGORY_LABELS[values.category] : "Category"} · ${values.condition ? CONDITION_LABELS[values.condition] : "Condition"}`}
+              meta={values.category ? undefined : "Category"}
               tool={{
                 name: values.name.trim() || "Your tool",
                 category: values.category || "household",

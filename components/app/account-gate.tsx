@@ -22,7 +22,14 @@ export function useAccountReady(): boolean {
  * and appear instantly; data views wait on `useAccountReady` (via
  * useMemberQuery) and show their own skeletons meanwhile.
  */
-export function AccountProvider({ children }: { children: ReactNode }) {
+export function AccountProvider({
+  children,
+  requireSignIn = true,
+}: {
+  children: ReactNode;
+  /** The home page shows members' data when someone is signed in, and stays open to visitors. */
+  requireSignIn?: boolean;
+}) {
   const { isLoaded, isSignedIn } = useAuth();
   const { isAuthenticated } = useConvexAuth();
   const ensureCurrent = useMutation(api.users.ensureCurrent);
@@ -42,7 +49,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated, ensureCurrent, attempt]);
 
   // A convenience, not a security boundary: Convex refuses member data to signed-out callers anyway.
-  if (isLoaded && !isSignedIn) return <RedirectToSignIn />;
+  if (requireSignIn && isLoaded && !isSignedIn) return <RedirectToSignIn />;
 
   return (
     <AccountReady value={ready && isAuthenticated}>
