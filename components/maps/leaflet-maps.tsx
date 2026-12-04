@@ -5,7 +5,8 @@
  * imported through next/dynamic with ssr: false (see ./index.tsx).
  */
 import "leaflet/dist/leaflet.css";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import type { Map as LeafletMap } from "leaflet";
 import { Circle, MapContainer, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { roundCoordinate } from "@/convex/lib/location";
 
@@ -75,12 +76,25 @@ export function LocationPicker({
   className?: string;
 }) {
   const center = value ?? DEFAULT_CENTER;
+  const mapRef = useRef<LeafletMap>(null);
   return (
-    <MapContainer center={[center.lat, center.lng]} zoom={value ? 13 : 12} scrollWheelZoom={false} className={className}>
-      <Tiles />
-      <ClickToPick onPick={onChange} />
-      <FollowPoint point={value} />
-      {value && <Circle center={[value.lat, value.lng]} radius={AREA_RADIUS_METERS} pathOptions={AREA_STYLE} />}
-    </MapContainer>
+    <div className="relative h-full">
+      <MapContainer ref={mapRef} center={[center.lat, center.lng]} zoom={value ? 13 : 12} scrollWheelZoom={false} className={className}>
+        <Tiles />
+        <ClickToPick onPick={onChange} />
+        <FollowPoint point={value} />
+        {value && <Circle center={[value.lat, value.lng]} radius={AREA_RADIUS_METERS} pathOptions={AREA_STYLE} />}
+      </MapContainer>
+      <button
+        type="button"
+        className="absolute bottom-5 left-2 z-[500] min-h-9 rounded-lg border border-line-strong bg-surface px-3 text-sm font-semibold shadow-sm hover:bg-sunken"
+        onClick={() => {
+          const point = mapRef.current?.getCenter();
+          if (point) onChange({ lat: roundCoordinate(point.lat), lng: roundCoordinate(point.lng) });
+        }}
+      >
+        Select map center
+      </button>
+    </div>
   );
 }

@@ -52,15 +52,15 @@ export function MyListingsView() {
           A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbor.
         </EmptyState>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <ul className="grid max-w-5xl gap-3">
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
             return (
-              <li key={tool._id} className="card flex flex-col overflow-hidden">
-                <Link href={`/tools/${tool._id}`} className="group block">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="aspect-[4/3] w-full border-b border-line" />
-                  <div className="px-4 pt-3">
+              <li key={tool._id} className="card grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.75fr)] sm:items-start sm:gap-6">
+                <Link href={`/tools/${tool._id}`} className="group flex min-w-0 items-center gap-3 rounded-lg">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="size-16 shrink-0 rounded-lg border border-line sm:size-20" />
+                  <div className="min-w-0">
                     <p className="font-semibold group-hover:underline">{tool.name}</p>
                     <p className="mt-0.5 text-sm text-ink-muted">
                       {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
@@ -76,13 +76,13 @@ export function MyListingsView() {
                 {!tool.area && (
                   <Link
                     href={`/listings/${tool._id}/edit`}
-                    className="mx-4 mt-2 flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
+                    className="row-start-2 flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
                   >
                     <MapPin aria-hidden className="size-3.5" />
                     Add a pickup area so neighbors know where it is
                   </Link>
                 )}
-                <div className="flex flex-1 flex-col px-4 pt-3 pb-4">
+                <div className="flex min-w-0 flex-col sm:col-start-2 sm:row-start-1 sm:row-span-2">
                   <div className="flex flex-wrap gap-2">
                     {tool.status === "in_review" && (
                       <Badge tone="amber" icon={Hourglass}>

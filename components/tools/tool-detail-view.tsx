@@ -74,11 +74,6 @@ export function ToolDetailView() {
         </ol>
       </nav>
 
-      {/*
-        Wide screens: photos and details on the left, the title and the request
-        form in a column that stays in view. Phones: photos, then title and
-        request, then details.
-      */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[auto_1fr] xl:gap-x-8">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1">
           <ToolGallery name={tool.name} category={tool.category} photos={tool.photos} />
@@ -86,8 +81,8 @@ export function ToolDetailView() {
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
           <div className="card p-4 sm:px-5">
-            <div className="flex items-start justify-between gap-3">
-              <h1 className="text-[1.45rem] leading-tight">{tool.name}</h1>
+            <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+              <h1 className="min-w-0 text-2xl leading-tight wrap-anywhere">{tool.name}</h1>
               {tool.status === "listed" && !tool.isOwner && (
                 <AvailabilityLabel availability={tool.availability} className="mt-1 shrink-0 rounded-full bg-sunken px-2.5 py-1 text-[0.8rem]" />
               )}
@@ -117,6 +112,11 @@ export function ToolDetailView() {
               </div>
             </div>
           </div>
+
+          <section aria-labelledby="mobile-about-heading" className="card p-4 lg:hidden">
+            <h2 id="mobile-about-heading" className="text-base">About this tool</h2>
+            <p className="mt-2 leading-relaxed whitespace-pre-line wrap-anywhere">{tool.description}</p>
+          </section>
 
           <div className="card p-4 sm:px-5">
             {tool.isOwner ? (
@@ -148,14 +148,11 @@ export function ToolDetailView() {
         </aside>
 
         <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-2 xl:grid-cols-2">
-          <section aria-labelledby="about-heading" className="card p-5">
+          <section aria-labelledby="about-heading" className="card hidden p-5 lg:block">
             <h2 id="about-heading" className="text-[1.05rem]">
               About this tool
             </h2>
             <p className="mt-2 leading-relaxed whitespace-pre-line">{tool.description}</p>
-            <p className="mt-3 text-[0.85rem] text-ink-muted">
-              Condition: <span className="font-semibold text-ink">{CONDITION_LABELS[tool.condition]}</span>
-            </p>
           </section>
 
           {tool.location && (

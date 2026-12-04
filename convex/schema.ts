@@ -90,6 +90,7 @@ export default defineSchema({
     startDate: v.string(),
     endDate: v.string(),
     note: v.optional(v.string()),
+    pickupNote: v.optional(v.string()),
     status: loanStatus,
     closeReason: v.optional(loanCloseReason),
     decidedAt: v.optional(v.number()),

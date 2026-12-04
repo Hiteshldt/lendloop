@@ -165,9 +165,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main id="main" className="page flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16">
           {children}
         </main>
-        {/* Phones keep room under the footer for the bottom tab bar. */}
-        <SiteFooter members className="pb-16 sm:pb-0" />
-        <HelpAssistant aboveTabBar />
+        <div className="page pb-6 sm:pb-0">
+          <HelpAssistant aboveTabBar />
+        </div>
+        <SiteFooter members className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0" />
       </div>
     </AccountProvider>
   );

@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { api } from "@/convex/_generated/api";
-import type { LoanStatus } from "@/convex/lib/validators";
+import type { AdminLoanFilter } from "@/convex/admin";
 import { useMemberQuery } from "@/lib/hooks";
 import { cn } from "@/lib/cn";
 import { ButtonLink } from "@/components/ui/button";
@@ -21,7 +21,7 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 /** Where a summary tile leads: a tab, and the filter to open it with. */
-type Jump = { tab: TabId; listingView?: "in_review" | "listed"; loanStatus?: LoanStatus; n: number };
+type Jump = { tab: TabId; listingView?: "in_review" | "listed"; loanStatus?: AdminLoanFilter; n: number };
 
 type Tone = "neutral" | "amber" | "red" | "green";
 const valueTone: Record<Tone, string> = { neutral: "text-ink", amber: "text-amber-ink", red: "text-red-ink", green: "text-green-ink" };
@@ -93,20 +93,20 @@ function Overview({ onJump }: { onJump: (jump: Omit<Jump, "n">) => void }) {
         label="Awaiting a reply"
         value={n(data.awaitingReply)}
         hint="Lender hasn't answered"
-        onClick={() => onJump({ tab: "loans", loanStatus: "pending" })}
+        onClick={() => onJump({ tab: "loans", loanStatus: "awaiting_decision" })}
       />
       <Stat
         label="On loan now"
         value={n(data.onLoan)}
         hint="Out with a borrower"
-        onClick={() => onJump({ tab: "loans", loanStatus: "approved" })}
+        onClick={() => onJump({ tab: "loans", loanStatus: "active" })}
       />
       <Stat
         label="Overdue"
         value={n(data.overdue)}
         hint="Past the return date"
         tone={data.overdue > 0 ? "red" : "neutral"}
-        onClick={() => onJump({ tab: "loans", loanStatus: "approved" })}
+        onClick={() => onJump({ tab: "loans", loanStatus: "overdue" })}
       />
       <Stat
         label="Automation"

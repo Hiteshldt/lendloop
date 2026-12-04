@@ -132,9 +132,9 @@ export const request = userMutation({
  * and fails with CONFLICT.
  */
 export const approve = userMutation({
-  args: { loanId: v.id("loans") },
+  args: { loanId: v.id("loans"), pickupNote: v.optional(v.string()) },
   returns: v.object({ autoDeclined: v.number() }),
-  handler: async (ctx, { loanId }) => {
+  handler: async (ctx, { loanId, pickupNote }) => {
     const { loan, perspective } = await loadAsParticipant(ctx, loanId, ctx.viewer._id);
     requireLender(perspective, "approve");
     assertTransition(loan.status, "approved");
@@ -166,8 +166,12 @@ export const approve = userMutation({
       fail("CONFLICT", `You've already approved a loan for ${shortRange(clash)}, which overlaps these dates.`);
     }
 
+    const note = pickupNote ? cleanMultiline(pickupNote) : "";
+    if (note.length > LIMITS.pickupNote.max) {
+      fail("INVALID_INPUT", `Keep pickup instructions to ${LIMITS.pickupNote.max} characters or fewer.`);
+    }
     const now = Date.now();
-    await ctx.db.patch(loan._id, { status: "approved", decidedAt: now, updatedAt: now });
+    await ctx.db.patch(loan._id, { status: "approved", pickupNote: note || undefined, decidedAt: now, updatedAt: now });
     await logActivity(ctx, {
       kind: "loan.approved",
       audience: "participants",
@@ -399,6 +403,7 @@ export const get = userQuery({
       endDate: loan.endDate,
       // The note is a message to the lender; the borrower wrote it, so both may read it.
       note: loan.note ?? null,
+      pickupNote: perspective && loan.status === "approved" ? loan.pickupNote ?? null : null,
       status: loan.status,
       phase: loanPhase(loan, today),
       closeReason: loan.closeReason ?? null,

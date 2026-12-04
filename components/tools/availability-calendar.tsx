@@ -177,7 +177,8 @@ export function AvailabilityCalendar({
               const edge = d === start || d === rangeEnd;
               const between = inRange(d) && !edge;
               const look = cn(
-                "grid h-8 w-full place-items-center text-[0.85rem] font-medium transition-colors",
+                "grid w-full place-items-center text-sm font-medium transition-colors",
+                picking ? "h-10 sm:h-8" : "h-8",
                 edge
                   ? "rounded-lg bg-brand-700 text-white"
                   : between

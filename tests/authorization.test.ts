@@ -26,6 +26,19 @@ describe("public data", () => {
     expect(Object.keys(tools[0]).sort()).toEqual(["category", "name"]);
   });
 
+  it("searches public listings by name and category without exposing hidden listings", async () => {
+    const t = setup();
+    const owner = await createUser(t, "owner");
+    await createTool(t, owner.id, { name: "Cordless drill" });
+    await createTool(t, owner.id, { name: "Drill bit set", category: "hand_tools" });
+    const hidden = await createTool(t, owner.id, { name: "Hammer drill" });
+    await t.run((ctx) => ctx.db.patch(hidden, { status: "in_review" }));
+
+    expect(await t.query(api.tools.listPublic, { search: "drill", category: "power_tools" })).toEqual([
+      { name: "Cordless drill", category: "power_tools" },
+    ]);
+  });
+
   it("hides removed listings from the public list", async () => {
     const t = setup();
     const owner = await createUser(t, "owner");
@@ -105,6 +118,24 @@ describe("private borrowing activity", () => {
     expect(await stranger.as.query(api.loans.incoming, {})).toEqual([]);
   });
 
+  it("shares pickup instructions only with the participants while the booking is open", async () => {
+    const t = setup();
+    const lender = await createUser(t, "lender");
+    const borrower = await createUser(t, "borrower");
+    const admin = await createUser(t, "admin", { role: "admin" });
+    const toolId = await createTool(t, lender.id);
+    const loanId = await borrower.as.mutation(api.loans.request, { toolId, startDate: "2026-06-20", endDate: "2026-06-21" });
+    const pickupNote = "Meet at the library entrance at 5 pm.";
+
+    await expectAppError(borrower.as.mutation(api.loans.approve, { loanId, pickupNote }), "FORBIDDEN");
+    await lender.as.mutation(api.loans.approve, { loanId, pickupNote });
+    expect((await borrower.as.query(api.loans.get, { loanId }))?.pickupNote).toBe(pickupNote);
+    expect((await lender.as.query(api.loans.get, { loanId }))?.pickupNote).toBe(pickupNote);
+    expect((await admin.as.query(api.loans.get, { loanId }))?.pickupNote).toBeNull();
+    await borrower.as.mutation(api.loans.cancel, { loanId });
+    expect((await borrower.as.query(api.loans.get, { loanId }))?.pickupNote).toBeNull();
+  });
+
   it("never exposes email addresses or full names to the other party", async () => {
     const t = setup();
     const lender = await createUser(t, "lender", { name: "Maya Chen" });
@@ -121,6 +152,22 @@ describe("private borrowing activity", () => {
 });
 
 describe("roles", () => {
+  it("opens the exact loans represented by the active and overdue filters", async () => {
+    const t = setup();
+    const admin = await createUser(t, "admin", { role: "admin" });
+    const lender = await createUser(t, "lender");
+    const borrower = await createUser(t, "borrower");
+    const toolId = await createTool(t, lender.id);
+    const approved = { toolId, lenderId: lender.id, borrowerId: borrower.id, status: "approved" as const };
+    const overdue = await insertLoan(t, { ...approved, startDate: "2026-06-10", endDate: "2026-06-11" });
+    const active = await insertLoan(t, { ...approved, startDate: TODAY, endDate: TODAY });
+    await insertLoan(t, { ...approved, startDate: "2026-06-20", endDate: "2026-06-21" });
+
+    const paginationOpts = { cursor: null, numItems: 10 };
+    expect((await admin.as.query(api.admin.listLoans, { status: "active", paginationOpts })).page.map((row) => row._id)).toEqual([active]);
+    expect((await admin.as.query(api.admin.listLoans, { status: "overdue", paginationOpts })).page.map((row) => row._id)).toEqual([overdue]);
+  });
+
   it("doesn't let a user pass a role or trust flag when creating their profile", async () => {
     const t = setup();
     const user = t.withIdentity({ tokenIdentifier: "test|new", subject: "new", issuer: "test", name: "New Person" });

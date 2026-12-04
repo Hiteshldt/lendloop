@@ -23,14 +23,22 @@ const BROWSE_LIMIT = 100;
  * built field by field, so adding a column to `tools` can't leak it here.
  */
 export const listPublic = query({
-  args: {},
+  args: { search: v.optional(v.string()), category: v.optional(toolCategory) },
   returns: v.array(v.object({ name: v.string(), category: toolCategory })),
-  handler: async (ctx) => {
-    const tools = await ctx.db
-      .query("tools")
-      .withIndex("by_status", (q) => q.eq("status", "listed"))
-      .order("desc")
-      .take(PUBLIC_LIMIT);
+  handler: async (ctx, { search, category }) => {
+    const term = search ? cleanText(search).slice(0, 60) : "";
+    const tools = term
+      ? await ctx.db.query("tools").withSearchIndex("search_name", (q) => {
+          const matches = q.search("name", term).eq("status", "listed");
+          return category ? matches.eq("category", category) : matches;
+        }).take(PUBLIC_LIMIT)
+      : category
+        ? await ctx.db.query("tools").withIndex("by_status_and_category", (q) =>
+            q.eq("status", "listed").eq("category", category),
+          ).order("desc").take(PUBLIC_LIMIT)
+        : await ctx.db.query("tools").withIndex("by_status", (q) =>
+            q.eq("status", "listed"),
+          ).order("desc").take(PUBLIC_LIMIT);
     return tools.map((tool) => ({ name: tool.name, category: tool.category }));
   },
 });

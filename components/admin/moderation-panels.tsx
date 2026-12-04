@@ -9,7 +9,7 @@ import { api } from "@/convex/_generated/api";
 import { useMemberPaginatedQuery, useMemberQuery } from "@/lib/hooks";
 import type { Id } from "@/convex/_generated/dataModel";
 import { CATEGORY_LABELS, CONDITION_LABELS, LIMITS } from "@/convex/lib/domain";
-import type { LoanStatus } from "@/convex/lib/validators";
+import type { AdminLoanFilter } from "@/convex/admin";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/errors";
 import { formatRange, formatRelative, formatTimestamp } from "@/lib/format";
@@ -22,8 +22,8 @@ import { TrustedLenderBadge } from "@/components/tools/availability";
 import { ToolVisual } from "@/components/tools/tool-visual";
 import { Table, Td } from "./table";
 
-export function LoansPanel({ initialStatus }: { initialStatus?: LoanStatus }) {
-  const [status, setStatus] = useState<LoanStatus | "">(initialStatus ?? "");
+export function LoansPanel({ initialStatus }: { initialStatus?: AdminLoanFilter }) {
+  const [status, setStatus] = useState<AdminLoanFilter | "">(initialStatus ?? "");
   const {
     results,
     status: pageStatus,
@@ -32,10 +32,13 @@ export function LoansPanel({ initialStatus }: { initialStatus?: LoanStatus }) {
 
   return (
     <div className="space-y-4">
-      <SelectField label="Show" className="max-w-xs" value={status} onChange={(e) => setStatus(e.target.value as LoanStatus | "")}>
+      <SelectField label="Show" className="max-w-xs" value={status} onChange={(e) => setStatus(e.target.value as AdminLoanFilter | "")}>
         <option value="">All loans</option>
-        <option value="pending">Waiting for reply</option>
+        <option value="awaiting_decision">Waiting for reply</option>
+        <option value="pending">All pending (including expired)</option>
         <option value="approved">Approved (upcoming, active, overdue)</option>
+        <option value="active">On loan now</option>
+        <option value="overdue">Overdue</option>
         <option value="returned">Returned</option>
         <option value="declined">Declined</option>
         <option value="cancelled">Cancelled</option>

@@ -28,6 +28,8 @@ export type LoanRowData = {
 
 export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective: Perspective }) {
   const toolName = loan.tool?.name ?? "Removed tool";
+  const isLender = perspective === "lender";
+  const needsDecision = isLender && loan.phase === "awaiting_decision";
   const days = dayCount(loan.startDate, loan.endDate);
   const closed = loan.phase === "returned" || loan.phase === "declined" || loan.phase === "cancelled";
   const step = nextStep({
@@ -41,28 +43,28 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
   return (
     <li
       className={cn(
-        "flex gap-3 rounded-2xl border bg-surface p-3 shadow-[0_1px_2px_rgb(23_23_56/0.05)] sm:gap-4",
+        "flex gap-3 rounded-xl border bg-surface p-4 sm:gap-4",
         loan.phase === "overdue" ? "border-red-line border-l-[3px] border-l-red-ink" : "border-line",
       )}
     >
-      <Link href={`/loans/${loan._id}`} tabIndex={-1} aria-hidden className="shrink-0">
+      <Link href={`/loans/${loan._id}`} tabIndex={-1} aria-hidden className="hidden shrink-0 sm:block">
         <ToolVisual
           category={loan.tool?.category ?? "household"}
           photoUrl={loan.tool?.photoUrl}
           sizes="112px"
-          className={cn("size-20 rounded-xl ring-1 ring-line sm:h-[5.25rem] sm:w-28", closed && "opacity-70")}
+          className={cn("size-14 rounded-lg ring-1 ring-line", closed && "opacity-70")}
         />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <Link href={`/loans/${loan._id}`} className="truncate text-[1rem] font-semibold hover:underline">
-            {toolName}
+          <Link href={`/loans/${loan._id}`} className="text-base font-semibold wrap-anywhere hover:underline">
+            {isLender ? loan.otherPartyName : toolName}
           </Link>
           <PhaseBadge phase={loan.phase} />
         </div>
-        <p className="mt-0.5 text-[0.85rem] text-ink-muted">
-          {formatRange(loan.startDate, loan.endDate)} · {days} {days === 1 ? "day" : "days"} ·{" "}
-          {perspective === "lender" ? "Requested by" : "Lent by"} {loan.otherPartyName}
+        <p className="mt-1 text-sm font-medium">{formatRange(loan.startDate, loan.endDate)}</p>
+        <p className="mt-0.5 text-sm text-ink-muted">
+          {isLender ? toolName : `Lent by ${loan.otherPartyName}`} · {days} {days === 1 ? "day" : "days"}
         </p>
 
         {loan.note && (
@@ -75,7 +77,9 @@ export function LoanRow({ loan, perspective }: { loan: LoanRowData; perspective:
           </blockquote>
         )}
 
-        <p className={cn("mt-1.5 text-[0.85rem] leading-snug", closed ? "text-ink-muted" : "text-ink")}>{step}</p>
+        {!needsDecision && (
+          <p className={cn("mt-2 text-sm leading-snug", closed ? "text-ink-muted" : "text-ink")}>{step}</p>
+        )}
         {loan.phase === "overdue" && loan.lastReminderAt && (
           <p className="mt-1 inline-flex items-center gap-1.5 text-[0.8rem] text-ink-muted">
             <BellRing aria-hidden className="size-3.5" />

@@ -11,6 +11,8 @@ import { errorMessage } from "@/lib/errors";
 import { formatRange } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { TextArea } from "@/components/ui/field";
+import { LIMITS } from "@/convex/lib/domain";
 
 type LoanSummary = {
   _id: Id<"loans">;
@@ -32,6 +34,7 @@ export function LoanActions({ loan, size = "sm" }: { loan: LoanSummary; size?: "
   const cancel = useMutation(api.loans.cancel);
   const markReturned = useMutation(api.loans.markReturned);
   const [action, setAction] = useState<LoanAction | null>(null);
+  const [pickupNote, setPickupNote] = useState("");
 
   if (loan.actions.length === 0) return null;
   const dates = formatRange(loan.startDate, loan.endDate);
@@ -70,9 +73,9 @@ export function LoanActions({ loan, size = "sm" }: { loan: LoanSummary; size?: "
       tone: "primary",
       onConfirm: () =>
         run(async () => {
-          const { autoDeclined } = await approve({ loanId: loan._id });
+          const { autoDeclined } = await approve({ loanId: loan._id, pickupNote: pickupNote.trim() || undefined });
           if (autoDeclined > 0) toast.message(`${autoDeclined} overlapping ${autoDeclined === 1 ? "request was" : "requests were"} declined`);
-        }, `Approved. ${loan.otherPartyName} has been notified.`),
+        }, "Request approved"),
     },
     decline: {
       title: `Decline ${loan.otherPartyName}'s request?`,
@@ -131,9 +134,25 @@ export function LoanActions({ loan, size = "sm" }: { loan: LoanSummary; size?: "
         description={current?.body}
         confirmLabel={current?.confirm ?? ""}
         tone={current?.tone}
-        onClose={() => setAction(null)}
+        onClose={() => {
+          setAction(null);
+          setPickupNote("");
+        }}
         onConfirm={async () => (current ? current.onConfirm() : undefined)}
-      />
+      >
+        {action === "approve" && (
+          <TextArea
+            label="Pickup instructions"
+            optional
+            value={pickupNote}
+            onChange={(event) => setPickupNote(event.target.value)}
+            rows={2}
+            maxLength={LIMITS.pickupNote.max}
+            placeholder="e.g. Meet at the library entrance at 5 pm."
+            hint="Only you and the borrower can see this on the loan page."
+          />
+        )}
+      </ConfirmDialog>
     </div>
   );
 }

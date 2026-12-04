@@ -204,6 +204,16 @@ export function LoanDetailView() {
             </section>
           )}
 
+          {loan.pickupNote && (
+            <section aria-label="Pickup instructions" className="card flex gap-3 px-5 py-4">
+              <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-700" />
+              <div className="min-w-0">
+                <h2 className="text-base">Pickup instructions</h2>
+                <p className="mt-1 whitespace-pre-line wrap-anywhere">{loan.pickupNote}</p>
+              </div>
+            </section>
+          )}
+
           {loan.note && (
             <section aria-label="Message from the borrower" className="card flex gap-3 px-5 py-4">
               <MessageSquareText aria-hidden className="mt-0.5 size-4.5 shrink-0 text-brand-700" />

@@ -26,17 +26,26 @@ import { listingReviewMode as listingReviewModeValidator, loanStatus } from "./l
 import { listingReviewMode } from "./lib/settings";
 import { photoUrl } from "./photos";
 
+const loanFilter = v.union(loanStatus, v.literal("awaiting_decision"), v.literal("active"), v.literal("overdue"));
+export type AdminLoanFilter = typeof loanFilter.type;
+
 export const listLoans = adminQuery({
-  args: { status: v.optional(loanStatus), paginationOpts: paginationOptsValidator },
+  args: { status: v.optional(loanFilter), paginationOpts: paginationOptsValidator },
   handler: async (ctx, { status, paginationOpts }) => {
-    const page = status
-      ? await ctx.db
-          .query("loans")
-          .withIndex("by_status", (q) => q.eq("status", status))
-          .order("desc")
-          .paginate(paginationOpts)
-      : await ctx.db.query("loans").order("desc").paginate(paginationOpts);
     const today = todayUtc();
+    const loans = ctx.db.query("loans");
+    const query =
+      status === "awaiting_decision"
+        ? loans.withIndex("by_status_and_end_date", (q) => q.eq("status", "pending").gte("endDate", today))
+        : status === "active"
+          ? loans.withIndex("by_status_and_end_date", (q) => q.eq("status", "approved").gte("endDate", today))
+              .filter((q) => q.lte(q.field("startDate"), today))
+          : status === "overdue"
+            ? loans.withIndex("by_status_and_end_date", (q) => q.eq("status", "approved").lt("endDate", today))
+            : status
+              ? loans.withIndex("by_status", (q) => q.eq("status", status))
+              : loans;
+    const page = await query.order("desc").paginate(paginationOpts);
     return {
       ...page,
       page: await Promise.all(

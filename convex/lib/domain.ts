@@ -53,6 +53,7 @@ export const LIMITS = {
   toolName: { min: 2, max: 60 },
   toolDescription: { min: 10, max: 500 },
   requestNote: { max: 300 },
+  pickupNote: { max: 300 },
   areaName: { min: 2, max: 40 },
   removalReason: { max: 200 },
   maxLoanDays: 14,

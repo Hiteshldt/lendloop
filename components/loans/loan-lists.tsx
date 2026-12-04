@@ -23,7 +23,7 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
             {items.length === 0 ? (
               <p className="card px-4 py-3 text-[0.92rem] text-ink-muted">{group.emptyHint}</p>
             ) : (
-              <ul className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+              <ul className="grid max-w-5xl gap-3">
                 {items.map((loan) => (
                   <LoanRow key={loan._id} loan={loan} perspective={perspective} />
                 ))}
@@ -53,9 +53,10 @@ export function MyRequestsView() {
           loans={loans}
           groups={[
             { title: "Please return", phases: ["overdue"] },
-            { title: "Borrowing now and coming up", phases: ["active", "upcoming"] },
-            { title: "Waiting for a reply", phases: ["awaiting_decision", "expired"] },
-            { title: "History", phases: ["returned", "declined", "cancelled"] },
+            { title: "Borrowing now", phases: ["active"] },
+            { title: "Upcoming pickups", phases: ["upcoming"] },
+            { title: "Waiting for a reply", phases: ["awaiting_decision"] },
+            { title: "History", phases: ["returned", "declined", "cancelled", "expired"] },
           ]}
         />
       )}
@@ -81,11 +82,13 @@ export function IncomingView() {
           groups={[
             {
               title: "Needs your decision",
-              phases: ["awaiting_decision", "expired"],
+              phases: ["awaiting_decision"],
               emptyHint: "You're all caught up. No requests are waiting for you.",
             },
-            { title: "Lent out", phases: ["overdue", "active", "upcoming"] },
-            { title: "History", phases: ["returned", "declined", "cancelled"] },
+            { title: "Overdue", phases: ["overdue"] },
+            { title: "Lent out", phases: ["active"] },
+            { title: "Upcoming pickups", phases: ["upcoming"] },
+            { title: "History", phases: ["returned", "declined", "cancelled", "expired"] },
           ]}
         />
       )}

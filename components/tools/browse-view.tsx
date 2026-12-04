@@ -150,7 +150,10 @@ export function BrowseLayout({
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 className="shrink-0 text-[1.5rem] leading-none">Browse tools</h1>
+        <div className="shrink-0">
+          <h1 className="text-2xl leading-tight">Browse tools</h1>
+          <p className="mt-1 text-sm text-ink-muted">Free to borrow from neighbors</p>
+        </div>
         <div className="relative order-last w-full md:order-none md:w-auto md:max-w-xl md:flex-1">
           <label htmlFor="tool-search" className="sr-only">
             Search tools by name
