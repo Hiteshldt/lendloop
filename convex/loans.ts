@@ -57,7 +57,7 @@ async function loadAsParticipant(
 }
 
 function requireLender(perspective: Perspective, action: string): void {
-  if (perspective !== "lender") fail("FORBIDDEN", `Only the lender can ${action} this request.`);
+  if (perspective !== "lender") fail("FORBIDDEN", `Only the lender can ${action}.`);
 }
 
 export const request = userMutation({
@@ -136,7 +136,7 @@ export const approve = userMutation({
   returns: v.object({ autoDeclined: v.number() }),
   handler: async (ctx, { loanId, pickupNote }) => {
     const { loan, perspective } = await loadAsParticipant(ctx, loanId, ctx.viewer._id);
-    requireLender(perspective, "approve");
+    requireLender(perspective, "approve this request");
     assertTransition(loan.status, "approved");
 
     const today = todayUtc();
@@ -200,7 +200,7 @@ export const decline = userMutation({
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
     const { loan, perspective } = await loadAsParticipant(ctx, loanId, ctx.viewer._id);
-    requireLender(perspective, "decline");
+    requireLender(perspective, "decline this request");
     await closeLoan(ctx, loan, { status: "declined", reason: "declined_by_lender", actorId: ctx.viewer._id });
     return null;
   },
@@ -239,7 +239,7 @@ export const markReturned = userMutation({
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
     const { loan, perspective } = await loadAsParticipant(ctx, loanId, ctx.viewer._id);
-    requireLender(perspective, "mark as returned");
+    requireLender(perspective, "mark this loan as returned");
     assertTransition(loan.status, "returned");
     if (loan.startDate > todayUtc()) {
       fail("INVALID_TRANSITION", "This loan hasn't started yet. Cancel it instead if the handover isn't happening.");

@@ -46,3 +46,6 @@ next-env.d.ts
 
 # Clerk keyless-mode cache
 .clerk/
+
+# Local Claude Code settings
+.claude/

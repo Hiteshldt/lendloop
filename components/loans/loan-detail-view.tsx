@@ -96,7 +96,7 @@ export function LoanDetailView() {
       )}
 
       {/* The loan at a glance: the tool and its state on the left, the facts on the right. */}
-      <header className="card flex flex-col gap-4 p-4 sm:p-5 md:flex-row md:items-center md:justify-between">
+      <header className="card flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <ToolVisual
             category={loan.tool?.category ?? "household"}
@@ -125,7 +125,7 @@ export function LoanDetailView() {
             </div>
           </div>
         </div>
-        <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-1 border-t border-line pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+        <dl className="grid shrink-0 grid-cols-3 gap-x-6 gap-y-1 border-t border-line pt-4 xl:border-t-0 xl:border-l xl:pt-0 xl:pl-6">
           <div>
             <dt className="text-sm font-semibold text-ink-muted">Dates</dt>
             <dd className="mt-0.5 text-sm font-semibold">

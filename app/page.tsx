@@ -5,6 +5,7 @@ import { CATEGORY_ART } from "@/components/brand/art";
 import { heroArt } from "@/components/brand/hero-art";
 import { AccountProvider } from "@/components/app/account-gate";
 import { HelpAssistant } from "@/components/help/help-assistant";
+import { HeroAuthAction } from "@/components/landing/auth-actions";
 import { HandPickedRow, HomeListings } from "@/components/landing/home-listings";
 import { CategoryTiles } from "@/components/landing/landing-explorer";
 import { SeasonSnow } from "@/components/landing/season-snow";
@@ -143,15 +144,9 @@ export default async function LandingPage() {
               Borrow tools from neighbors for free. Lend yours while they gather dust.
             </p>
             <SearchField id="hero-search" className="mx-auto mt-5 max-w-xl" />
-            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm text-navy-800 shadow-[0_6px_16px_-8px_rgb(23_23_56/0.35)]">
-              Got something to share?
-              <Link
-                href="/listings/new"
-                className="inline-flex items-center gap-0.5 font-semibold text-brand-700 hover:text-brand-800 hover:underline"
-              >
-                List a tool <ArrowRight aria-hidden className="size-3.5" />
-              </Link>
-            </p>
+            <div>
+              <HeroAuthAction />
+            </div>
           </div>
           <div className="relative lg:min-h-0 lg:flex-1">
             <Image

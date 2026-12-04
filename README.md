@@ -12,10 +12,10 @@ It's built with Next.js (App Router), Clerk, Convex and n8n as a full-stack engi
 
 | | |
 | --- | --- |
-| ![Landing page](docs/screenshots/01-landing.png) | ![Browse tools](docs/screenshots/02-browse.png) |
-| ![Tool page with availability calendar](docs/screenshots/03-tool.png) | ![Incoming requests](docs/screenshots/04-incoming.png) |
-| ![Approve dialog](docs/screenshots/05-approve-dialog.png) | ![Loan activity timeline](docs/screenshots/06-loan-timeline.png) |
-| ![Admin automation](docs/screenshots/08-admin-automation.png) | ![Mobile landing page](docs/screenshots/14-mobile-landing.png) |
+| ![Landing page](docs/screenshots/01-landing.png) | ![Browse tools](docs/screenshots/02-browse.jpg) |
+| ![Tool page with availability calendar](docs/screenshots/03-tool.jpg) | ![Incoming requests](docs/screenshots/04-incoming.jpg) |
+| ![Approve dialog](docs/screenshots/05-approve-dialog.jpg) | ![Loan activity timeline](docs/screenshots/06-loan-timeline.jpg) |
+| ![Admin automation](docs/screenshots/08-admin-automation.jpg) | ![Mobile landing page](docs/screenshots/14-mobile-landing.png) |
 
 <sub>Screenshots use the demo data, signed in through the real Clerk development instance, with emails delivered by the real n8n workflows. More in [`docs/screenshots`](docs/screenshots).</sub>
 
