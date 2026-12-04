@@ -47,13 +47,14 @@ export function ToolCard({
         )}
       </div>
       <div className="pt-3">
-        <p className="text-[1.05rem] leading-snug font-semibold group-hover:underline group-hover:underline-offset-2">
+        <p className="text-[1rem] leading-snug font-semibold group-hover:underline group-hover:underline-offset-2">
           {tool.name}
         </p>
         <p className="mt-0.5 text-sm text-ink-muted">
           {meta ?? `${CATEGORY_LABELS[tool.category]} · ${CONDITION_LABELS[tool.condition]}`}
         </p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <p className="mt-1 text-[0.95rem] font-bold">Free to borrow</p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-muted">
           <span>Lent by {tool.owner.name}</span>
           {tool.owner.isTrustedLender && <TrustedLenderBadge />}
         </p>

@@ -97,6 +97,20 @@
   }
 }
 
+/* Page width: wide like a marketplace, capped so lines stay readable on huge screens. */
+@utility page {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
 @layer utilities {
   .animate-fade-in {
     animation: fade-in 180ms ease-out both;

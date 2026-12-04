@@ -94,7 +94,7 @@ export function PageHeader({
   return (
     <div className="mb-8 flex flex-col gap-4 border-b border-line pb-5 sm:flex-row sm:items-end sm:justify-between">
       <div>
-        <h1 className="text-[1.75rem] leading-tight">
+        <h1 className="text-[1.5rem] leading-tight">
           {title}
           {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
         </h1>

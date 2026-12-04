@@ -65,6 +65,13 @@ export function addDaysIso(isoDate: string, days: number): string {
   return new Date(asUtc(isoDate).getTime() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+const monthYearFormat = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric" });
+
+/** "Dec 2026" for a timestamp, e.g. when a member joined. */
+export function formatMonthYear(ms: number): string {
+  return monthYearFormat.format(new Date(ms));
+}
+
 /** "December 2026" for the first day of a month. */
 export function formatMonth(isoDate: string): string {
   return monthFormat.format(asUtc(isoDate));

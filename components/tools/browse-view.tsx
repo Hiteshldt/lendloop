@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { CATEGORIES } from "@/convex/lib/domain";
 import { PackageSearch, Plus, Search } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import type { ToolCategory } from "@/convex/lib/validators";
@@ -12,7 +14,7 @@ import { ToolCard } from "./tool-card";
 
 function GridSkeleton() {
   return (
-    <div role="status" className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div role="status" className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
       <span className="sr-only">Loading tools…</span>
       {Array.from({ length: 8 }, (_, i) => (
         <div key={i}>
@@ -25,9 +27,14 @@ function GridSkeleton() {
   );
 }
 
+/** Reads ?q= and ?category= so links from the landing page open a filtered view. */
 export function BrowseView() {
-  const [category, setCategory] = useState<ToolCategory | null>(null);
-  const [search, setSearch] = useState("");
+  const params = useSearchParams();
+  const initialCategory = params.get("category");
+  const [category, setCategory] = useState<ToolCategory | null>(
+    CATEGORIES.includes(initialCategory as ToolCategory) ? (initialCategory as ToolCategory) : null,
+  );
+  const [search, setSearch] = useState(() => (params.get("q") ?? "").slice(0, 60));
   const term = useDebouncedValue(search.trim());
   const tools = useStableMemberQuery(api.tools.browse, {
     category: category ?? undefined,
@@ -38,7 +45,7 @@ export function BrowseView() {
   return (
     <>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-        <h1 className="shrink-0 text-[1.75rem] leading-none">Browse tools</h1>
+        <h1 className="shrink-0 text-[1.5rem] leading-none">Browse tools</h1>
         <div className="relative order-last w-full md:order-none md:w-auto md:max-w-xl md:flex-1">
           <label htmlFor="tool-search" className="sr-only">
             Search tools by name
@@ -94,7 +101,7 @@ export function BrowseView() {
           <p className="sr-only" aria-live="polite">
             {tools.length} {tools.length === 1 ? "tool" : "tools"} found
           </p>
-          <ul className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-label="Tools">
+          <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5" aria-label="Tools">
             {tools.map((tool) => (
               <li key={tool._id}>
                 <ToolCard tool={tool} href={`/tools/${tool._id}`} />

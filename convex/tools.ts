@@ -162,6 +162,7 @@ export const get = userQuery({
       owner: {
         name: owner ? publicName(owner) : "A neighbor",
         isTrustedLender: owner?.isTrustedLender ?? false,
+        memberSince: owner?._creationTime ?? null,
       },
       availability: availabilityFrom(approved, today),
       booked,

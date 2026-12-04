@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <header className="sticky top-0 z-30 bg-navy-900 text-white shadow-[0_1px_0_rgb(255_255_255/0.06)]">
-          <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4 sm:h-16 sm:px-6">
+          <div className="page flex h-14 items-center gap-8 sm:h-16">
             <Link href="/browse" aria-label="LendLoop home" className="on-dark">
               <Wordmark tone="light" />
             </Link>
@@ -160,11 +160,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <Suspense fallback={<NavLinks pathname={null} variant="bottom" />}>
           <ActiveNavLinks variant="bottom" />
         </Suspense>
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-7 pb-12 sm:px-6 sm:pt-12 sm:pb-16">
+        <main id="main" className="page flex-1 pt-6 pb-12 sm:pt-8 sm:pb-16">
           {children}
         </main>
         <footer className="bg-navy-900 pb-16 text-white/75 sm:pb-0">
-          <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="page flex flex-col gap-3 py-8 text-sm sm:flex-row sm:items-center sm:justify-between">
             <Wordmark tone="light" className="scale-90 origin-left" />
             <p>Be kind, return things on time, and report anything unsafe.</p>
           </div>
