@@ -11,6 +11,9 @@ export type Selection = { start: string; end: string };
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
+const ARROW =
+  "grid size-8 place-items-center rounded-full border border-line text-ink transition-colors hover:bg-sunken disabled:pointer-events-none disabled:opacity-30";
+
 const monthOf = (isoDate: string) => `${isoDate.slice(0, 7)}-01`;
 function shiftMonth(monthStart: string, by: number) {
   const [y, m] = monthStart.split("-").map(Number);
@@ -113,42 +116,29 @@ export function AvailabilityCalendar({
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center gap-3">
+      {/* The month and its arrows on one line; the key to the colors sits under the days, where there's room. */}
+      <div className="mb-2 flex items-center justify-between gap-3">
         <p id={`month-${month}`} className="text-[0.95rem] font-semibold" aria-live="polite">
           {formatMonth(month)}
         </p>
-        <div aria-hidden className="ml-auto flex items-center gap-3 text-[0.75rem] text-ink-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-sm bg-navy-900/85" /> Booked
-          </span>
-          {picking ? (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-brand-700" /> Your dates
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5">
-              <span className="size-2.5 rounded-sm bg-brand-50 ring-1 ring-line" /> Free
-            </span>
-          )}
-        </div>
-        <div className="flex">
+        <div className="flex gap-1">
           <button
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, -1))}
             disabled={month <= firstMonth}
             aria-label="Previous month"
-            className="grid size-8 place-items-center rounded-lg text-ink hover:bg-sunken disabled:opacity-30"
+            className={ARROW}
           >
-            <ChevronLeft aria-hidden className="size-4.5" />
+            <ChevronLeft aria-hidden className="size-4" />
           </button>
           <button
             type="button"
             onClick={() => setMonth((m) => shiftMonth(m, 1))}
             disabled={month >= lastMonth}
             aria-label="Next month"
-            className="grid size-8 place-items-center rounded-lg text-ink hover:bg-sunken disabled:opacity-30"
+            className={ARROW}
           >
-            <ChevronRight aria-hidden className="size-4.5" />
+            <ChevronRight aria-hidden className="size-4" />
           </button>
         </div>
       </div>
@@ -184,7 +174,7 @@ export function AvailabilityCalendar({
                   : between
                     ? "bg-brand-100 text-brand-800"
                     : taken
-                      ? "rounded-lg bg-navy-900/85 text-white/85 line-through decoration-white/50"
+                      ? "rounded-lg bg-sunken text-ink-muted/70 line-through decoration-ink-muted/60"
                       : isBlocked
                         ? "text-ink-muted/35"
                         : picking
@@ -226,6 +216,24 @@ export function AvailabilityCalendar({
             })}
           </div>
         ))}
+      </div>
+
+      <div aria-hidden className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem] text-ink-muted">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded bg-sunken ring-1 ring-line" /> Booked
+        </span>
+        {picking ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-3 rounded bg-brand-700" /> Your dates
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="size-3 rounded bg-brand-50 ring-1 ring-line" /> Free
+          </span>
+        )}
+        <span className="inline-flex items-center gap-1.5">
+          <span className="size-3 rounded ring-1 ring-brand-700 ring-inset" /> Today
+        </span>
       </div>
 
       <div className="sr-only">

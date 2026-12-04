@@ -15,8 +15,7 @@ import { EmptyState, Skeleton } from "@/components/ui/states";
 import { CategoryFilter } from "./category-filter";
 import { TOOL_GRID_BESIDE_FILTERS, ToolCard, ToolGridSkeleton } from "./tool-card";
 
-export type BrowseTool = FunctionReturnType<typeof api.tools.browse>[number];
-type Tool = BrowseTool;
+type Tool = FunctionReturnType<typeof api.tools.browse>[number];
 type Sort = "relevance" | "available" | "name";
 
 type Filters = {
@@ -96,7 +95,7 @@ export function BrowseView() {
 }
 
 /** Search box, filter column, sort and results for a list of tools (undefined while loading). */
-export function BrowseLayout({
+function BrowseLayout({
   tools,
   search,
   onSearch: setSearch,
@@ -122,9 +121,18 @@ export function BrowseLayout({
   const facets = useMemo(() => {
     const all = tools ?? [];
     return {
-      categories: countBy(all.filter((t) => matches(t, filters, "category")), (t) => t.category),
-      conditions: countBy(all.filter((t) => matches(t, filters, "conditions")), (t) => t.condition),
-      areas: countBy(all.filter((t) => matches(t, filters, "areas")), (t) => t.area),
+      categories: countBy(
+        all.filter((t) => matches(t, filters, "category")),
+        (t) => t.category,
+      ),
+      conditions: countBy(
+        all.filter((t) => matches(t, filters, "conditions")),
+        (t) => t.condition,
+      ),
+      areas: countBy(
+        all.filter((t) => matches(t, filters, "areas")),
+        (t) => t.area,
+      ),
       free: all.filter((t) => matches(t, { ...filters, availableNow: false }) && isFreeNow(t)).length,
       trusted: all.filter((t) => matches(t, { ...filters, trustedOnly: false }) && t.owner.isTrustedLender).length,
     };
@@ -343,7 +351,11 @@ export function BrowseLayout({
                 Try fewer filters or a shorter search.
               </EmptyState>
             ) : (
-              <EmptyState art="shed" title="Nothing to borrow yet" action={<ButtonLink href="/listings/new">List the first tool</ButtonLink>}>
+              <EmptyState
+                art="shed"
+                title="Nothing to borrow yet"
+                action={<ButtonLink href="/listings/new">List the first tool</ButtonLink>}
+              >
                 When neighbors list tools, they&apos;ll appear here.
               </EmptyState>
             )

@@ -37,7 +37,7 @@ export const TOOL_GRID_BESIDE_FILTERS =
  * For a fixed number of rows: hides the cards that would start an incomplete
  * row at the current column count (2, 3, 4, 5 or 6 columns).
  */
-export function rowFill(index: number, rows: 1 | 2): string | undefined {
+function rowFill(index: number, rows: 1 | 2): string | undefined {
   if (rows === 2) {
     if (index >= 10) return "hidden 2xl:block";
     if (index >= 8) return "hidden xl:block";

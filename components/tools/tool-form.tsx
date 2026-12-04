@@ -168,8 +168,8 @@ export function ToolForm({
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, []);
 
-  const set = (key: "name" | "category" | "condition" | "area" | "description") =>
-    (event: { target: { value: string } }) => setValues((v) => ({ ...v, [key]: event.target.value }));
+  const set = (key: "name" | "category" | "condition" | "area" | "description") => (event: { target: { value: string } }) =>
+    setValues((v) => ({ ...v, [key]: event.target.value }));
   const setPoint = (point: Point) => setValues((v) => ({ ...v, point }));
 
   /** The browser's location, rounded straight away like a click on the map. */
@@ -304,7 +304,7 @@ export function ToolForm({
   const canAddMore = photos.length < maxPhotos;
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div>
       <PageHeader
         title={title}
         art={handoffArt}
@@ -320,7 +320,7 @@ export function ToolForm({
       <form
         onSubmit={submit}
         noValidate
-        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8"
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem]"
       >
         {serverError && (
           <Notice tone="danger" icon={CircleAlert} className="lg:col-span-2">
@@ -328,249 +328,249 @@ export function ToolForm({
           </Notice>
         )}
 
-        <div className="space-y-4 xl:space-y-5">
-          <Section
-            n={1}
-            title="Photos"
-            aside={
-              <span className="text-[0.8rem] text-ink-muted">
-                Optional · {photos.length}/{maxPhotos}
-              </span>
-            }
-          >
-            <input
-              ref={fileInput}
-              type="file"
-              multiple
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden
-              onChange={(e) => addPhotos(e.target.files)}
-            />
-            <div onDragOver={onDragOver} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
-              {photos.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={() => fileInput.current?.click()}
-                  disabled={preparing}
-                  aria-describedby={`${ids}-photo-hint`}
-                  className={cn(
-                    "flex w-full items-center gap-4 rounded-xl border-2 border-dashed px-4 py-4 text-left transition-colors",
-                    dragging ? "border-brand-700 bg-brand-50" : "border-line-strong/60 bg-sunken hover:border-brand-700 hover:bg-brand-50",
-                  )}
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
-                    <ImagePlus aria-hidden className={cn("size-5", preparing && "animate-pulse")} />
-                  </span>
-                  <span>
-                    <span className="block font-semibold">
-                      {preparing ? "Preparing your photos…" : dragging ? "Drop them here" : `Add up to ${maxPhotos} photos`}
+        {/* The four parts fill the page: one column, then two from wide screens (1 and 2 on the left, 3 and 4 on the right). */}
+        <div className="grid min-w-0 gap-4 xl:grid-cols-2 xl:items-start xl:gap-5">
+          <div className="min-w-0 space-y-4 xl:space-y-5">
+            <Section
+              n={1}
+              title="Photos"
+              aside={
+                <span className="text-[0.8rem] text-ink-muted">
+                  Optional · {photos.length}/{maxPhotos}
+                </span>
+              }
+            >
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                accept="image/jpeg,image/png,image/webp"
+                className="sr-only"
+                tabIndex={-1}
+                aria-hidden
+                onChange={(e) => addPhotos(e.target.files)}
+              />
+              <div onDragOver={onDragOver} onDragLeave={() => setDragging(false)} onDrop={onDrop}>
+                {photos.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => fileInput.current?.click()}
+                    disabled={preparing}
+                    aria-describedby={`${ids}-photo-hint`}
+                    className={cn(
+                      "flex w-full items-center gap-4 rounded-xl border-2 border-dashed px-4 py-4 text-left transition-colors",
+                      dragging
+                        ? "border-brand-700 bg-brand-50"
+                        : "border-line-strong/60 bg-sunken hover:border-brand-700 hover:bg-brand-50",
+                    )}
+                  >
+                    <span className="grid size-11 shrink-0 place-items-center rounded-full bg-surface text-brand-700 ring-1 ring-line">
+                      <ImagePlus aria-hidden className={cn("size-5", preparing && "animate-pulse")} />
                     </span>
-                    <span id={`${ids}-photo-hint`} className="block text-[0.85rem] text-ink-muted">
-                      Drag them here or click. The first one is the cover.
+                    <span>
+                      <span className="block font-semibold">
+                        {preparing ? "Preparing your photos…" : dragging ? "Drop them here" : `Add up to ${maxPhotos} photos`}
+                      </span>
+                      <span id={`${ids}-photo-hint`} className="block text-[0.85rem] text-ink-muted">
+                        Drag them here or click. The first one is the cover.
+                      </span>
                     </span>
-                  </span>
-                </button>
-              ) : (
-                <ul className={cn("grid grid-cols-3 gap-2 sm:grid-cols-5", dragging && "rounded-xl ring-2 ring-brand-700 ring-offset-4")}>
-                  {photos.map((photo, index) => (
-                    <li key={photo.key} className="group relative">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- a local preview or a storage URL */}
-                      <img
-                        src={photo.url}
-                        alt={index === 0 ? "Photo 1, the cover" : `Photo ${index + 1}`}
-                        className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-line"
-                      />
-                      {index === 0 ? (
-                        <span className="absolute bottom-1 left-1 rounded-full bg-navy-900/85 px-1.5 py-px text-[0.7rem] font-semibold text-white">
-                          Cover
-                        </span>
-                      ) : (
+                  </button>
+                ) : (
+                  <ul className={cn("grid grid-cols-3 gap-2 sm:grid-cols-5", dragging && "rounded-xl ring-2 ring-brand-700 ring-offset-4")}>
+                    {photos.map((photo, index) => (
+                      <li key={photo.key} className="group relative">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- a local preview or a storage URL */}
+                        <img
+                          src={photo.url}
+                          alt={index === 0 ? "Photo 1, the cover" : `Photo ${index + 1}`}
+                          className="aspect-[4/3] w-full rounded-lg object-cover ring-1 ring-line"
+                        />
+                        {index === 0 ? (
+                          <span className="absolute bottom-1 left-1 rounded-full bg-navy-900/85 px-1.5 py-px text-[0.7rem] font-semibold text-white">
+                            Cover
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => moveEarlier(index)}
+                            aria-label={`Move photo ${index + 1} earlier`}
+                            title={index === 1 ? "Make this the cover" : "Move earlier"}
+                            className="absolute bottom-1 left-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-brand-700"
+                          >
+                            <ArrowLeft aria-hidden className="size-3.5" />
+                          </button>
+                        )}
                         <button
                           type="button"
-                          onClick={() => moveEarlier(index)}
-                          aria-label={`Move photo ${index + 1} earlier`}
-                          title={index === 1 ? "Make this the cover" : "Move earlier"}
-                          className="absolute bottom-1 left-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-brand-700"
+                          onClick={() => removePhoto(photo.key)}
+                          aria-label={`Remove photo ${index + 1}`}
+                          title="Remove"
+                          className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-red-ink"
                         >
-                          <ArrowLeft aria-hidden className="size-3.5" />
+                          <X aria-hidden className="size-3.5" />
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removePhoto(photo.key)}
-                        aria-label={`Remove photo ${index + 1}`}
-                        title="Remove"
-                        className="absolute top-1 right-1 grid size-6 place-items-center rounded-full bg-white/95 text-ink shadow-sm ring-1 ring-line hover:text-red-ink"
-                      >
-                        <X aria-hidden className="size-3.5" />
-                      </button>
-                    </li>
-                  ))}
-                  {canAddMore && (
-                    <li>
-                      <button
-                        type="button"
-                        onClick={() => fileInput.current?.click()}
-                        disabled={preparing}
-                        className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong/60 bg-sunken text-[0.8rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50"
-                      >
-                        <ImagePlus aria-hidden className={cn("size-4.5", preparing && "animate-pulse")} />
-                        {preparing ? "Preparing…" : "Add"}
-                      </button>
-                    </li>
-                  )}
-                </ul>
-              )}
-            </div>
-            <p className="mt-2 text-[0.8rem] text-ink-muted">
-              {photos.length === 0
-                ? "No photo? Members see the clay picture for its category."
-                : "Resized and compressed on your device. Location data is removed."}
-            </p>
-            {photoError && (
-              <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
-                {photoError}
-              </p>
-            )}
-          </Section>
-
-          <Section n={2} title="What is it?">
-            <div className="space-y-4">
-              <TextField
-                label="Tool name"
-                value={values.name}
-                onChange={set("name")}
-                maxLength={LIMITS.toolName.max}
-                placeholder="e.g. Cordless drill"
-                autoComplete="off"
-                error={errors.name}
-              />
-              <fieldset aria-describedby={errors.category ? `${ids}-category-error` : undefined}>
-                <legend className="mb-1.5 text-sm font-semibold">Category</legend>
-                <div className="flex flex-wrap gap-1.5">
-                  {CATEGORIES.map((c) => (
-                    <label
-                      key={c}
-                      className={cn(choice, "items-center gap-1.5 rounded-full p-0.5 pr-3", values.category === c ? chosen : notChosen)}
-                    >
-                      <input
-                        type="radio"
-                        name="category"
-                        value={c}
-                        checked={values.category === c}
-                        onChange={set("category")}
-                        className="sr-only"
-                      />
-                      <CategoryArt category={c} sizes="32px" className="size-7 shrink-0 rounded-full" imageClassName="p-[12%]" />
-                      <span className="text-[0.84rem] font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
-                    </label>
-                  ))}
-                </div>
-                <FieldError id={`${ids}-category-error`}>{errors.category}</FieldError>
-              </fieldset>
-              <fieldset aria-describedby={errors.condition ? `${ids}-condition-error` : undefined}>
-                <legend className="mb-1.5 text-sm font-semibold">Condition</legend>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {CONDITIONS.map((c) => (
-                    <label
-                      key={c}
-                      className={cn(choice, "items-start gap-2.5 px-3 py-2", values.condition === c ? chosen : notChosen)}
-                    >
-                      <input
-                        type="radio"
-                        name="condition"
-                        value={c}
-                        checked={values.condition === c}
-                        onChange={set("condition")}
-                        className="sr-only"
-                      />
-                      <span
-                        aria-hidden
-                        className={cn(
-                          "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2",
-                          values.condition === c ? "border-brand-700" : "border-line-strong",
-                        )}
-                      >
-                        {values.condition === c && <span className="size-2 rounded-full bg-brand-700" />}
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-[0.9rem] leading-snug font-semibold">{CONDITION_LABELS[c]}</span>
-                        <span className="block text-[0.8rem] leading-snug text-ink-muted">{CONDITION_HINTS[c]}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
-                <FieldError id={`${ids}-condition-error`}>{errors.condition}</FieldError>
-              </fieldset>
-            </div>
-          </Section>
-
-          <Section
-            n={3}
-            title="Pickup area"
-            aside={
-              <Button variant="ghost" size="sm" pending={locating} onClick={locateMe} className="-my-1.5 h-8 px-2.5">
-                <LocateFixed aria-hidden className="size-4" />
-                Use my location
-              </Button>
-            }
-          >
-            <div className="space-y-3">
-              <TextField
-                label="Neighborhood"
-                value={values.area}
-                onChange={set("area")}
-                maxLength={LIMITS.areaName.max}
-                placeholder="e.g. Hawthorne"
-                autoComplete="off"
-                hint="Shown on your listing. No street names or house numbers."
-                error={errors.area}
-              />
-              <div>
-                <p id={`${ids}-map-label`} className="sr-only">
-                  Pickup area on the map
-                </p>
-                <div
-                  role="group"
-                  aria-labelledby={`${ids}-map-label`}
-                  aria-describedby={`${ids}-map-hint`}
-                  className={cn("isolate h-48 overflow-hidden rounded-lg border", errors.point ? "border-red-ink" : "border-line-strong")}
-                >
-                  <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
-                </div>
-                <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.8rem] text-ink-muted">
-                  Click near you, or focus the map, pan with the arrow keys, and select its center. Only an approximate area is saved.
-                </p>
-                {(errors.point || locateError) && (
-                  <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
-                    {errors.point ?? locateError}
-                  </p>
+                      </li>
+                    ))}
+                    {canAddMore && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={() => fileInput.current?.click()}
+                          disabled={preparing}
+                          className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong/60 bg-sunken text-[0.8rem] font-semibold text-brand-700 transition-colors hover:border-brand-700 hover:bg-brand-50"
+                        >
+                          <ImagePlus aria-hidden className={cn("size-4.5", preparing && "animate-pulse")} />
+                          {preparing ? "Preparing…" : "Add"}
+                        </button>
+                      </li>
+                    )}
+                  </ul>
                 )}
               </div>
-            </div>
-          </Section>
+              <p className="mt-2 text-[0.8rem] text-ink-muted">
+                {photos.length === 0
+                  ? "No photo? Members see the clay picture for its category."
+                  : "Resized and compressed on your device. Location data is removed."}
+              </p>
+              {photoError && (
+                <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
+                  {photoError}
+                </p>
+              )}
+            </Section>
 
-          <Section n={4} title="Describe it">
-            <TextArea
-              label="Short description"
-              value={values.description}
-              onChange={set("description")}
-              maxLength={LIMITS.toolDescription.max}
-              rows={3}
-              placeholder="What's included (bits, blades, a charger), anything borrowers should know, when pickup suits you."
-              hint={`No address or phone number, please · ${descriptionLength}/${LIMITS.toolDescription.max}`}
-              error={errors.description}
-            />
-          </Section>
+            <Section n={2} title="What is it?">
+              <div className="space-y-4">
+                <TextField
+                  label="Tool name"
+                  value={values.name}
+                  onChange={set("name")}
+                  maxLength={LIMITS.toolName.max}
+                  placeholder="e.g. Cordless drill"
+                  autoComplete="off"
+                  error={errors.name}
+                />
+                <fieldset aria-describedby={errors.category ? `${ids}-category-error` : undefined}>
+                  <legend className="mb-1.5 text-sm font-semibold">Category</legend>
+                  <div className="flex flex-wrap gap-1.5">
+                    {CATEGORIES.map((c) => (
+                      <label
+                        key={c}
+                        className={cn(choice, "items-center gap-1.5 rounded-full p-0.5 pr-3", values.category === c ? chosen : notChosen)}
+                      >
+                        <input
+                          type="radio"
+                          name="category"
+                          value={c}
+                          checked={values.category === c}
+                          onChange={set("category")}
+                          className="sr-only"
+                        />
+                        <CategoryArt category={c} sizes="32px" className="size-7 shrink-0 rounded-full" imageClassName="p-[12%]" />
+                        <span className="text-[0.84rem] font-semibold whitespace-nowrap">{CATEGORY_LABELS[c]}</span>
+                      </label>
+                    ))}
+                  </div>
+                  <FieldError id={`${ids}-category-error`}>{errors.category}</FieldError>
+                </fieldset>
+                <fieldset aria-describedby={errors.condition ? `${ids}-condition-error` : undefined}>
+                  <legend className="mb-1.5 text-sm font-semibold">Condition</legend>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {CONDITIONS.map((c) => (
+                      <label key={c} className={cn(choice, "items-start gap-2.5 px-3 py-2", values.condition === c ? chosen : notChosen)}>
+                        <input
+                          type="radio"
+                          name="condition"
+                          value={c}
+                          checked={values.condition === c}
+                          onChange={set("condition")}
+                          className="sr-only"
+                        />
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-2",
+                            values.condition === c ? "border-brand-700" : "border-line-strong",
+                          )}
+                        >
+                          {values.condition === c && <span className="size-2 rounded-full bg-brand-700" />}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[0.9rem] leading-snug font-semibold">{CONDITION_LABELS[c]}</span>
+                          <span className="block text-[0.8rem] leading-snug text-ink-muted">{CONDITION_HINTS[c]}</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                  <FieldError id={`${ids}-condition-error`}>{errors.condition}</FieldError>
+                </fieldset>
+              </div>
+            </Section>
+          </div>
+          <div className="min-w-0 space-y-4 xl:space-y-5">
+            <Section
+              n={3}
+              title="Pickup area"
+              aside={
+                <Button variant="ghost" size="xs" pending={locating} onClick={locateMe} className="-my-1.5">
+                  <LocateFixed aria-hidden className="size-4" />
+                  Use my location
+                </Button>
+              }
+            >
+              <div className="space-y-3">
+                <TextField
+                  label="Neighborhood"
+                  value={values.area}
+                  onChange={set("area")}
+                  maxLength={LIMITS.areaName.max}
+                  placeholder="e.g. Hawthorne"
+                  autoComplete="off"
+                  hint="Shown on your listing. No street names or house numbers."
+                  error={errors.area}
+                />
+                <div>
+                  <p id={`${ids}-map-label`} className="sr-only">
+                    Pickup area on the map
+                  </p>
+                  <div
+                    role="group"
+                    aria-labelledby={`${ids}-map-label`}
+                    aria-describedby={`${ids}-map-hint`}
+                    className={cn("isolate h-48 overflow-hidden rounded-lg border", errors.point ? "border-red-ink" : "border-line-strong")}
+                  >
+                    <LocationPicker value={values.point} onChange={setPoint} className="h-full w-full" />
+                  </div>
+                  <p id={`${ids}-map-hint`} className="mt-1.5 text-[0.8rem] text-ink-muted">
+                    Click near you, or focus the map, pan with the arrow keys, and select its center. Only an approximate area is saved.
+                  </p>
+                  {(errors.point || locateError) && (
+                    <p role="alert" className="mt-1 text-[0.85rem] font-semibold text-red-ink">
+                      {errors.point ?? locateError}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </Section>
+
+            <Section n={4} title="Describe it">
+              <TextArea
+                label="Short description"
+                value={values.description}
+                onChange={set("description")}
+                maxLength={LIMITS.toolDescription.max}
+                rows={3}
+                placeholder="What's included (bits, blades, a charger), anything borrowers should know, when pickup suits you."
+                hint={`No address or phone number, please · ${descriptionLength}/${LIMITS.toolDescription.max}`}
+                error={errors.description}
+              />
+            </Section>
+          </div>
         </div>
 
         {/* Preview, checklist and the publish button: beside the form on wide screens, below it otherwise. */}
-        <aside
-          aria-label="Preview and publish"
-          className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start"
-        >
+        <aside aria-label="Preview and publish" className="flex flex-col gap-4 lg:sticky lg:top-20 lg:self-start">
           <div>
             <p className="mb-2 text-sm font-semibold text-ink-muted">Preview in Browse</p>
             <ToolCard
@@ -592,7 +592,13 @@ export function ToolForm({
           <div className="card space-y-3 p-4">
             <div>
               <p className="flex items-baseline justify-between text-[0.9rem] font-semibold">
-                {doneCount === checklist.length ? (toolId ? "Ready to save" : "Ready to publish") : toolId ? "Before you save" : "Before you publish"}
+                {doneCount === checklist.length
+                  ? toolId
+                    ? "Ready to save"
+                    : "Ready to publish"
+                  : toolId
+                    ? "Before you save"
+                    : "Before you publish"}
                 <span className="text-[0.8rem] font-normal text-ink-muted">
                   {doneCount}/{checklist.length}
                 </span>

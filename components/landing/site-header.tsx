@@ -66,10 +66,7 @@ export function SiteHeader() {
         <Link href="/" aria-label="LendLoop home" className="shrink-0">
           <Wordmark className="text-[1.45rem] sm:text-[1.6rem]" />
         </Link>
-        <nav
-          aria-label="Main"
-          className={cn("hidden items-center gap-1 md:flex", SWAP, passed && "invisible -translate-y-2 opacity-0")}
-        >
+        <nav aria-label="Main" className={cn("hidden items-center gap-1 md:flex", SWAP, passed && "invisible -translate-y-2 opacity-0")}>
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} className="rounded-lg px-3 py-2 text-[0.95rem] font-semibold text-ink hover:bg-sunken">
               {item.label}

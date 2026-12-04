@@ -23,7 +23,7 @@ function GroupedLoans({ loans, groups, perspective }: { loans: LoanRowData[]; gr
             {items.length === 0 ? (
               <p className="card px-4 py-3 text-[0.92rem] text-ink-muted">{group.emptyHint}</p>
             ) : (
-              <ul className="grid max-w-5xl gap-3">
+              <ul className="grid gap-3">
                 {items.map((loan) => (
                   <LoanRow key={loan._id} loan={loan} perspective={perspective} />
                 ))}
@@ -44,7 +44,11 @@ export function MyRequestsView() {
       {loans === undefined ? (
         <ListSkeleton label="Loading your requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState art="shed" title="You haven't asked to borrow anything yet" action={<ButtonLink href="/browse">Browse tools</ButtonLink>}>
+        <EmptyState
+          art="shed"
+          title="You haven't asked to borrow anything yet"
+          action={<ButtonLink href="/browse">Browse tools</ButtonLink>}
+        >
           Find a tool, pick your dates, and the owner will get your request.
         </EmptyState>
       ) : (
@@ -72,7 +76,15 @@ export function IncomingView() {
       {loans === undefined ? (
         <ListSkeleton label="Loading incoming requests…" />
       ) : loans.length === 0 ? (
-        <EmptyState art="handoff" title="No requests yet" action={<ButtonLink href="/listings" variant="secondary">See my listings</ButtonLink>}>
+        <EmptyState
+          art="handoff"
+          title="No requests yet"
+          action={
+            <ButtonLink href="/listings" variant="secondary">
+              See my listings
+            </ButtonLink>
+          }
+        >
           When someone asks to borrow one of your tools, it shows up here and you get an email.
         </EmptyState>
       ) : (

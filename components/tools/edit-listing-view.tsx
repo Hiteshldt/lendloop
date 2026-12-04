@@ -17,13 +17,20 @@ export function EditListingView() {
       <div role="status">
         <span className="sr-only">Loading listing…</span>
         <Skeleton className="h-9 w-64" />
-        <Skeleton className="mt-8 h-96 max-w-2xl" />
+        <div className="mt-8 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <Skeleton className="h-96 rounded-2xl" />
+          <Skeleton className="hidden h-96 rounded-2xl lg:block" />
+        </div>
       </div>
     );
   }
   if (tool === null || !tool.isOwner || tool.status === "removed") {
     return (
-      <EmptyState icon={PackageX} title="You can't edit this listing" action={<ButtonLink href="/listings">Back to my listings</ButtonLink>}>
+      <EmptyState
+        icon={PackageX}
+        title="You can't edit this listing"
+        action={<ButtonLink href="/listings">Back to my listings</ButtonLink>}
+      >
         Only the owner can edit a listing, and removed listings can&apos;t be changed.
       </EmptyState>
     );

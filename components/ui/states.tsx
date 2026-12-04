@@ -29,13 +29,7 @@ export function EmptyState({
   className?: string;
 } & ({ icon: LucideIcon; art?: never } | { art: keyof typeof EMPTY_ART; icon?: never })) {
   return (
-    <div
-      className={cn(
-        "card flex flex-col items-center px-6 text-center",
-        art ? "py-10" : "py-12",
-        className,
-      )}
-    >
+    <div className={cn("card flex flex-col items-center px-6 text-center", art ? "py-10" : "py-12", className)}>
       {art ? (
         <Image
           src={EMPTY_ART[art]}
@@ -57,8 +51,11 @@ export function EmptyState({
   );
 }
 
+/** Give it the corners of what it stands in for (rounded-2xl for a card); text lines get rounded-md. */
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-line/60", className)} />;
+  // A default radius would beat most passed ones (see lib/cn.ts), so it's only added when none is given.
+  const rounded = className?.includes("rounded-") ? undefined : "rounded-md";
+  return <div aria-hidden className={cn("animate-pulse bg-line/60", rounded, className)} />;
 }
 
 export function ListSkeleton({ rows = 4, label }: { rows?: number; label: string }) {
@@ -128,14 +125,19 @@ export function PageHeader({
     <div className="mb-5 flex flex-col gap-4 border-b border-line pb-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="flex items-center gap-4">
         {art && (
-          <Image src={art} alt="" sizes="64px" className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:size-14" />
+          <Image
+            src={art}
+            alt=""
+            sizes="64px"
+            className="size-12 shrink-0 object-contain drop-shadow-[0_6px_6px_rgb(23_23_56/0.14)] sm:size-14"
+          />
         )}
         <div>
-        <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
-          {title}
-          {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
-        </h1>
-        {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
+          <h1 className="text-[1.5rem] leading-tight sm:text-[1.625rem]">
+            {title}
+            {typeof count === "number" && <span className="ml-3 font-sans text-base font-semibold text-ink-muted">{count}</span>}
+          </h1>
+          {description && <p className="mt-1 max-w-2xl text-[0.95rem] text-ink-muted">{description}</p>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 gap-2">{actions}</div>}

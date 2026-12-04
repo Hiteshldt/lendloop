@@ -52,100 +52,101 @@ export function MyListingsView() {
           A ladder, a tent, a stand mixer: anything you don&apos;t use every week can help a neighbor.
         </EmptyState>
       ) : (
-        <ul className="grid max-w-5xl gap-3">
+        // One row per listing, the full width of the page: the tool, then where it stands, then its buttons.
+        // Phones stack the three; tablets put the buttons beside the tool and the status underneath.
+        <ul className="grid gap-3">
           {data.listed.map((tool) => {
             const lentOut = Boolean(tool.currentLoan);
             const blocked = lentOut || tool.upcomingLoans > 0;
+            const quiet = tool.status === "listed" && !tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0;
             return (
-              <li key={tool._id} className="card grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(12rem,0.75fr)] sm:items-start sm:gap-6">
-                <Link href={`/tools/${tool._id}`} className="group flex min-w-0 items-center gap-3 rounded-lg">
-                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="size-16 shrink-0 rounded-lg border border-line sm:size-20" />
+              <li
+                key={tool._id}
+                className={
+                  "card grid items-center gap-x-6 gap-y-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:p-4 " +
+                  "lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto]"
+                }
+              >
+                <Link href={`/tools/${tool._id}`} className="group flex min-w-0 items-center gap-4 rounded-xl">
+                  <ToolVisual category={tool.category} photoUrl={tool.photoUrl} className="size-16 shrink-0 rounded-xl sm:size-20" />
                   <div className="min-w-0">
-                    <p className="font-semibold group-hover:underline">{tool.name}</p>
-                    <p className="mt-0.5 text-sm text-ink-muted">
+                    <p className="truncate font-semibold group-hover:underline">{tool.name}</p>
+                    <p className="mt-0.5 truncate text-sm text-ink-muted">
                       {CATEGORY_LABELS[tool.category]} · {CONDITION_LABELS[tool.condition]}
+                      {tool.area && ` · ${tool.area}`}
                     </p>
-                    {tool.area && (
-                      <p className="mt-0.5 flex items-center gap-1 text-sm text-ink-muted">
-                        <MapPin aria-hidden className="size-3.5" />
-                        {tool.area}
-                      </p>
-                    )}
                   </div>
                 </Link>
-                {!tool.area && (
-                  <Link
-                    href={`/listings/${tool._id}/edit`}
-                    className="row-start-2 flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
-                  >
-                    <MapPin aria-hidden className="size-3.5" />
-                    Add a pickup area so neighbors know where it is
-                  </Link>
-                )}
-                <div className="flex min-w-0 flex-col sm:col-start-2 sm:row-start-1 sm:row-span-2">
-                  <div className="flex flex-wrap gap-2">
-                    {tool.status === "in_review" && (
-                      <Badge tone="amber" icon={Hourglass}>
-                        Waiting for an admin&apos;s review
-                      </Badge>
-                    )}
-                    {tool.currentLoan &&
-                      (tool.currentLoan.isOverdue ? (
-                        <Badge tone="red" icon={AlarmClock}>
-                          Overdue with {tool.currentLoan.borrowerName} since {formatShortDate(tool.currentLoan.endDate)}
-                        </Badge>
-                      ) : (
-                        <Badge tone="green" icon={CalendarClock}>
-                          With {tool.currentLoan.borrowerName} until {formatShortDate(tool.currentLoan.endDate)}
-                        </Badge>
-                      ))}
-                    {tool.upcomingLoans > 0 && (
-                      <Badge tone="blue" icon={CalendarClock}>
-                        {tool.upcomingLoans} upcoming {tool.upcomingLoans === 1 ? "loan" : "loans"}
-                      </Badge>
-                    )}
-                    {tool.pendingRequests > 0 && (
-                      <Link href="/incoming" className="rounded-full">
+
+                <div className="flex min-w-0 flex-col items-start gap-2 sm:col-span-2 sm:row-start-2 lg:col-span-1 lg:col-start-2 lg:row-start-1">
+                  {!quiet && (
+                    <div className="flex flex-wrap gap-2">
+                      {tool.status === "in_review" && (
                         <Badge tone="amber" icon={Hourglass}>
-                          {tool.pendingRequests} {tool.pendingRequests === 1 ? "request" : "requests"} waiting
+                          Waiting for an admin&apos;s review
                         </Badge>
-                      </Link>
-                    )}
-                    {tool.status === "listed" && !tool.currentLoan && tool.upcomingLoans === 0 && tool.pendingRequests === 0 && (
-                      <span className="text-sm text-ink-muted">Available · no requests yet</span>
-                    )}
-                  </div>
-                  {blocked && (
-                    <p
-                      id={`blocked-${tool._id}`}
-                      className="mt-3 flex items-start gap-1.5 text-[0.82rem] text-ink-muted"
+                      )}
+                      {tool.currentLoan &&
+                        (tool.currentLoan.isOverdue ? (
+                          <Badge tone="red" icon={AlarmClock}>
+                            Overdue with {tool.currentLoan.borrowerName} since {formatShortDate(tool.currentLoan.endDate)}
+                          </Badge>
+                        ) : (
+                          <Badge tone="green" icon={CalendarClock}>
+                            With {tool.currentLoan.borrowerName} until {formatShortDate(tool.currentLoan.endDate)}
+                          </Badge>
+                        ))}
+                      {tool.upcomingLoans > 0 && (
+                        <Badge tone="blue" icon={CalendarClock}>
+                          {tool.upcomingLoans} upcoming {tool.upcomingLoans === 1 ? "loan" : "loans"}
+                        </Badge>
+                      )}
+                      {tool.pendingRequests > 0 && (
+                        <Link href="/incoming" className="rounded-full">
+                          <Badge tone="amber" icon={Hourglass}>
+                            {tool.pendingRequests} {tool.pendingRequests === 1 ? "request" : "requests"} waiting
+                          </Badge>
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                  {quiet && <p className="text-sm text-ink-muted">Available · no requests yet</p>}
+                  {!tool.area && (
+                    <Link
+                      href={`/listings/${tool._id}/edit`}
+                      className="flex items-center gap-1.5 rounded-lg bg-amber-tint px-2.5 py-1.5 text-[0.82rem] font-semibold text-amber-ink hover:underline"
                     >
+                      <MapPin aria-hidden className="size-3.5" />
+                      Add a pickup area so neighbors know where it is
+                    </Link>
+                  )}
+                  {blocked && (
+                    <p id={`blocked-${tool._id}`} className="flex items-start gap-1.5 text-[0.82rem] text-ink-muted">
                       <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                      {lentOut
-                        ? "You can remove it once it's marked as returned."
-                        : "Cancel the upcoming loan before removing it."}
+                      {lentOut ? "You can remove it once it's marked as returned." : "Cancel the upcoming loan before removing it."}
                     </p>
                   )}
-                  <div className="mt-auto flex gap-2 pt-4">
-                    <ButtonLink href={`/listings/${tool._id}/edit`} variant="secondary" size="sm" className="flex-1">
-                      <Pencil aria-hidden className="size-3.5" />
-                      Edit
-                    </ButtonLink>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      className="flex-1"
-                      aria-label={`Remove ${tool.name}`}
-                      aria-disabled={blocked || undefined}
-                      aria-describedby={blocked ? `blocked-${tool._id}` : undefined}
-                      onClick={() => {
-                        if (!blocked) setRemoving(tool);
-                      }}
-                    >
-                      <Trash2 aria-hidden className="size-3.5" />
-                      Remove
-                    </Button>
-                  </div>
+                </div>
+
+                <div className="flex gap-2 sm:col-start-2 sm:row-start-1 lg:col-start-3">
+                  <ButtonLink href={`/listings/${tool._id}/edit`} variant="secondary" size="sm" className="flex-1 sm:flex-none">
+                    <Pencil aria-hidden className="size-3.5" />
+                    Edit
+                  </ButtonLink>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    className="flex-1 sm:flex-none"
+                    aria-label={`Remove ${tool.name}`}
+                    aria-disabled={blocked || undefined}
+                    aria-describedby={blocked ? `blocked-${tool._id}` : undefined}
+                    onClick={() => {
+                      if (!blocked) setRemoving(tool);
+                    }}
+                  >
+                    <Trash2 aria-hidden className="size-3.5" />
+                    Remove
+                  </Button>
                 </div>
               </li>
             );
@@ -184,8 +185,8 @@ export function MyListingsView() {
             <p>It will disappear from Browse. Past loans stay in everyone&apos;s history.</p>
             {removing && removing.pendingRequests > 0 && (
               <p className="mt-2">
-                {removing.pendingRequests} pending {removing.pendingRequests === 1 ? "request" : "requests"} will be
-                cancelled and the {removing.pendingRequests === 1 ? "borrower" : "borrowers"} told by email.
+                {removing.pendingRequests} pending {removing.pendingRequests === 1 ? "request" : "requests"} will be cancelled and the{" "}
+                {removing.pendingRequests === 1 ? "borrower" : "borrowers"} told by email.
               </p>
             )}
           </>

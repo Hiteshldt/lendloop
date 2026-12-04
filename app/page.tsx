@@ -49,10 +49,9 @@ function SearchField({ id, className }: { id: string; className?: string }) {
     <form action="/#tool-results" role="search" className={className}>
       <div
         className={
+          // One round bar with one soft shadow; everything inside it is round too.
           "flex h-14 items-center gap-1 rounded-full bg-white p-1.5 pl-5 text-ink ring-1 ring-navy-900/10 " +
-          // A soft clay "base" under the bar, like the objects in the pictures.
-          "shadow-[0_4px_0_rgb(52_35_166/0.14),0_22px_40px_-18px_rgb(23_23_56/0.55)] " +
-          "focus-within:ring-2 focus-within:ring-brand-500"
+          "shadow-[0_2px_4px_rgb(23_23_56/0.08),0_18px_36px_-16px_rgb(23_23_56/0.45)] focus-within:ring-2 focus-within:ring-brand-500"
         }
       >
         <Search aria-hidden className="size-5 shrink-0 text-brand-700" />
@@ -86,7 +85,7 @@ function SearchField({ id, className }: { id: string; className?: string }) {
           </select>
           <ChevronDown aria-hidden className="pointer-events-none absolute right-2.5 size-4 text-ink-muted" />
         </span>
-        <button type="submit" className={buttonClasses("primary", "md", "h-full rounded-full px-6")}>
+        <button type="submit" className={buttonClasses({ shape: "pill" })}>
           Search
         </button>
       </div>

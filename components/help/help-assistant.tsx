@@ -154,13 +154,16 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           className={cn(
             // A fixed height, so the panel doesn't grow and jump as answers arrive.
             "animate-fade-in pointer-events-auto flex w-[min(calc(100vw-2rem),23rem)] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_24px_48px_-16px_rgb(23_23_56/0.4)] outline-none",
-            aboveTabBar
-              ? "h-[min(34rem,calc(100dvh-12rem))] sm:h-[min(34rem,calc(100dvh-8rem))]"
-              : "h-[min(34rem,calc(100dvh-8rem))]",
+            aboveTabBar ? "h-[min(34rem,calc(100dvh-12rem))] sm:h-[min(34rem,calc(100dvh-8rem))]" : "h-[min(34rem,calc(100dvh-8rem))]",
           )}
         >
           <div className="flex items-center gap-3 border-b border-line bg-clay px-4 py-3">
-            <Image src={helper} alt="" sizes="48px" className="size-11 shrink-0 object-contain drop-shadow-[0_3px_3px_rgb(23_23_56/0.15)]" />
+            <Image
+              src={helper}
+              alt=""
+              sizes="48px"
+              className="size-11 shrink-0 object-contain drop-shadow-[0_3px_3px_rgb(23_23_56/0.15)]"
+            />
             <div className="min-w-0 flex-1">
               <p id={titleId} className="font-semibold">
                 LendLoop help
@@ -220,7 +223,9 @@ export function HelpAssistant({ aboveTabBar = false }: { aboveTabBar?: boolean }
           <div className="max-h-[45%] shrink-0 overflow-y-auto overscroll-contain border-t border-line bg-canvas px-4 py-3">
             {remaining.length > 0 ? (
               <>
-                <p className="mb-2 text-[0.8rem] font-semibold text-ink-muted">{entries.length ? "Ask something else" : "Common questions"}</p>
+                <p className="mb-2 text-[0.8rem] font-semibold text-ink-muted">
+                  {entries.length ? "Ask something else" : "Common questions"}
+                </p>
                 {/* After the first answer the questions fold into one sideways-scrolling row, leaving the thread room. */}
                 <ul className={cn("flex gap-2", entries.length ? "-mx-4 overflow-x-auto overscroll-x-contain px-4 pb-1" : "flex-wrap")}>
                   {remaining.map((topic) => (
@@ -302,7 +307,12 @@ function Typing() {
       <span role="status" className="inline-flex items-center gap-1 rounded-2xl rounded-bl-md bg-sunken px-3.5 py-3">
         <span className="sr-only">Typing…</span>
         {[0, 150, 300].map((delay) => (
-          <span key={delay} aria-hidden className="size-1.5 animate-bounce rounded-full bg-ink-muted/60" style={{ animationDelay: `${delay}ms` }} />
+          <span
+            key={delay}
+            aria-hidden
+            className="size-1.5 animate-bounce rounded-full bg-ink-muted/60"
+            style={{ animationDelay: `${delay}ms` }}
+          />
         ))}
       </span>
     </div>

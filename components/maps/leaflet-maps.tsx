@@ -13,7 +13,7 @@ import { roundCoordinate } from "@/convex/lib/location";
 export type Point = { lat: number; lng: number };
 
 /** Used until a lender picks a spot: the demo neighborhoods in Portland, Oregon. */
-export const DEFAULT_CENTER: Point = { lat: 45.51, lng: -122.64 };
+const DEFAULT_CENTER: Point = { lat: 45.51, lng: -122.64 };
 
 /** About the size of one rounded grid cell, so the circle covers every place the tool could be. */
 const AREA_RADIUS_METERS = 900;

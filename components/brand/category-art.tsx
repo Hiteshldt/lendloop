@@ -18,6 +18,7 @@ export function CategoryArt({
   /** Rendered width hint, as for next/image. */
   sizes: string;
   className?: string;
+  /** Classes for the picture inside; include its padding (the default is p-[14%]), as a second padding class wouldn't win. */
   imageClassName?: string;
 }) {
   return (
@@ -27,7 +28,7 @@ export function CategoryArt({
         alt=""
         fill
         sizes={sizes}
-        className={cn("object-contain p-[14%] drop-shadow-[0_3px_3px_rgb(23_23_56/0.14)]", imageClassName)}
+        className={cn("object-contain drop-shadow-[0_3px_3px_rgb(23_23_56/0.14)]", imageClassName ?? "p-[14%]")}
       />
     </span>
   );
